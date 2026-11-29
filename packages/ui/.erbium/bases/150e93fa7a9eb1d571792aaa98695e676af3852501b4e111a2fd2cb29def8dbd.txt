@@ -1,0 +1,35 @@
+/*
+ * Erbium-only variants and tokens. The shared data-* state variants, accordion
+ * keyframes, scroll-fade, shimmer and no-scrollbar utilities come from
+ * `shadcn/tailwind.css`, imported in globals.css.
+ */
+
+@theme inline {
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+}
+
+/* Persistent control engagement, independent of the primitive's state API. */
+@custom-variant engaged {
+  &:where(
+    [aria-expanded="true"],
+    [aria-pressed="true"],
+    [data-state="on"],
+    [data-popup-open]:not([data-popup-open="false"])
+  ) {
+    @slot;
+  }
+}
+
+/*
+ * A Field or FieldItem row that pairs a choice control (`[data-choice]`:
+ * checkbox, radio, switch) with a direct `FieldLabel` or `FieldContent`. Such a
+ * row top-aligns and centres the control on the label's first line through
+ * `choice-first-line`. Rows that only borrow Field's layout, such as an `Item`
+ * rendered as a Field with its label nested deeper, keep their own alignment.
+ */
+@custom-variant choice-row {
+  &:has(> [data-choice]):has(> [data-slot="field-label"], > [data-slot="field-content"]) {
+    @slot;
+  }
+}

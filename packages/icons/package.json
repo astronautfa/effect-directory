@@ -1,0 +1,21 @@
+{
+  "name": "@erbium/icons",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Vendored build of @erbium/icons from Erbium UI.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./src/generated/index.d.ts",
+      "default": "./src/generated/index.js"
+    },
+    "./sprite": {
+      "types": "./src/generated/sprite.d.ts",
+      "default": "./src/generated/sprite.js"
+    },
+    "./sprite.svg": "./src/generated/sprite.svg",
+    "./package.json": "./package.json"
+  }
+}

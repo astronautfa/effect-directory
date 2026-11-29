@@ -1,0 +1,779 @@
+{
+  "version": 1,
+  "items": {
+    "@erbium/styles": {
+      "revision": "bf326d8c3cac79efadce8284b548cbf1dd40df33f4887de352bae631669f3f0a",
+      "files": {
+        "src/styles/attachment.css": "b2b0004d04730c47a831305f6995da91b5848bbd92b1c0513ca9848f30dcc654",
+        "src/styles/avatar.css": "fc8e4df586d9657ab4638d4455439f503e08e672002db19e8fd73b12bcd931df",
+        "src/styles/base.css": "de2eb760fa442c7bd7ec1bc37af762d7146411d01534ae524df365e6d51e8982",
+        "src/styles/chart.css": "d221115e74cb8f5928462715646b2aace32c33b78324c1d633f096854b0e6030",
+        "src/styles/effects.css": "2257e9cd550123a2ad9aea6772fa529b19b34c2767f6a312a181cf387094a2ee",
+        "src/styles/fonts.css": "343b458ed63e8d32f43a4ea610c446bf87a22af99656745ea98e7e8cfd8801de",
+        "src/styles/globals.css": "7ca2bb264a36a53afb8f173206f3183e1d1d662aa1b64dd1e35846f11c29e4c0",
+        "src/styles/scrollbar.css": "dfc580ab7c86b06eb50f2dbe4154a7b95b7caf02a1e3682e7a81585b6c7e4fd6",
+        "src/styles/sizing.css": "acb19ccc8afa73e1d25cddbe5b52d3031c1f5a9590513b6e117b49222c2938cb",
+        "src/styles/streaming-response.css": "1a2e207c0937b00ea57b8db52f81d5b0f91762751ab46184dc7f5118ade5e0bb",
+        "src/styles/surfaces.css": "b54970bbb97a19b5cd95d4a90d98455510d71f904c0239472fd20c62e319e57e",
+        "src/styles/theme.css": "7a9ee13793012b439a6b567e30a5011c580e2e7e860485821a4ad8c0a8a819e6",
+        "src/styles/typeset.css": "ab8fb8994117155158d6c0ad9b86ec94364cad3e386a292b64065d04c11a2322",
+        "src/styles/typography.css": "654683017fed748917e4feb801a02f2277fc47a85fdea7c464c2ddd45a489537",
+        "src/styles/variants.css": "150e93fa7a9eb1d571792aaa98695e676af3852501b4e111a2fd2cb29def8dbd",
+        "src/assets/fonts/OFL.txt": "c6bd569e2bb98d55fcdaeb53918c023741772ea882d470844195f858a41c5551",
+        "src/assets/fonts/Vazirmatn-OFL.txt": "17e355067c8284f47743a1ee3b1ef7ff684ff0601eda357f9353b10b3016ab31",
+        "src/assets/fonts/PaperMono-OFL.txt": "ae8bcaf5a046be7e096b5710a8532cdaa5a299462e182752b805dcfa44370e4c"
+      },
+      "dependencies": [
+        "easing-gradients",
+        "shadcn",
+        "shadow-plugin",
+        "tailwindcss",
+        "tw-animate-css"
+      ],
+      "devDependencies": [],
+      "registryDependencies": []
+    },
+    "@erbium/icon-sprite": {
+      "revision": "2d27e81b3b1aed8bd5413e2af162be0a7ea3c5e469c77698ac46fd078566db6d",
+      "files": {
+        "src/components/icon-sprite.tsx": "bff23b258dadbfd70a5830c804d0c17d565cba09c8d5074e4707fe35508b364c"
+      },
+      "dependencies": [
+        "@erbium/icons"
+      ],
+      "devDependencies": [],
+      "registryDependencies": []
+    },
+    "@erbium/utils": {
+      "revision": "ec8d197bf4d8f8de0fca14ee546c3fedb9e9c0741e6b931a52a41b747d96ad16",
+      "files": {
+        "src/lib/erbium-utils.ts": "33936412e7cbe66c0e8af697b8951cd30e545283393b7c9edff1882ec032cc3f"
+      },
+      "dependencies": [
+        "cn"
+      ],
+      "devDependencies": [],
+      "registryDependencies": []
+    },
+    "@erbium/icon": {
+      "files": {
+        "src/components/icon.tsx": "71f26313dc26cbf7fde284f843d59db31d18b3c38e6a847f6f07269770f52f55"
+      },
+      "revision": "dc9a57d7c79e02797b664699ca69e21b5f08d369f0a0d51b3e464bf2dd869584",
+      "dependencies": [
+        "@erbium/icons"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [
+        "@erbium/icon-classes",
+        "@erbium/utils"
+      ]
+    },
+    "@erbium/skeleton-hints": {
+      "revision": "ae254c82146754bd7bdc8e710d5e058b3bacbf3316b6776a7c8553011255d14c",
+      "files": {
+        "src/lib/skeleton-hints.ts": "53dd4577709c0a9533952a782f535dfb287cf067eeaf1882611964d6482ec789"
+      },
+      "dependencies": [],
+      "devDependencies": [],
+      "registryDependencies": []
+    },
+    "@erbium/spinner": {
+      "revision": "12b01bdda67e7c2352074424a59a9eead8dd8c7ca1248aa882ef320a72083975",
+      "files": {
+        "src/components/spinner.tsx": "5993d184268e4d21b99d978dd32e8249ff97c4ac4a8aa9d777d6d5359a0d0e6d"
+      },
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [
+        "@erbium/skeleton-hints",
+        "@erbium/utils"
+      ]
+    },
+    "@erbium/badge": {
+      "files": {
+        "src/components/badge.tsx": "c06462bf340a3778defe35608ff211356cc3d26677f63b5368e905aa040b0840"
+      },
+      "revision": "9179acad239c147533935dc561b04299340450e1e6c3b8e554a0044e0ef3ba1f",
+      "dependencies": [
+        "@base-ui/react",
+        "@erbium/icons",
+        "class-variance-authority"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [
+        "@erbium/icon",
+        "@erbium/skeleton-hints",
+        "@erbium/spinner",
+        "@erbium/utils"
+      ]
+    },
+    "@erbium/kbd": {
+      "files": {
+        "src/components/kbd.tsx": "bf238378cea00126b918bee9ca09ffd47d98de7d95bd4a0bdb893142f0fe8ba0"
+      },
+      "revision": "9e0b05c8e4f0826b75e57f9f8b285c2eed6c0b5268f300715eb1b0f0c9369739",
+      "dependencies": [
+        "@base-ui/react",
+        "@tanstack/react-hotkeys"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [
+        "@erbium/badge",
+        "@erbium/kbd-classes",
+        "@erbium/skeleton-hints",
+        "@erbium/utils"
+      ]
+    },
+    "@erbium/use-predicted-intent": {
+      "revision": "12f7ab1fe615b569627ca19866df8c120b26fd70c4090fa5d6ddef821f0a43fc",
+      "files": {
+        "src/hooks/use-predicted-intent.ts": "70bcfec912d89624038d0fedd09a0fe860e8bcf0146fc109d728989b88f37bff"
+      },
+      "dependencies": [
+        "@foresightjs/react"
+      ],
+      "devDependencies": [],
+      "registryDependencies": []
+    },
+    "@erbium/link": {
+      "revision": "081a7a3939afa4407bb2cfc3d019a6399e91fd52aedbf01d130b2ae21da2a016",
+      "files": {
+        "src/components/link.tsx": "cd6b8b1e6191d44cb76dd3b8f55cb8d2833cb85aa7a439fcc3c688cc78799faf"
+      },
+      "dependencies": [
+        "@base-ui/utils",
+        "@tanstack/react-router"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [
+        "@erbium/use-predicted-intent"
+      ]
+    },
+    "@erbium/button": {
+      "files": {
+        "src/components/button.tsx": "cc2b396c77f3fdb831b44a2fa598097a5543ba5529474c13e16f991b4231ea86"
+      },
+      "revision": "94b8abbb3ebc1125b04876a770ccf99a46177e7319bfc835d9a6ace320d8cf34",
+      "dependencies": [
+        "@base-ui/react",
+        "@base-ui/utils",
+        "@tanstack/react-hotkeys",
+        "@tanstack/react-router",
+        "class-variance-authority"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [
+        "@erbium/button-classes",
+        "@erbium/kbd",
+        "@erbium/link",
+        "@erbium/skeleton-hints",
+        "@erbium/spinner",
+        "@erbium/utils"
+      ]
+    },
+    "@erbium/card": {
+      "revision": "4b92043ae0f08a3a8614db61fba4efb8e1ed3b273283338df5def8ed90c76d18",
+      "files": {
+        "src/components/card.tsx": "668646f23669cd7ac409dbd0c5f6d3d9a42c4d05473ede5888b3b4678b346411"
+      },
+      "dependencies": [],
+      "devDependencies": [],
+      "registryDependencies": [
+        "@erbium/utils"
+      ]
+    },
+    "@erbium/input": {
+      "files": {
+        "src/components/input.tsx": "3664cc569bdbdb47c5e782adde58e8790ca9dae9b01186828a8b8133618e2ffb"
+      },
+      "revision": "dc14438c5d2f030bc269cd91b7e394a05ad09e8357ddf406a6ad1e12cf71ea98",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [
+        "@erbium/input-classes",
+        "@erbium/utils"
+      ]
+    },
+    "@erbium/textarea": {
+      "files": {
+        "src/components/textarea.tsx": "d380bb159ee51e568722478f17e3819890c82b80aa07cbe3497108ef4ec867f2"
+      },
+      "revision": "1b6b32a28815f2a61c012536d8575f1e822cc33816512ad6d9ef81f5c7b6ca78",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [
+        "@erbium/textarea-classes",
+        "@erbium/utils"
+      ]
+    },
+    "@erbium/input-group": {
+      "files": {
+        "src/components/input-group.tsx": "e02acce22f6c98f442e087b86c8d6ce0505083a3b30d0d92d090f78170bbfc12"
+      },
+      "revision": "4303ecc0977c84899b29217f570d3efedcff57a4a5fd54dc35f346065985bac6",
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/input",
+        "@erbium/spinner",
+        "@erbium/textarea",
+        "@erbium/utils"
+      ]
+    },
+    "@erbium/scroll-area": {
+      "revision": "2b849c8b3addaca332673c30ee89146f15a8e7d29da77aed8a2da18b1a822d84",
+      "files": {
+        "src/components/scroll-area.tsx": "5f0859c7ae9844ac0ca8ed264a5110707e50aab6af79927ee114281835c1f8e9"
+      },
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [
+        "@erbium/utils"
+      ]
+    },
+    "@erbium/separator": {
+      "files": {
+        "src/components/separator.tsx": "b2441bec4188b87128972f028175c33df0974dd6c2102ca229695e79cef8e5ff"
+      },
+      "revision": "a5df245f231913c9dfc24d7fbd302dce81f0f6c53ac9b76cec00825442323950",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [
+        "@erbium/separator-classes",
+        "@erbium/skeleton-hints",
+        "@erbium/utils"
+      ]
+    },
+    "@erbium/stateful-icon": {
+      "files": {
+        "src/components/stateful-icon.tsx": "0c4b004d57e239ed4f3456b8bfa518bfcbfb3edd2017a999762d3fb1d6f9c56f"
+      },
+      "revision": "f578c7f2db8b5787aba40cd080e521555bbbb2e58cca3ec78e67f79442eb5623",
+      "dependencies": [],
+      "devDependencies": [],
+      "registryDependencies": [
+        "@erbium/icon",
+        "@erbium/stateful-icon-classes",
+        "@erbium/utils"
+      ]
+    },
+    "@erbium/select": {
+      "files": {
+        "src/components/select.tsx": "a12c81a697750d80d7e32a0a7dde6358e89fc62b356c5a5a5dc2211ac64387de"
+      },
+      "revision": "c611b96b19a0f8b3489d2088e9651ed99da1884c7a77add4041ba1554388a1f7",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [
+        "@erbium/icon",
+        "@erbium/scroll-area",
+        "@erbium/separator",
+        "@erbium/skeleton-hints",
+        "@erbium/stateful-icon",
+        "@erbium/utils"
+      ]
+    },
+    "@erbium/toggle": {
+      "files": {
+        "src/components/toggle.tsx": "8eb7649c3363a07db3fb5316099b62d9234b6c36d52f339d8bef6486328573e6"
+      },
+      "revision": "c25b81a0a78da11af89919657157e5529aa9e343f08e646f68b307cac064f0e3",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [
+        "@erbium/skeleton-hints",
+        "@erbium/toggle-classes",
+        "@erbium/utils"
+      ]
+    },
+    "@erbium/toggle-group": {
+      "files": {
+        "src/components/toggle-group.tsx": "6025e5b58c6556f1578757dc586a4b6829e6969e02d44cb5cd3d2001f79c0da5"
+      },
+      "revision": "718ece732b0a5bbe8d9290f46c1bcf44a6b4739bd1781090f60daa356df013f5",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [
+        "@erbium/toggle-classes",
+        "@erbium/utils"
+      ]
+    },
+    "@erbium/modal-hotkeys-scope": {
+      "revision": "64f89750648fcedfccd876423d95fd501967fca8f27a078cc7a63b15baec8928",
+      "files": {
+        "src/lib/modal-hotkeys-scope.ts": "c16dc357d2dad2ede5ea88c629cf65b0c9dc9f34f68bc1e7afbe4658b54b4972"
+      },
+      "dependencies": [
+        "@tanstack/react-hotkeys"
+      ],
+      "devDependencies": [],
+      "registryDependencies": []
+    },
+    "@erbium/dialog": {
+      "files": {
+        "src/components/dialog.tsx": "2e1715647e88b918226b4f4b7137974a854990541d4f543c8ad520cf3abb31e4"
+      },
+      "revision": "5dabd36c45a65f37b0e2d8d5e8f8513b3872c14061f682611b5e13675e1e4b82",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/dialog-classes",
+        "@erbium/icon",
+        "@erbium/modal-hotkeys-scope",
+        "@erbium/scroll-area",
+        "@erbium/separator",
+        "@erbium/utils"
+      ]
+    },
+    "@erbium/focus-search-input": {
+      "revision": "a91ac28a00bc978667a7ac3b176be51fd62106e520e4940d5612e0dc81b221e5",
+      "files": {
+        "src/lib/focus-search-input.ts": "1dc71760cc076a0f306e7ddd98f2f1aaf32e75e516d4c37bb853f6e75cc12422"
+      },
+      "dependencies": [],
+      "devDependencies": [],
+      "registryDependencies": []
+    },
+    "@erbium/command": {
+      "files": {
+        "src/components/command.tsx": "7344c5fb268d9b519888dc306ab84260bc8f5c1fdb62d1bada64c097e69368ed"
+      },
+      "revision": "36c7d7afecb447dd99226adc03be0bea6a9a41a0b7c6ba7d396ef1e23b21510e",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/dialog",
+        "@erbium/focus-search-input",
+        "@erbium/icon",
+        "@erbium/kbd",
+        "@erbium/menu-search-classes",
+        "@erbium/modal-hotkeys-scope",
+        "@erbium/scroll-area",
+        "@erbium/separator",
+        "@erbium/utils"
+      ]
+    },
+    "@erbium/drawer": {
+      "files": {
+        "src/components/drawer.tsx": "a959c681b955134c5c658d91ed29ba0c7c48382728e822ee7196d6ab05fea493"
+      },
+      "revision": "b8750f9e152f30cd149dd2e8cbb165f73bec98aa34dcd5e0411ba7f09ccc09cc",
+      "dependencies": [
+        "@base-ui/react",
+        "@base-ui/utils"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/icon",
+        "@erbium/modal-hotkeys-scope",
+        "@erbium/scroll-area",
+        "@erbium/utils"
+      ]
+    },
+    "@erbium/empty": {
+      "revision": "7114527efb8eb8e9fecff1258289aca61411c032451904a1ce41a78993d7235d",
+      "files": {
+        "src/components/empty.tsx": "f60a9382af976b22adedc13c84cae5801be875d0edf23fab4e6571eda4b1d4fd"
+      },
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [
+        "@erbium/utils"
+      ]
+    },
+    "@erbium/item": {
+      "files": {
+        "src/components/item.tsx": "83a962e6396a1a127c13b5a3d08759e4b9dc2fe07c496138f838e67d87c76aa7"
+      },
+      "revision": "179bd70caa36057ed619d7b731dbe7f8b310c1d57a7de602a5daff3ece9a10eb",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [
+        "@erbium/separator",
+        "@erbium/utils"
+      ]
+    },
+    "@erbium/tooltip": {
+      "revision": "f639c90f6d2411caf06339c492260ea128ac761c252a3d151d0e97c930657fa4",
+      "files": {
+        "src/components/tooltip.tsx": "625154a75907114529a4f21b4d949804e5bfe7af166a0ad9db751e41b2000aa0"
+      },
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [
+        "@erbium/utils"
+      ]
+    },
+    "@erbium/menu-search": {
+      "files": {
+        "src/components/menu-search.tsx": "d49fa64435dc4b3ebee0b48e8e8de7e8ef8fa25d892c376a54431d0c2665a403"
+      },
+      "revision": "38b44e596bb334fb6d3de53aae9a1dcd03a16e744b8df29098c9cbd1eb48177b",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/dropdown-menu-classes",
+        "@erbium/focus-search-input",
+        "@erbium/icon",
+        "@erbium/menu-search-classes",
+        "@erbium/scroll-area",
+        "@erbium/separator",
+        "@erbium/utils"
+      ]
+    },
+    "@erbium/dropdown-menu": {
+      "files": {
+        "src/components/dropdown-menu.tsx": "8678deaba38ef5135661728ee09280d0a36f44abe547bb8a369c34c2afe651cc"
+      },
+      "revision": "d1913e5a994be056df3c684f37ff47bbd3d5b64082a56cda705ed2b46308fd6e",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [
+        "@erbium/dropdown-menu-classes",
+        "@erbium/icon",
+        "@erbium/kbd",
+        "@erbium/menu-search",
+        "@erbium/separator",
+        "@erbium/stateful-icon",
+        "@erbium/utils"
+      ]
+    },
+    "@erbium/breadcrumb": {
+      "files": {
+        "src/components/breadcrumb.tsx": "cdfd09437bce7c6f39288f6bd94d8d41a2ab72121b269900accdbc72138452e2"
+      },
+      "revision": "b1911eded8e94b12889f1b298721e9c4b985ea0cc485b0056702191dd0f9d3a4",
+      "dependencies": [
+        "@base-ui/react",
+        "@tanstack/react-router"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [
+        "@erbium/dropdown-menu",
+        "@erbium/icon",
+        "@erbium/link",
+        "@erbium/utils"
+      ]
+    },
+    "@erbium/copy-to-clipboard": {
+      "revision": "f21a2139d0519ec1367085fca6e89f091c8f9b8dc7d05b7547016f1b083c38fe",
+      "files": {
+        "src/lib/copy-to-clipboard.ts": "c95285f4e366fed65754d438917ec39ba208c5f64bc6b51a0672daca9b269fc1"
+      },
+      "dependencies": [],
+      "devDependencies": [],
+      "registryDependencies": []
+    },
+    "@erbium/use-copy-to-clipboard": {
+      "revision": "19ac68b1b29e0cab2ec60497b310543919440efb864c190ce5afdfbdca447d0e",
+      "files": {
+        "src/hooks/use-copy-to-clipboard.ts": "716ae19c807892477173fee7294ff1aca50cb1a5c9bd28fa5bb200c355a2c419"
+      },
+      "dependencies": [],
+      "devDependencies": [],
+      "registryDependencies": [
+        "@erbium/copy-to-clipboard"
+      ]
+    },
+    "@erbium/copy-button": {
+      "files": {
+        "src/components/blocks/copy-button.tsx": "df6d8659402834996a868d6b86045f93208bb326efdefc4de436c8e83f8f18c1"
+      },
+      "revision": "f7e83e73652c365cf1b0d1bd1f8bb4f67fe666aa5894c6a87de4c56d4e2a42da",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/icon",
+        "@erbium/spinner",
+        "@erbium/stateful-icon",
+        "@erbium/use-copy-to-clipboard"
+      ]
+    },
+    "@erbium/table": {
+      "files": {
+        "src/components/table.tsx": "cb81ebaa47c24c449c8130c32cb493d450eae2f07caefb14b3722cdccc298dd4"
+      },
+      "revision": "3602d97ec7998d744267cacdc93e7d23afb34647173d20ffe240f60a4e6bba85",
+      "dependencies": [
+        "@tanstack/react-table"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [
+        "@erbium/table-classes",
+        "@erbium/utils"
+      ]
+    },
+    "@erbium/sheet": {
+      "files": {
+        "src/components/sheet.tsx": "4cfef360380019ccfa895485244856bd7120de3f44006895a6b9e271fff2f0f8"
+      },
+      "revision": "d3c547d5881864c525f2d6564342ffd969654cc6cb1bc3bb4994197674d569ef",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/icon",
+        "@erbium/modal-hotkeys-scope",
+        "@erbium/scroll-area",
+        "@erbium/utils"
+      ]
+    },
+    "@erbium/alert": {
+      "files": {
+        "src/components/alert.tsx": "40390e547552aeb861eed05bb374246da99e077cd8969349d39327ef5f5e5223"
+      },
+      "revision": "2eddcf8a89e514ebef44854bba2d9f9f9456ddfd7eaee1547e5dfe4aa09c242c",
+      "dependencies": [],
+      "devDependencies": [],
+      "registryDependencies": [
+        "@erbium/alert-classes",
+        "@erbium/icon",
+        "@erbium/utils"
+      ]
+    },
+    "@erbium/skeleton": {
+      "files": {
+        "src/components/skeleton.tsx": "5e0ded6fa45f86bb2fa3863bf89d5604c5587d7429089e2f797a24f03e3cfd4b"
+      },
+      "revision": "7f2f3367227894ac762d06a7729a19a587e74de15ec4fe4834cfe1b4f09e2199",
+      "dependencies": [
+        "@base-ui/utils",
+        "skullet"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [
+        "@erbium/alert",
+        "@erbium/utils"
+      ]
+    },
+    "@erbium/use-is-mobile": {
+      "revision": "637e8eebb61a8877fb2b6c59bbedd819f4076b061ca194323e827101c60616aa",
+      "files": {
+        "src/hooks/use-is-mobile.ts": "36350ffc195941eff8f9c092c518c32feda618f267c3dff8bbbff4fad713ac24"
+      },
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "devDependencies": [],
+      "registryDependencies": []
+    },
+    "@erbium/sidebar": {
+      "files": {
+        "src/components/sidebar.tsx": "0eb1a2164b96da8b65b982ad7df0a947a0a3effd5b3fbd0d5dbe6096794e52e6"
+      },
+      "revision": "852059575c338bff3e573c6051ba2b5b819958a15a3fb4a6d0e720e18ae0162a",
+      "dependencies": [
+        "@base-ui/react",
+        "@tanstack/react-hotkeys",
+        "@tanstack/react-router",
+        "class-variance-authority"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/input",
+        "@erbium/kbd",
+        "@erbium/link",
+        "@erbium/scroll-area",
+        "@erbium/separator",
+        "@erbium/sheet",
+        "@erbium/skeleton",
+        "@erbium/tooltip",
+        "@erbium/use-is-mobile",
+        "@erbium/utils"
+      ]
+    },
+    "@erbium/icon-classes": {
+      "revision": "8ecc37c02cfc84eea1bfb1c7ce72ceaa100098e6a7f7416ec637692a5e157103",
+      "files": {
+        "src/lib/classes/icon.ts": "fd76182ac3701e7dcd5ff3afa1f69de47ad21e93c81f3bd0b5fd73140f27a829"
+      },
+      "dependencies": [],
+      "devDependencies": [],
+      "registryDependencies": []
+    },
+    "@erbium/kbd-classes": {
+      "revision": "c8f572bdb8b68e16b080496613c4a3e0863e9324700d55b91312c16caeee9f8a",
+      "files": {
+        "src/lib/classes/kbd.ts": "8f49229e6fa66b15b7824eb70b6cc2418b2d3c6e7aad94be752f82a173d5f87c"
+      },
+      "dependencies": [],
+      "devDependencies": [],
+      "registryDependencies": []
+    },
+    "@erbium/button-classes": {
+      "revision": "faf6362057fe453a0d73b372a6177eb4ad3fe6307f28541797efa83e12e090f9",
+      "files": {
+        "src/lib/classes/button.ts": "edee4b4163b9adc80040ab0811b66db275d32ec7da63efdced42def06018a6d6"
+      },
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "devDependencies": [],
+      "registryDependencies": []
+    },
+    "@erbium/input-classes": {
+      "revision": "7c0dd581e2552640822c9545eed459a521d5eb9093d442b33be6dd0116f5c90a",
+      "files": {
+        "src/lib/classes/input.ts": "f5a739915dd5f94138a8939b80e054b0459de26095469559de604d18609d6c21"
+      },
+      "dependencies": [],
+      "devDependencies": [],
+      "registryDependencies": []
+    },
+    "@erbium/textarea-classes": {
+      "revision": "0e3cd253eac07a3643963335ef88de4716dc3426ea95c6636d220474724dd90f",
+      "files": {
+        "src/lib/classes/textarea.ts": "8191a8c30176a9529d9f897c03c1ed324ebc8c63df64bcc348759cab69063855"
+      },
+      "dependencies": [],
+      "devDependencies": [],
+      "registryDependencies": []
+    },
+    "@erbium/separator-classes": {
+      "revision": "a922a3e527ff02b73deb35d640755c480782946fd74e8f97a33a10c01e71c050",
+      "files": {
+        "src/lib/classes/separator.ts": "76a7f03e7ac99a920bcfa4c95a50257b37d3d1437ca8f642e14b1a4f9a9305a5"
+      },
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "devDependencies": [],
+      "registryDependencies": []
+    },
+    "@erbium/stateful-icon-classes": {
+      "revision": "49b6826b41fe94c8714d1a20242321bb44f7fb34f62fc5e05c4a0329fefc208f",
+      "files": {
+        "src/lib/classes/stateful-icon.ts": "ebd2126094b2376b14a621441977787a3d953b3a154032108bd529c40d6f496e"
+      },
+      "dependencies": [],
+      "devDependencies": [],
+      "registryDependencies": []
+    },
+    "@erbium/toggle-classes": {
+      "revision": "31f5037c5cccd00598d62a4b879c3f809e7501983512b9d27067289538367508",
+      "files": {
+        "src/lib/classes/toggle.ts": "57869d60893c202342591290df838bcad8892bd9c40e1bfe18d32fcd100f1ef1"
+      },
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "devDependencies": [],
+      "registryDependencies": []
+    },
+    "@erbium/dialog-classes": {
+      "revision": "1ef7cf05002bbae547e94d64e24f95fef9749147d90d81fdc1051fa99cbd3ee7",
+      "files": {
+        "src/lib/classes/dialog.ts": "c80a7fa4b52554f2f8208efbc329a2a61924aef5fafda7a6a8c5aecd51cc7dbd"
+      },
+      "dependencies": [],
+      "devDependencies": [],
+      "registryDependencies": []
+    },
+    "@erbium/menu-search-classes": {
+      "revision": "55b2dd514ffe4ba2fb27bc7c44ed599d6e357355f59d49ae81fa1d288ea59182",
+      "files": {
+        "src/lib/classes/menu-search.ts": "ffde980c52001dac3464ab7758402b4e5f37bde5145d23f4f451796c0ec8318a"
+      },
+      "dependencies": [],
+      "devDependencies": [],
+      "registryDependencies": []
+    },
+    "@erbium/dropdown-menu-classes": {
+      "revision": "87cb7da88f730fd881a9052044fcee56318b441017065654689609dc5d3f055d",
+      "files": {
+        "src/lib/classes/dropdown-menu.ts": "0bebd103e2cf888c1570aff2cbd710742c6458cd9be567370b9f4dee80be7527"
+      },
+      "dependencies": [],
+      "devDependencies": [],
+      "registryDependencies": []
+    },
+    "@erbium/table-classes": {
+      "revision": "a826c5bf615ad1fcda794880752c0984bd984e23ef6fd51b602a4b53de55fc72",
+      "files": {
+        "src/lib/classes/table.ts": "977fef77c62ce6097a8449ba6ae8f770ab8b87dc2194c55a085d5d076800e18d"
+      },
+      "dependencies": [],
+      "devDependencies": [],
+      "registryDependencies": []
+    },
+    "@erbium/alert-classes": {
+      "revision": "a94c118a3a15a335f26b7d2a44c746409e55fe883384fb081a06579bb2fb3d74",
+      "files": {
+        "src/lib/classes/alert.ts": "8f3afcee2b61ae379c5d001d941c024b1e67fa9a8e0771f405aa2c311c88e941"
+      },
+      "dependencies": [
+        "@erbium/icons"
+      ],
+      "devDependencies": [],
+      "registryDependencies": []
+    },
+    "@erbium/table-of-contents": {
+      "revision": "28e845dca55ee5c4920cb59763aa45254d68c932ae6468725bae456e06920208",
+      "files": {
+        "src/components/table-of-contents.tsx": "e892d02d95b9e9e5ef009c2c5a4794712a5ffa144467cd150c5e4600d207fae9"
+      },
+      "dependencies": [
+        "@erbium-ui/react@^0.1.0"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [
+        "@erbium/utils"
+      ]
+    }
+  },
+  "aliases": {
+    "components": "src/components",
+    "ui": "src/components",
+    "hooks": "src/hooks",
+    "lib": "src/lib",
+    "blocks": "src/components/blocks"
+  }
+}

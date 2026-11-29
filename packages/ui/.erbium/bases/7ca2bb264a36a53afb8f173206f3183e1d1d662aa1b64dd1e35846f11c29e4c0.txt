@@ -1,0 +1,87 @@
+@import "tailwindcss";
+@import "shadcn/tailwind.css";
+@import "./avatar.css";
+@import "./attachment.css";
+@import "./streaming-response.css";
+
+@source "../";
+
+@import "shadow-plugin";
+@import "tw-animate-css";
+@import "./fonts.css";
+@import "./theme.css";
+@import "./typography.css";
+@import "./sizing.css";
+@import "./surfaces.css";
+@import "./chart.css";
+@import "./variants.css";
+@import "./effects.css";
+@import "./typeset.css";
+@import "./base.css";
+@import "./scrollbar.css";
+
+@plugin "easing-gradients";
+
+/* Only suppress transitions for the palette swap; normal interaction motion resumes afterward.
+   Content under `data-theme-motion` keeps moving, such as a theme toggle's icon: give it
+   transform and opacity transitions only, never colors. */
+html[data-theme-changing],
+html[data-theme-changing] *:not([data-theme-motion] *),
+html[data-theme-changing] *::before,
+html[data-theme-changing] *::after {
+  transition: none !important;
+}
+
+@utility animate-in {
+  animation: var(--animate-in);
+}
+
+@utility animate-out {
+  animation: var(--animate-out);
+}
+
+@utility animate-caret-blink {
+  animation: caret-blink 1s step-end infinite;
+}
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@utility rounded-avatar {
+  @apply rounded-[35%];
+}
+
+@utility transition-sidebar-size {
+  @apply transition-[width,height,padding];
+}
+
+@utility shadow-sidebar-outline {
+  @apply shadow-[0_0_0_1px_var(--sidebar-border)];
+}
+
+@utility shadow-sidebar-outline-hover {
+  @apply shadow-[0_0_0_1px_var(--sidebar-accent)];
+}
+
+@utility transition-field {
+  @apply transition-[color,box-shadow];
+}
+
+@utility transition-button {
+  @apply transition-[color,background-color,box-shadow];
+}
+
+@utility ring-control {
+  @apply ring-[1.5px];
+}
+
+@utility rounded-button-xs {
+  @apply rounded-[min(var(--radius-md),10px)];
+}
+
+@utility rounded-button-sm {
+  @apply rounded-[min(var(--radius-md),12px)];
+}

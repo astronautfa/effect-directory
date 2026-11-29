@@ -1,0 +1,75 @@
+{
+  "name": "effect-directory",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A community directory of Effect projects, tools, tutorials and links.",
+  "homepage": "https://effect.directory",
+  "license": "MIT",
+  "workspaces": {
+    "packages": [
+      "apps/*",
+      "packages/*"
+    ],
+    "catalog": {
+      "@effect/platform-bun": "4.1.7",
+      "@effect/platform-node": "4.1.7",
+      "@tanstack/react-router": "1.170.46",
+      "@types/node": "^26.6.11",
+      "@types/react": "^19.3.3",
+      "@types/react-dom": "^19.3.0",
+      "effect": "4.1.7",
+      "react": "^19.3.1",
+      "react-dom": "^19.3.1",
+      "tailwindcss": "^4.3.5",
+      "typescript": "7.0.2",
+      "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
+      "vite-plus": "1.8.0"
+    }
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vp run --filter ./apps/web --fail-if-no-match dev",
+    "build": "vp run --filter ./apps/web --fail-if-no-match build",
+    "preview": "vp run --filter ./apps/web --fail-if-no-match preview",
+    "check": "effect-tsgo vp check",
+    "fix": "effect-tsgo vp check --fix",
+    "typecheck": "effect-tsgo vp check --no-fmt --no-lint",
+    "test": "vp test run",
+    "ready": "vp run check && vp run test && vp run build",
+    "plan": "vp run --filter ./packages/infra --fail-if-no-match plan",
+    "deploy": "vp run --filter ./packages/infra --fail-if-no-match deploy",
+    "deploy:preview": "vp run --filter ./packages/infra --fail-if-no-match deploy:preview",
+    "ruler:apply": "ruler apply --local-only",
+    "skills": "skills",
+    "prepare": "vp config"
+  },
+  "devDependencies": {
+    "@effect/tsgo": "0.74.1",
+    "@erbium-ui/cli": "0.1.0",
+    "@intellectronica/ruler": "0.3.46",
+    "@shadcn/lint": "^0.2.5",
+    "@types/node": "catalog:",
+    "effect": "catalog:",
+    "eslint-plugin-github": "6.1.2",
+    "eslint-plugin-sonarjs": "^4.2.3",
+    "oxlint-plugin-react-doctor": "^0.9.23",
+    "skills": "^1.9.1",
+    "typescript": "catalog:",
+    "ultracite": "^8.3.1",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "overrides": {
+    "vite": "catalog:"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "bun",
+      "version": "1.4.5",
+      "onFail": "download"
+    }
+  },
+  "engines": {
+    "node": ">=24.15.0"
+  }
+}

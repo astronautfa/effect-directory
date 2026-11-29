@@ -1,0 +1,352 @@
+@import "@effect-directory/ui/globals.css";
+@import "@fontsource-variable/inter/opsz.css";
+@import "@fontsource-variable/inter/opsz-italic.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+@import "@fontsource-variable/jetbrains-mono/wght-italic.css";
+
+@source "./";
+
+/* The typefaces of effect.website replace Erbium's. Utilities inline the theme
+   values and plain CSS reads the custom properties, so both are set. */
+@theme inline {
+  --font-sans: var(--font-inter);
+  --font-heading: var(--font-inter);
+  --font-mono: var(--font-jetbrains-mono);
+}
+
+:root {
+  --font-inter: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-jetbrains-mono:
+    "JetBrains Mono Variable", ui-monospace, sfmono-regular, menlo, monospace;
+  --font-sans: var(--font-inter);
+  --font-heading: var(--font-inter);
+  --font-mono: var(--font-jetbrains-mono);
+}
+
+/* The frame: a centred column with a line `--frame-offset` outside each edge.
+   Its width follows the viewport, so it matches in the header and in the content
+   area, which gives up room to a scrollbar. */
+:root {
+  --frame-width: min(75rem, 100vw - 8rem);
+  --frame-offset: 2rem;
+  --frame-edge: calc(50% - var(--frame-width) / 2 - var(--frame-offset));
+}
+
+@utility frame-container {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: 1rem;
+
+  @variant sm {
+    padding-inline: 1.5rem;
+  }
+
+  @variant lg {
+    max-width: var(--frame-width);
+    padding-inline: 0;
+  }
+}
+
+/* Only the content area scrolls. The document stays put, so dragging or
+   scrolling past an end cannot pull the header or the page edges with it. */
+@layer base {
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+}
+
+.page-scroll {
+  overscroll-behavior: none;
+  /* Focused only so that the keyboard scrolls it. */
+  outline: none;
+  scroll-padding-top: 1.5rem;
+  /* Equal gutters keep the content centred under the header. */
+  scrollbar-gutter: stable both-edges;
+}
+
+/* Paper has no viewport: print the whole page. */
+@media print {
+  html,
+  body,
+  [data-slot="sidebar-wrapper"],
+  .page-scroll {
+    height: auto;
+    overflow: visible;
+  }
+}
+
+@layer components {
+  /* Every frame line is carved as Erbium's separator is: a shadow pixel against
+     a highlight pixel. */
+  .frame-lines {
+    display: none;
+    position: absolute;
+    inset-block: 0;
+    inset-inline: var(--frame-edge);
+    z-index: 10;
+    pointer-events: none;
+
+    @variant lg {
+      display: block;
+    }
+
+    /* Two pixels centred on each edge, where the dots sit. */
+    &::before,
+    &::after {
+      --separator-direction: to right;
+
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      width: 2px;
+
+      @apply carve-rule;
+    }
+
+    &::before {
+      left: -1px;
+    }
+
+    &::after {
+      right: -1px;
+    }
+  }
+
+  .frame-rule {
+    position: relative;
+    z-index: 20;
+    height: 2px;
+    pointer-events: none;
+
+    @apply carve-rule;
+
+    /* Each dot sits on a crossing, over a disc of page colour that breaks the
+       lines around it. */
+    &::before,
+    &::after {
+      display: none;
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 1.25rem;
+      height: 1.25rem;
+      border-radius: 9999px;
+      background: radial-gradient(
+        circle,
+        color-mix(in srgb, var(--foreground) 40%, var(--background)) 0 1.5px,
+        var(--background) 2px
+      );
+
+      @variant lg {
+        display: block;
+      }
+    }
+
+    &::before {
+      left: var(--frame-edge);
+      translate: -50% -50%;
+    }
+
+    &::after {
+      right: var(--frame-edge);
+      translate: 50% -50%;
+    }
+  }
+
+  /* Dims the animated field behind the hero's text and into the page. */
+  .hero-fade {
+    background:
+      radial-gradient(
+        ellipse 55% 65% at center,
+        var(--background) 35%,
+        transparent
+      ),
+      linear-gradient(var(--background), transparent 35% 65%, var(--background));
+  }
+
+  /* Effect's logo set into the hero's title: it takes the text's colour, its
+     lettering sits on the baseline, and the space before it is part of the
+     clear space around it. It is never under 24px high. */
+  .hero-logo {
+    display: inline-block;
+    height: max(1.5rem, 0.95em);
+    aspect-ratio: 583 / 160;
+    margin-inline-start: 0.18em;
+    vertical-align: -0.155em;
+    background-color: currentColor;
+    mask: url("/brand/effect-logo-white.svg") center / contain no-repeat;
+    print-color-adjust: exact;
+
+    @media (forced-colors: active) {
+      background-color: CanvasText;
+    }
+  }
+
+  /* The hero's skull, in the theme's error red. */
+  .death-skull {
+    display: inline-flex;
+    /* Centres the skull on the capitals beside it. */
+    vertical-align: -0.15em;
+    color: var(--error);
+    cursor: pointer;
+
+    & svg {
+      width: 1em;
+      height: 1em;
+
+      @media (prefers-reduced-motion: no-preference) {
+        animation: death-shake 780ms ease-in-out 600ms;
+      }
+    }
+
+    /* A click answers at once. */
+    & svg[data-replay] {
+      animation-delay: 0s;
+    }
+  }
+
+  /* Code blocks keep their own spacing inside prose. */
+  .code-block {
+    position: relative;
+    margin-block-start: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--code);
+
+    & pre {
+      overflow-x: auto;
+      padding: 1rem 3rem 1rem 1rem;
+      color: var(--code-foreground);
+    }
+
+    & .code-block-copy {
+      display: flex;
+      position: absolute;
+      inset-block-start: 0.5rem;
+      inset-inline-end: 0.5rem;
+    }
+  }
+
+  .code-frame {
+    margin-block-start: 1.5rem;
+
+    & figcaption {
+      padding-inline: 0.25rem;
+      color: var(--muted-foreground);
+      font-family: var(--font-mono);
+      font-size: var(--text-control-sm);
+      line-height: var(--text-control-sm--line-height);
+    }
+
+    & .code-block {
+      margin-block-start: 0.5rem;
+    }
+  }
+
+  /* TanStack Highlight tokens, coloured from the Erbium palette. */
+  .th-comment,
+  .th-meta {
+    color: var(--muted-foreground);
+  }
+
+  .th-keyword,
+  .th-operator {
+    color: var(--tag-purple);
+  }
+
+  .th-string,
+  .th-inserted {
+    color: var(--tag-green);
+  }
+
+  .th-number,
+  .th-literal {
+    color: var(--tag-orange);
+  }
+
+  .th-function,
+  .th-command,
+  .th-link {
+    color: var(--tag-blue);
+  }
+
+  .th-type,
+  .th-selector,
+  .th-heading {
+    color: var(--tag-yellow-foreground);
+  }
+
+  .th-property,
+  .th-attr,
+  .th-tag {
+    color: var(--tag-cyan);
+  }
+
+  .th-deleted {
+    color: var(--tag-red);
+  }
+
+  .heading-anchor {
+    margin-inline-start: 0.4em;
+    color: var(--muted-foreground);
+    text-decoration: none;
+    opacity: 0;
+  }
+
+  :is(h2, h3, h4):hover > .heading-anchor {
+    opacity: 1;
+  }
+
+  .markdown-alert {
+    margin-block-start: 1.5rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border);
+    border-inline-start: 3px solid var(--link);
+    border-radius: var(--radius-md);
+
+    & .markdown-alert-title {
+      margin: 0;
+      font-weight: 600;
+    }
+
+    & .markdown-alert-content > :first-child {
+      margin-block-start: 0.5rem;
+    }
+  }
+}
+
+/* Effect Institute's shake: six jolts of 80ms, then 300ms back to rest. */
+@keyframes death-shake {
+  0%,
+  100% {
+    translate: 0;
+    rotate: 0deg;
+  }
+  10% {
+    translate: -0.08em 0.03em;
+    rotate: -3deg;
+  }
+  21% {
+    translate: 0.06em -0.07em;
+    rotate: 4deg;
+  }
+  31% {
+    translate: -0.05em -0.03em;
+    rotate: -2deg;
+  }
+  41% {
+    translate: 0.08em 0.05em;
+    rotate: 3deg;
+  }
+  51% {
+    translate: -0.06em 0.07em;
+    rotate: -4deg;
+  }
+  62% {
+    translate: 0.03em -0.05em;
+    rotate: 2deg;
+  }
+}

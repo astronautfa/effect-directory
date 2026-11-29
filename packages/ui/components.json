@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "base-nova",
+  "rsc": false,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "src/styles/globals.css",
+    "baseColor": "neutral",
+    "cssVariables": true
+  },
+  "iconLibrary": "hugeicons",
+  "rtl": true,
+  "aliases": {
+    "components": "@effect-directory/ui/components",
+    "utils": "@effect-directory/ui/lib/utils",
+    "ui": "@effect-directory/ui/components",
+    "lib": "@effect-directory/ui/lib",
+    "hooks": "@effect-directory/ui/hooks"
+  },
+  "menuColor": "default",
+  "menuAccent": "subtle",
+  "registries": {
+    "@erbium": "https://ui.erbium.app/r/ui/{name}.json",
+    "@erbium-examples": "https://ui.erbium.app/r/examples/{name}.json"
+  }
+}

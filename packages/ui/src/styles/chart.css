@@ -1,0 +1,18 @@
+.erbium-chart,
+.erbium-chart-tooltip {
+  /* TanStack Charts paints categorical series from these variables, so a
+     definition that sets no colors still uses Erbium's chart palette: the six
+     Vitesse accents, designed separately for light and dark. */
+  --ts-chart-1: var(--chart-1);
+  --ts-chart-2: var(--chart-2);
+  --ts-chart-3: var(--chart-3);
+  --ts-chart-4: var(--chart-4);
+  --ts-chart-5: var(--chart-5);
+  --ts-chart-6: var(--chart-6);
+  --ts-chart-focus-fill: var(--background);
+  --ts-chart-crosshair-marker-fill: var(--background);
+  --ts-chart-crosshair-label-halo: var(--background);
+
+  /* The tooltip card itself is drawn by `ChartTooltipBody` with the overlay
+     surface: TanStack Charts clears its own card styles for a custom body. */
+}

@@ -1,0 +1,136 @@
+import { Button } from "@effect-directory/ui/components/button";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@effect-directory/ui/components/empty";
+import { createFileRoute, notFound } from "@tanstack/react-router";
+
+import { EntryGrid } from "../../components/entry-card.tsx";
+import { Page } from "../../components/frame.tsx";
+import { ListingToolbar } from "../../components/listing-toolbar.tsx";
+import { CopyMarkdown, MarkdownLink } from "../../components/page-actions.tsx";
+import { entriesIn } from "../../content/catalog.ts";
+import {
+  collectionInfo,
+  isEntryCollection,
+  markdownPath,
+} from "../../content/collections.ts";
+import type { Entry } from "../../content/entry-schema.ts";
+import {
+  applyListing,
+  defaultSort,
+  facetsFor,
+  parseListingSearch,
+  sortEntries,
+} from "../../content/listing.ts";
+import type { ListingSearch } from "../../content/listing.ts";
+import {
+  breadcrumbJsonLd,
+  collectionJsonLd,
+  pageHead,
+} from "../../seo/head.ts";
+
+const Listing = () => {
+  const { collection } = Route.useLoaderData();
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const members: readonly Entry[] = entriesIn(collection);
+  const results = applyListing(collection, members, search);
+  const info = collectionInfo[collection];
+  const markdown = markdownPath(`/${collection}`);
+
+  const change = (patch: ListingSearch) => {
+    void navigate({
+      replace: true,
+      resetScroll: false,
+      search: (current) => parseListingSearch({ ...current, ...patch }),
+    });
+  };
+
+  return (
+    <Page>
+      <div className="flex flex-col gap-8">
+        <header className="flex flex-col gap-3">
+          <h1 className="text-display">{info.title}</h1>
+          <p className="max-w-2xl text-body text-muted-foreground">
+            {info.description}
+          </p>
+          <div className="flex flex-wrap gap-1">
+            <MarkdownLink href={markdown} />
+            <CopyMarkdown href={markdown} />
+          </div>
+        </header>
+        <ListingToolbar
+          collection={collection}
+          facets={facetsFor(collection, members)}
+          onChange={change}
+          search={search}
+        />
+        <p aria-live="polite" className="text-caption text-muted-foreground">
+          {results.length === members.length
+            ? `${members.length} entries`
+            : `${results.length} of ${members.length} entries`}
+        </p>
+        {results.length > 0 ? (
+          <EntryGrid entries={results} heading="h2" />
+        ) : (
+          <Empty>
+            <EmptyHeader>
+              <EmptyTitle>Nothing matches</EmptyTitle>
+              <EmptyDescription>
+                Try fewer words or remove a filter.
+              </EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <Button
+                params={{ collection }}
+                to="/$collection"
+                variant="outline"
+              >
+                Clear search and filters
+              </Button>
+            </EmptyContent>
+          </Empty>
+        )}
+      </div>
+    </Page>
+  );
+};
+
+export const Route = createFileRoute("/$collection/")({
+  component: Listing,
+  validateSearch: parseListingSearch,
+  // The loader comes before `head`, which infers its data from it.
+  loader: ({ params: { collection } }) => {
+    if (!isEntryCollection(collection)) {
+      throw notFound();
+    }
+
+    return { collection };
+  },
+  head: ({ loaderData }) => {
+    if (loaderData === undefined) {
+      return {};
+    }
+
+    const { collection } = loaderData;
+    const info = collectionInfo[collection];
+    const path = `/${collection}`;
+
+    return pageHead({
+      path,
+      description: info.description,
+      jsonLd: [
+        collectionJsonLd(
+          collection,
+          sortEntries<Entry>(entriesIn(collection), defaultSort)
+        ),
+        breadcrumbJsonLd([{ name: info.title, path }]),
+      ],
+      title: info.title,
+    });
+  },
+});

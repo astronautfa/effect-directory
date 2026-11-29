@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "lib": ["es2024", "dom", "dom.iterable", "esnext.disposable"],
+    "types": ["vite-plus/client"],
+    "noUncheckedIndexedAccess": false,
+    "verbatimModuleSyntax": false,
+    "paths": {
+      "@effect-directory/ui/*": ["./src/*"]
+    }
+  },
+  "include": ["src"]
+}

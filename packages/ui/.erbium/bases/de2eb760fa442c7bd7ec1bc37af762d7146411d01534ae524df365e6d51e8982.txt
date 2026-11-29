@@ -1,0 +1,80 @@
+@custom-variant dark (&:is(.dark *));
+
+@layer base {
+  * {
+    @apply border-border outline-focus-halo-strong;
+  }
+
+  *::selection {
+    @apply bg-selection text-selection-foreground;
+
+    text-shadow: none;
+  }
+
+  @supports (corner-shape: squircle) {
+    * {
+      corner-shape: squircle;
+    }
+
+    .rounded-full,
+    .rounded-full::before,
+    .rounded-full::after {
+      corner-shape: round;
+    }
+  }
+
+  /* External replacement for Base UI styles when CSPProvider disables style elements. */
+  .base-ui-disable-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .base-ui-disable-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* WebKit and Blink draw their own clear button and decoration in search fields. Search fields
+     here clear through an explicit button, so the native one would show a second close icon. */
+  input[type="search"]::-webkit-search-cancel-button,
+  input[type="search"]::-webkit-search-decoration {
+    appearance: none;
+  }
+
+  body {
+    @apply bg-background text-body text-foreground;
+  }
+
+  /* Paragraphs avoid one-word last lines. A busy region (a reply still
+     streaming in) wraps plainly: pretty wrapping re-flows earlier lines as
+     words arrive. Headings balance through their role utilities. */
+  :where(p:not([aria-busy="true"] *)) {
+    text-wrap: pretty;
+  }
+
+  :where(h1) {
+    @apply text-display;
+  }
+
+  :where(h2) {
+    @apply text-title;
+  }
+
+  :where(h3) {
+    @apply text-subtitle;
+  }
+
+  :where(h4, h5, h6) {
+    @apply text-body font-semibold text-balance;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* macOS thickens glyph edges by default, which reads as bloom for light text
+     on dark surfaces. Light surfaces that want the browser default back can opt
+     in with the `subpixel-antialiased` utility. */
+  html {
+    @apply font-sans antialiased;
+  }
+}

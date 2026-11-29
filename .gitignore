@@ -1,0 +1,26 @@
+node_modules
+dist
+.tanstack
+.cache
+.alchemy
+.wrangler
+coverage
+*.log
+*.tsbuildinfo
+*.local
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Editors
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea
+.DS_Store
+
+# Local agent state
+.claude/settings.local.json
+.serena/
