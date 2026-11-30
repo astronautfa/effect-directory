@@ -8,14 +8,19 @@ import {
   CopyButtonLabelIdle,
 } from "@effect-directory/ui/components/blocks/copy-button";
 import { Icon } from "@effect-directory/ui/components/icon";
+import { TargetLink } from "@effect-directory/ui/components/link";
 import { buttonVariants } from "@effect-directory/ui/lib/classes/button";
 import { useCallback } from "react";
 
 export const MarkdownLink = ({ href }: { readonly href: string }) => (
-  <a className={buttonVariants({ size: "sm", variant: "ghost" })} href={href}>
+  <TargetLink
+    className={buttonVariants({ size: "sm", variant: "ghost" })}
+    href={href}
+    reloadDocument
+  >
     <Icon data-icon="inline-start" name="lang-markdown" />
     Markdown
-  </a>
+  </TargetLink>
 );
 
 export const CopyMarkdown = ({ href }: { readonly href: string }) => {

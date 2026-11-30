@@ -122,21 +122,24 @@ const isHrefTarget = (props: AnyLinkTargetProps | HrefTargetProps): props is Hre
   props.to === undefined;
 
 /**
- * The link a navigating component renders. An `href` outside a router, such as in a static page
- * or a story, is a plain anchor; everything else is `Link`.
+ * The link a navigating component renders. An `href` uses native navigation when
+ * `reloadDocument` is enabled or no router is available.
  */
-const TargetLink = (props: AnyLinkTargetProps | HrefTargetProps) => {
+const TargetLink = ({
+  reloadDocument,
+  ...props
+}: (AnyLinkTargetProps | HrefTargetProps) & { reloadDocument?: boolean }) => {
   const router = useRouter({ warn: false });
 
-  if (router === undefined && isHrefTarget(props)) {
-    const { children, ...anchor } = props;
+  if ((reloadDocument || router === undefined) && isHrefTarget(props)) {
+    const { to: _to, ...anchor } = props;
 
-    return <a {...anchor}>{children}</a>;
+    return <a {...anchor} />;
   }
 
   const to: string | undefined = props.to;
 
-  return <Link {...props} to={to} />;
+  return <Link {...props} reloadDocument={reloadDocument} to={to} />;
 };
 
 /**

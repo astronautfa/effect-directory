@@ -1,6 +1,6 @@
 /** A parsed Markdown tree drawn with Erbium components. */
 import { CopyButton } from "@effect-directory/ui/components/blocks/copy-button";
-import { Link } from "@effect-directory/ui/components/link";
+import { Link, TargetLink } from "@effect-directory/ui/components/link";
 import {
   Table,
   TableBody,
@@ -19,7 +19,11 @@ import { fileContentType } from "../server/negotiation.ts";
 import { highlight } from "./highlighter.ts";
 
 const ProseLink = ({ href = "", children, ...props }: ComponentProps<"a">) => {
-  if (href.startsWith("/") && fileContentType(href) === undefined) {
+  if (
+    href.startsWith("/") &&
+    !href.startsWith("//") &&
+    fileContentType(href) === undefined
+  ) {
     return (
       <Link {...props} to={href}>
         {children}
@@ -30,14 +34,15 @@ const ProseLink = ({ href = "", children, ...props }: ComponentProps<"a">) => {
   const external = href.startsWith("https:");
 
   return (
-    <a
+    <TargetLink
       {...props}
       href={href}
       rel={external ? "noopener noreferrer" : undefined}
+      reloadDocument
       target={external ? "_blank" : undefined}
     >
       {children}
-    </a>
+    </TargetLink>
   );
 };
 
