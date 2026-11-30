@@ -37,7 +37,7 @@ export const Hero = () => (
           <span className="block">
             Directory for{" "}
             {/* A mask, so the logo takes the colour of the title around it. */}
-            <span className="hero-logo">
+            <span className="effect-logo hero-logo">
               <span className="sr-only">Effect</span>
             </span>
           </span>

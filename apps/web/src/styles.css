@@ -171,14 +171,11 @@
       linear-gradient(var(--background), transparent 35% 65%, var(--background));
   }
 
-  /* Effect's logo set into the hero's title: it takes the text's colour, its
-     lettering sits on the baseline, and the space before it is part of the
-     clear space around it. It is never under 24px high. */
-  .hero-logo {
+  /* The wordmark takes the surrounding text colour and sits on its baseline. */
+  .effect-logo {
     display: inline-block;
     height: max(1.5rem, 0.95em);
     aspect-ratio: 583 / 160;
-    margin-inline-start: 0.18em;
     vertical-align: -0.155em;
     background-color: currentColor;
     mask: url("/brand/effect-logo-white.svg") center / contain no-repeat;
@@ -187,6 +184,16 @@
     @media (forced-colors: active) {
       background-color: CanvasText;
     }
+  }
+
+  /* The SVG lettering ends 26 units above the bottom of its 160-unit viewBox. */
+  .site-wordmark-symbol {
+    height: 1.25em;
+    vertical-align: -0.203em;
+  }
+
+  .hero-logo {
+    margin-inline-start: 0.18em;
   }
 
   /* The hero's skull, in the theme's error red. */
