@@ -1,0 +1,6 @@
+{
+  "exclude": ["@tanstack/react-router", "@tanstack/router-core", "csstype"],
+  "packageMode": {
+    "typescript": "minor"
+  }
+}

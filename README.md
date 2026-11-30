@@ -40,6 +40,8 @@ Run these from the repository root.
 | `bun run typecheck` | Check types only                              |
 | `bun run test`      | Run the tests                                 |
 | `bun run ready`     | Run `check`, `test` and `build`               |
+| `bun run taze`      | Preview workspace dependency updates          |
+| `bun run update`    | Choose and apply dependency updates           |
 
 A pre-commit hook runs `vp check --fix` on staged files.
 

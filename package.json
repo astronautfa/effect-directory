@@ -41,6 +41,8 @@
     "deploy:preview": "vp run --filter ./packages/infra --fail-if-no-match deploy:preview",
     "ruler:apply": "ruler apply --local-only",
     "skills": "skills",
+    "taze": "taze -r",
+    "update": "taze -r -I -w -u -l",
     "prepare": "vp config"
   },
   "devDependencies": {
@@ -54,6 +56,7 @@
     "eslint-plugin-sonarjs": "^4.2.3",
     "oxlint-plugin-react-doctor": "^0.9.23",
     "skills": "^1.9.1",
+    "taze": "^21.3.0",
     "typescript": "catalog:",
     "ultracite": "^8.3.1",
     "vite": "catalog:",
