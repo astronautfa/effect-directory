@@ -2,13 +2,7 @@
  * Every page the site publishes, with the words search engines, social cards
  * and Markdown readers need. The build derives its files from this list.
  */
-import { site } from "../site.ts";
-import {
-  collectionInfo,
-  entryCollections,
-  entryPath,
-  homeInfo,
-} from "./collections.ts";
+import { collectionInfo, entryCollections, entryPath } from "./collections.ts";
 import type { CompiledEntry } from "./compile.ts";
 import type { Entry, PageEntry } from "./entry-schema.ts";
 import { entryMarkdown, homeMarkdown, listingMarkdown } from "./markdown.ts";
@@ -16,13 +10,11 @@ import { entryMarkdown, homeMarkdown, listingMarkdown } from "./markdown.ts";
 export interface SitePage {
   readonly path: string;
   readonly title: string;
-  readonly description: string;
-  /** The line above the title on the page's social card. */
-  readonly eyebrow: string;
-  readonly tags: readonly string[];
   readonly lastModified: string;
   readonly markdown: string;
 }
+
+export const homeTitleLines = ["Directory for", "to help you not"] as const;
 
 const latest = (dates: readonly string[]) => dates.toSorted().at(-1) ?? "";
 
@@ -46,25 +38,19 @@ export const sitePages = (
   const entries = listedEntries(documents);
 
   const home: SitePage = {
-    description: homeInfo.description,
-    eyebrow: "The Effect-TS ecosystem",
     lastModified: latest(entries.map((entry) => entry.addedAt)),
     markdown: homeMarkdown(entries),
     path: "/",
-    tags: [...entryCollections],
-    title: "Directory for Effect to help you not die",
+    title: `${homeTitleLines[0]} Effect ${homeTitleLines[1]} die`,
   };
 
   const listings = entryCollections.map((collection): SitePage => {
     const members = entries.filter((entry) => entry.collection === collection);
 
     return {
-      description: collectionInfo[collection].description,
-      eyebrow: `${members.length} ${members.length === 1 ? "entry" : "entries"}`,
       lastModified: latest(members.map((entry) => entry.addedAt)),
       markdown: listingMarkdown(collection, entries),
       path: `/${collection}`,
-      tags: [],
       title: collectionInfo[collection].title,
     };
   });
@@ -73,16 +59,10 @@ export const sitePages = (
     const { entry } = compiled;
 
     return {
-      description: entry.description,
-      eyebrow:
-        entry.collection === "pages"
-          ? site.name
-          : collectionInfo[entry.collection].singular,
       lastModified:
         entry.collection === "pages" ? entry.updatedAt : entry.addedAt,
       markdown: entryMarkdown(compiled),
       path: entryPath(entry),
-      tags: entry.collection === "pages" ? [] : entry.tags,
       title: entry.title,
     };
   });
