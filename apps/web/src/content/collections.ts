@@ -16,26 +16,22 @@ export const isEntryCollection = (value: string): value is EntryCollection =>
 
 export const collectionInfo = {
   community: {
-    description:
-      "Where Effect developers meet: chat, discussions, social accounts, videos, podcasts and events around Effect-TS.",
+    description: "Places to meet and follow the Effect community.",
     singular: "Community",
     title: "Community",
   },
   projects: {
-    description:
-      "Libraries, frameworks, infrastructure and applications built with Effect, filterable by category and tag.",
+    description: "Libraries and applications built with Effect.",
     singular: "Project",
     title: "Projects",
   },
   tools: {
-    description:
-      "Agent skills, MCP servers, command line tools, editor support and linters for writing Effect, with the commands that install them.",
+    description: "Developer tools for working with Effect.",
     singular: "Tool",
     title: "Tools",
   },
   tutorials: {
-    description:
-      "Guides, courses, videos and documentation for learning Effect, from your first program to production HTTP services.",
+    description: "Guides, courses, and videos for learning Effect.",
     singular: "Tutorial",
     title: "Tutorials",
   },

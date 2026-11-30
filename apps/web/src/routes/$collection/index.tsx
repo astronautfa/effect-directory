@@ -6,27 +6,31 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@effect-directory/ui/components/empty";
+import {
+  useFilterSearch,
+  useListFilters,
+} from "@effect-directory/ui/hooks/use-filters";
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import { useMemo } from "react";
 
 import { EntryGrid } from "../../components/entry-card.tsx";
 import { Page } from "../../components/frame.tsx";
 import { ListingToolbar } from "../../components/listing-toolbar.tsx";
-import { CopyMarkdown, MarkdownLink } from "../../components/page-actions.tsx";
 import { entriesIn } from "../../content/catalog.ts";
 import {
   collectionInfo,
   isEntryCollection,
-  markdownPath,
 } from "../../content/collections.ts";
 import type { Entry } from "../../content/entry-schema.ts";
 import {
-  applyListing,
   defaultSort,
-  facetsFor,
+  fieldsFor,
+  filterSearchFields,
+  matchesQuery,
   parseListingSearch,
   sortEntries,
 } from "../../content/listing.ts";
-import type { ListingSearch } from "../../content/listing.ts";
+import type { FacetKey, ListingSearch } from "../../content/listing.ts";
 import {
   breadcrumbJsonLd,
   collectionJsonLd,
@@ -38,9 +42,20 @@ const Listing = () => {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const members: readonly Entry[] = entriesIn(collection);
-  const results = applyListing(collection, members, search);
+
+  const fields = useMemo(
+    () => fieldsFor(collection, members),
+    [collection, members]
+  );
+
+  const query = search.q?.trim() ?? "";
+
+  const matching = useMemo(
+    () => members.filter((entry) => matchesQuery(entry, query)),
+    [members, query]
+  );
+
   const info = collectionInfo[collection];
-  const markdown = markdownPath(`/${collection}`);
 
   const change = (patch: ListingSearch) => {
     void navigate({
@@ -50,26 +65,36 @@ const Listing = () => {
     });
   };
 
+  const filterSearch = useFilterSearch<FacetKey>({
+    fields: filterSearchFields,
+    onSearchChange: change,
+    search,
+  });
+
+  const { filters, items } = useListFilters({
+    ...filterSearch,
+    fields,
+    items: matching,
+  });
+
+  const results = sortEntries(items, search.sort ?? defaultSort);
+
   return (
     <Page>
-      <div className="flex flex-col gap-8">
-        <header className="flex flex-col gap-3">
-          <h1 className="text-display">{info.title}</h1>
-          <p className="max-w-2xl text-body text-muted-foreground">
+      <div className="flex flex-col gap-6">
+        <header className="flex flex-col gap-1">
+          <h1 className="text-title">{info.title}</h1>
+          <p className="text-caption text-muted-foreground">
             {info.description}
           </p>
-          <div className="flex flex-wrap gap-1">
-            <MarkdownLink href={markdown} />
-            <CopyMarkdown href={markdown} />
-          </div>
         </header>
         <ListingToolbar
           collection={collection}
-          facets={facetsFor(collection, members)}
+          filters={filters}
           onChange={change}
           search={search}
         />
-        <p aria-live="polite" className="text-caption text-muted-foreground">
+        <p aria-live="polite" className="sr-only">
           {results.length === members.length
             ? `${members.length} entries`
             : `${results.length} of ${members.length} entries`}

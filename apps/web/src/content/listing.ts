@@ -1,5 +1,11 @@
 /** Search, filters and sort for a collection, driven by the URL. */
 import type { EntryCollection } from "@effect-directory/content/schema";
+import type { ListFilterField } from "@effect-directory/ui/hooks/use-filters";
+import { validateFilterSearch } from "@effect-directory/ui/lib/filter-search";
+import type {
+  FilterSearch,
+  FilterSearchFields,
+} from "@effect-directory/ui/lib/filter-search";
 import type { Schema } from "effect";
 
 import { entryByline, entryDate, label } from "./collections.ts";
@@ -27,12 +33,20 @@ export const facetKeys = [
 
 export type FacetKey = (typeof facetKeys)[number];
 
-export type ListingSearch = {
-  readonly [K in FacetKey]?: string;
-} & {
+export type ListingSearch = FilterSearch<FacetKey> & {
   readonly q?: string;
   readonly sort?: SortOption;
 };
+
+export const filterSearchFields = {
+  category: { type: "option" },
+  format: { type: "option" },
+  kind: { type: "option" },
+  level: { type: "option" },
+  official: { type: "option" },
+  platform: { type: "option" },
+  tag: { type: "multiOption" },
+} as const satisfies FilterSearchFields<FacetKey>;
 
 export const facetLabels = {
   category: "Category",
@@ -79,14 +93,24 @@ export type RawSearch = {
 
 /** Keeps the parameters this site understands and drops everything else. */
 export const parseListingSearch = (raw: RawSearch): ListingSearch => {
-  const search: { -readonly [K in keyof ListingSearch]: ListingSearch[K] } = {};
+  const filterParams = Object.fromEntries(
+    facetKeys.flatMap((key) => {
+      const value = raw[key];
 
-  for (const key of ["q", ...facetKeys] as const) {
-    const given = raw[key];
-    const value = isQueryValue(given) ? textValue(given) : undefined;
+      return isQueryValue(value) && value !== "" ? [[key, value]] : [];
+    })
+  );
+
+  const search: { -readonly [K in keyof ListingSearch]: ListingSearch[K] } =
+    validateFilterSearch(filterParams, filterSearchFields);
+
+  const query = raw.q;
+
+  if (isQueryValue(query)) {
+    const value = textValue(query);
 
     if (value !== undefined) {
-      search[key] = value;
+      search.q = value;
     }
   }
 
@@ -130,40 +154,34 @@ export const facetValues = (entry: Entry, key: FacetKey): readonly string[] => {
   return [key === "level" ? entry.level : entry.format];
 };
 
-export interface Facet {
-  readonly key: FacetKey;
-  readonly label: string;
-  readonly options: readonly {
-    readonly count: number;
-    readonly label: string;
-    readonly value: string;
-  }[];
-}
-
-/** The filters a collection offers, with the values its entries really have. */
-export const facetsFor = (
+/** The Erbium list fields for a collection, with options from the full catalog. */
+export const fieldsFor = (
   collection: EntryCollection,
   entries: readonly Entry[]
-): readonly Facet[] =>
-  collectionFacets[collection].map((key) => {
-    const counts = new Map<string, number>();
+) =>
+  Object.fromEntries(
+    collectionFacets[collection].map((key) => {
+      const values = new Set(
+        entries.flatMap((entry) => facetValues(entry, key))
+      );
 
-    for (const entry of entries) {
-      for (const value of facetValues(entry, key)) {
-        counts.set(value, (counts.get(value) ?? 0) + 1);
-      }
-    }
+      const options = [...values]
+        .map((value) => ({
+          value,
+          label: key === "tag" ? value : label(value),
+        }))
+        .toSorted((left, right) => left.label.localeCompare(right.label, "en"));
 
-    const options = [...counts]
-      .map(([value, count]) => ({
-        count,
-        value,
-        label: key === "tag" ? value : label(value),
-      }))
-      .toSorted((left, right) => left.label.localeCompare(right.label, "en"));
+      const field: ListFilterField<Entry> = {
+        ...filterSearchFields[key],
+        label: facetLabels[key],
+        options,
+        value: (entry) => facetValues(entry, key),
+      };
 
-    return { key, options, label: facetLabels[key] };
-  });
+      return [key, field];
+    })
+  );
 
 const searchableText = (entry: Entry) =>
   [
@@ -204,27 +222,6 @@ export const sortEntries = <E extends Entry>(
   entries: readonly E[],
   sort: SortOption
 ): readonly E[] => entries.toSorted(comparators[sort]);
-
-const hasFacetValue = (entry: Entry, key: FacetKey, wanted: string) =>
-  facetValues(entry, key).includes(wanted);
-
-export const applyListing = <E extends Entry>(
-  collection: EntryCollection,
-  entries: readonly E[],
-  search: ListingSearch
-): readonly E[] => {
-  const matching = entries.filter(
-    (entry) =>
-      matchesQuery(entry, search.q?.trim() ?? "") &&
-      collectionFacets[collection].every((key) => {
-        const wanted = search[key];
-
-        return wanted === undefined || hasFacetValue(entry, key, wanted);
-      })
-  );
-
-  return sortEntries(matching, search.sort ?? defaultSort);
-};
 
 /** Whether a URL asks for something other than the prerendered listing. */
 export const isFiltered = (search: ListingSearch) =>

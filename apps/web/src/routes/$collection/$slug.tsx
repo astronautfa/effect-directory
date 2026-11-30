@@ -169,7 +169,7 @@ const EntryPage = () => {
         {related.length > 0 && (
           <section
             aria-labelledby="related-title"
-            className="flex flex-col gap-4 border-t pt-8"
+            className="flex flex-col gap-4 carve-top pt-8"
           >
             <h2 className="text-title" id="related-title">
               Related {collectionInfo[entry.collection].title.toLowerCase()}

@@ -1,9 +1,10 @@
 import { Button } from "@effect-directory/ui/components/button";
 import { Icon } from "@effect-directory/ui/components/icon";
 import { createFileRoute } from "@tanstack/react-router";
+import { Fragment } from "react";
 
 import { EntryGrid } from "../components/entry-card.tsx";
-import { Page } from "../components/frame.tsx";
+import { FrameRule, Page } from "../components/frame.tsx";
 import { Hero } from "../components/hero.tsx";
 import { entriesIn } from "../content/catalog.ts";
 import {
@@ -30,17 +31,17 @@ const highlights = entryCollections.map((collection) => {
 const Home = () => (
   <>
     <Hero />
-    <Page>
-      <div className="flex flex-col gap-16">
-        {highlights.map(({ collection, shown }) => (
+    {highlights.map(({ collection, shown }, index) => (
+      <Fragment key={collection}>
+        {index > 0 && <FrameRule />}
+        <Page>
           <section
             aria-labelledby={`${collection}-title`}
             className="flex flex-col gap-4"
-            key={collection}
           >
             <div className="flex items-end justify-between gap-4">
               <h2 className="text-title" id={`${collection}-title`}>
-                Featured {collectionInfo[collection].title.toLowerCase()}
+                {collectionInfo[collection].title}
               </h2>
               <Button
                 params={{ collection }}
@@ -54,9 +55,9 @@ const Home = () => (
             </div>
             <EntryGrid entries={shown} heading="h3" />
           </section>
-        ))}
-      </div>
-    </Page>
+        </Page>
+      </Fragment>
+    ))}
   </>
 );
 
