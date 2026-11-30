@@ -88,8 +88,12 @@ const Header = ({ entry }: { readonly entry: Entry }) => {
             {link.label}
           </Button>
         ))}
-        <MarkdownLink href={markdown} />
-        <CopyMarkdown href={markdown} />
+        {entry.collection !== "projects" && (
+          <>
+            <MarkdownLink href={markdown} />
+            <CopyMarkdown href={markdown} />
+          </>
+        )}
       </div>
     </header>
   );
@@ -97,6 +101,13 @@ const Header = ({ entry }: { readonly entry: Entry }) => {
 
 const Details = ({ entry }: { readonly entry: Entry }) => {
   const date = entryDate(entry);
+  const isProject = entry.collection === "projects";
+
+  const facts = entryFacts(entry).filter(
+    ([name]) => !isProject || name !== "Category"
+  );
+
+  const markdown = markdownPath(entryPath(entry));
 
   return (
     <section aria-labelledby="details-title" className="flex flex-col gap-3">
@@ -104,7 +115,7 @@ const Details = ({ entry }: { readonly entry: Entry }) => {
         Details
       </h2>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-caption">
-        {entryFacts(entry).map(([name, value]) => (
+        {facts.map(([name, value]) => (
           <div className="contents" key={name}>
             <dt className="text-muted-foreground">{name}</dt>
             <dd>{value}</dd>
@@ -133,13 +144,14 @@ const Details = ({ entry }: { readonly entry: Entry }) => {
           </li>
         ))}
       </ul>
-      <div>
-        <Button
-          className="-ms-2"
-          href={editUrl(entry)}
-          size="sm"
-          variant="ghost"
-        >
+      <div className="-ms-2 flex flex-wrap items-center gap-1">
+        {isProject && (
+          <>
+            <MarkdownLink href={markdown} />
+            <CopyMarkdown href={markdown} />
+          </>
+        )}
+        <Button href={editUrl(entry)} size="sm" variant="ghost">
           <Icon data-icon="inline-start" name="pencil" />
           Edit on GitHub
         </Button>
@@ -155,17 +167,34 @@ const EntryPage = () => {
   return (
     <Page>
       <div className="flex flex-col gap-8">
-        <Trail entry={entry} />
-        <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_16rem]">
-          <article className="flex min-w-0 flex-col gap-8">
-            <Header entry={entry} />
-            <Prose tree={tree} />
-          </article>
-          <aside className="flex flex-col gap-8 lg:sticky lg:top-6">
-            <TableOfContents headings={headings} />
-            <Details entry={entry} />
-          </aside>
-        </div>
+        {entry.collection === "projects" ? (
+          <div className="grid items-start gap-x-10 md:grid-cols-[minmax(0,1fr)_14rem]">
+            <article className="flex w-full max-w-3xl min-w-0 flex-col gap-8">
+              <Header entry={entry} />
+              <Prose tree={tree} />
+              <div className="carve-top pt-6">
+                <Details entry={entry} />
+              </div>
+            </article>
+            <div className="hidden md:sticky md:top-6 md:block">
+              <TableOfContents headings={headings} minimumItems={3} />
+            </div>
+          </div>
+        ) : (
+          <>
+            <Trail entry={entry} />
+            <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_16rem]">
+              <article className="flex min-w-0 flex-col gap-8">
+                <Header entry={entry} />
+                <Prose tree={tree} />
+              </article>
+              <aside className="flex flex-col gap-8 lg:sticky lg:top-6">
+                <TableOfContents headings={headings} />
+                <Details entry={entry} />
+              </aside>
+            </div>
+          </>
+        )}
         {related.length > 0 && (
           <section
             aria-labelledby="related-title"
@@ -209,13 +238,17 @@ export const Route = createFileRoute("/$collection/$slug")({
       description: entry.description,
       jsonLd: [
         entryJsonLd(entry),
-        breadcrumbJsonLd([
-          {
-            name: collectionInfo[entry.collection].title,
-            path: `/${entry.collection}`,
-          },
-          { name: entry.title, path },
-        ]),
+        ...(entry.collection === "projects"
+          ? []
+          : [
+              breadcrumbJsonLd([
+                {
+                  name: collectionInfo[entry.collection].title,
+                  path: `/${entry.collection}`,
+                },
+                { name: entry.title, path },
+              ]),
+            ]),
       ],
       title: entry.title,
       type: "article",
