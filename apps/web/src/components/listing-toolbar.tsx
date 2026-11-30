@@ -62,7 +62,7 @@ export const ListingToolbar = ({
           />
         </InputGroup>
         <div className="flex flex-wrap items-center gap-2">
-          <FilterFacets filters={filters} />
+          <FilterFacets filters={filters} size="default" />
           <Select
             items={sortOptions.map((option) => ({
               label: sortLabels[option],

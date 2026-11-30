@@ -31,19 +31,31 @@ const groups = entryCollections.map((collection) => ({
 const title = (entry: Entry) => entry.title;
 
 export const SearchButton = ({ onClick }: { readonly onClick: () => void }) => (
-  <Button
-    aria-label="Search the directory"
-    onClick={onClick}
-    size="sm"
-    variant="outline"
-  >
-    <Icon data-icon="inline-start" name="search-01" />
-    <span className="hidden sm:inline">Search</span>
-    {/* The label depends on the reader's platform, which prerendering cannot know. */}
-    <ClientOnly>
-      <ButtonShortcut className="hidden sm:inline-flex" hotkey="Mod+K" />
-    </ClientOnly>
-  </Button>
+  <>
+    <Button
+      aria-label="Search the directory"
+      className="md:hidden"
+      onClick={onClick}
+      size="icon-sm"
+      variant="outline"
+    >
+      <Icon name="search-01" />
+    </Button>
+    <Button
+      aria-label="Search the directory"
+      className="hidden md:inline-flex md:w-44 lg:w-56"
+      onClick={onClick}
+      size="sm"
+      variant="outline"
+    >
+      <Icon data-icon="inline-start" name="search-01" />
+      <span className="grow text-start">Search</span>
+      {/* The label depends on the reader's platform, which prerendering cannot know. */}
+      <ClientOnly>
+        <ButtonShortcut hotkey="Mod+K" />
+      </ClientOnly>
+    </Button>
+  </>
 );
 
 // The dialog suspends the page's hotkeys while it is open, so the shortcut that

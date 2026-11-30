@@ -15,10 +15,8 @@ const deepest = 3;
 
 export const TableOfContents = ({
   headings,
-  minimumItems = 2,
 }: {
   readonly headings: readonly MarkdownHeading[];
-  readonly minimumItems?: number;
 }) => {
   // The shell's content area scrolls, not the document, so the outline follows
   // whichever one it sits in.
@@ -34,7 +32,7 @@ export const TableOfContents = ({
     level <= deepest ? [{ depth: level, title: text, id }] : []
   );
 
-  if (items.length < minimumItems) {
+  if (items.length < 3) {
     return null;
   }
 

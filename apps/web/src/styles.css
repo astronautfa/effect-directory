@@ -32,6 +32,10 @@
   --frame-edge: calc(50% - var(--frame-width) / 2 - var(--frame-offset));
 }
 
+@utility transition-tab-indicator {
+  transition-property: translate, width;
+}
+
 @utility frame-container {
   width: 100%;
   margin-inline: auto;
@@ -47,19 +51,19 @@
   }
 }
 
-/* Only the content area scrolls. The document stays put, so dragging or
-   scrolling past an end cannot pull the header or the page edges with it. */
+/* Keep vertical overscroll inside the content area and allow horizontal
+   swipes to reach browser history navigation. */
 @layer base {
   html,
   body {
     height: 100%;
     overflow: hidden;
-    overscroll-behavior: none;
+    overscroll-behavior-y: none;
   }
 }
 
 .page-scroll {
-  overscroll-behavior: none;
+  overscroll-behavior-y: none;
   /* Focused only so that the keyboard scrolls it. */
   outline: none;
   scroll-padding-top: 1.5rem;

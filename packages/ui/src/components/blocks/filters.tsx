@@ -421,6 +421,7 @@ const FacetClear = ({ field }: { field: FilterField }) => {
 
 interface FilterFacetProps extends ContainerProps {
   field: FilterField;
+  size?: "default" | "sm";
   className?: string;
 }
 
@@ -428,7 +429,7 @@ interface FilterFacetProps extends ContainerProps {
  * Faceted mode: a button for one field that shows its chosen values and opens its value editor.
  * Option fields mean "is any of"; text, number and date fields use their first operator.
  */
-const FilterFacet = ({ field, className, container }: FilterFacetProps) => {
+const FilterFacet = ({ field, className, container, size = "sm" }: FilterFacetProps) => {
   const summary = getFilterSummary(field, summaryOptions(field));
   const active = summary.text !== null;
 
@@ -441,7 +442,7 @@ const FilterFacet = ({ field, className, container }: FilterFacetProps) => {
         <Button
           data-slot="filter-facet"
           variant="outline"
-          size="sm"
+          size={size}
           // Badges are as tall as the padded content box, so the padding goes and the height stays.
           className={cn("border-dashed has-data-[slot=badge]:py-0", className)}
         >
@@ -465,6 +466,8 @@ const FilterFacet = ({ field, className, container }: FilterFacetProps) => {
 
 interface FilterFacetsProps extends Omit<React.ComponentProps<"div">, "children">, ContainerProps {
   filters: Filters;
+  /** The size of the facet triggers and reset button. */
+  size?: FilterFacetProps["size"];
   /** The fields to show, by id, in order. Left out, every filterable field is shown. */
   fields?: string[];
   /** Content before the buttons, such as a search input. */
@@ -478,6 +481,7 @@ const FilterFacets = ({
   className,
   children,
   container,
+  size = "sm",
   ...props
 }: FilterFacetsProps) => {
   const shown =
@@ -493,11 +497,11 @@ const FilterFacets = ({
     >
       {children}
       {shown.map((field) => (
-        <FilterFacet key={field.id} field={field} container={container} />
+        <FilterFacet key={field.id} field={field} container={container} size={size} />
       ))}
       {filters.active.length === 0 ? null : (
         <FiltersPrimitive.Root filters={filters}>
-          <FiltersPrimitive.Clear render={<Button variant="ghost" size="sm" />}>
+          <FiltersPrimitive.Clear render={<Button variant="ghost" size={size} />}>
             Reset
             <Icon name="x" aria-hidden="true" data-icon="inline-end" />
           </FiltersPrimitive.Clear>
