@@ -6,7 +6,7 @@
   "scripts": {
     "profile": "alchemy profile edit",
     "plan": "alchemy plan --stage prod",
-    "deploy": "alchemy deploy --stage prod",
+    "deploy": "alchemy deploy --stage prod ${WORKERS_CI:+--yes}",
     "plan:preview": "alchemy plan --stage preview",
     "deploy:preview": "alchemy deploy --stage preview",
     "destroy:preview": "alchemy destroy --stage preview"
