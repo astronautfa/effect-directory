@@ -117,6 +117,13 @@ export const Community = Schema.Struct({
   url: webUrl,
 });
 
+export const BuiltWithEffect = Schema.Struct({
+  ...entryFields,
+  repository: Schema.optionalKey(webUrl),
+  sector: text,
+  url: webUrl,
+});
+
 export const Page = Schema.Struct({
   description,
   title,
@@ -125,6 +132,7 @@ export const Page = Schema.Struct({
 
 /** One schema per directory under `entries/`. */
 export const collectionSchemas = {
+  "built-with-effect": BuiltWithEffect,
   community: Community,
   pages: Page,
   projects: Project,

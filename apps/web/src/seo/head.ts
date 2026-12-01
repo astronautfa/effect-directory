@@ -141,6 +141,7 @@ export const collectionJsonLd = (
   }) satisfies JsonLd;
 
 const entryType = {
+  "built-with-effect": "SoftwareApplication",
   community: "WebPage",
   projects: "SoftwareSourceCode",
   tools: "SoftwareApplication",
@@ -196,6 +197,7 @@ export const entryJsonLd = (entry: Entry) => {
       } satisfies JsonLd;
     }
 
+    case "built-with-effect":
     case "community": {
       return { ...shared, sameAs } satisfies JsonLd;
     }

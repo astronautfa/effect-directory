@@ -82,7 +82,7 @@ export const SearchPalette = ({
 
   return (
     <CommandDialog
-      description="Search projects, tools, tutorials and community links."
+      description="Search the directory."
       onOpenChange={onOpenChange}
       open={open}
       title="Search the directory"

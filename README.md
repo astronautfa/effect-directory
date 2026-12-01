@@ -6,12 +6,13 @@ This is a community project. It is not affiliated with Effectful Technologies.
 
 ## What is in the directory
 
-| Collection  | Contents                                                       |
-| ----------- | -------------------------------------------------------------- |
-| `projects`  | Libraries, frameworks, infrastructure and applications         |
-| `tools`     | Agent skills, MCP servers, CLIs, editor support and linters    |
+| Collection | Contents |
+| --- | --- |
+| `projects` | Libraries, frameworks, infrastructure and applications |
+| `tools` | Agent skills, MCP servers, CLIs, editor support and linters |
 | `tutorials` | Guides, courses, videos, documentation and interactive lessons |
-| `community` | Chat, social accounts, videos, podcasts and events             |
+| `community` | Chat, social accounts, videos, podcasts and events |
+| `built-with-effect` | Products that use Effect in their core systems |
 
 ## Getting started
 

@@ -58,6 +58,7 @@ export const facetLabels = {
 } as const satisfies Record<FacetKey, string>;
 
 const collectionFacets = {
+  "built-with-effect": ["tag"],
   community: ["platform", "official", "tag"],
   projects: ["category", "tag"],
   tools: ["kind", "tag"],

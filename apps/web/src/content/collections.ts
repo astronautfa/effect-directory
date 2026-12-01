@@ -3,17 +3,25 @@ import type { EntryCollection } from "@effect-directory/content";
 import type { AnyEntry, Entry } from "#content/entry-schema";
 import { site } from "#site";
 
+const builtWithEffect = "built-with-effect";
+
 export const entryCollections = [
   "projects",
   "tools",
   "tutorials",
   "community",
+  builtWithEffect,
 ] as const satisfies readonly EntryCollection[];
 
 export const isEntryCollection = (value: string): value is EntryCollection =>
   entryCollections.some((collection) => collection === value);
 
 export const collectionInfo = {
+  [builtWithEffect]: {
+    description: "Products that use Effect in their core systems.",
+    singular: "Product",
+    title: "Built with Effect",
+  },
   community: {
     description: "Places to meet and follow the Effect community.",
     singular: "Community",
@@ -98,6 +106,10 @@ export const entryByline = (entry: Entry) => {
       return entry.maintainer;
     }
 
+    case builtWithEffect: {
+      return entry.sector;
+    }
+
     case "community": {
       return label(entry.platform);
     }
@@ -118,10 +130,13 @@ export interface EntryLink {
   readonly label: string;
 }
 
+const visitWebsite = "Visit website";
+
 const websiteLabel = {
+  [builtWithEffect]: visitWebsite,
   community: "Open",
-  projects: "Visit website",
-  tools: "Visit website",
+  projects: visitWebsite,
+  tools: visitWebsite,
   tutorials: "Open tutorial",
 } as const satisfies Record<EntryCollection, string>;
 
@@ -180,6 +195,10 @@ export const entryFacts = (
           ? []
           : ([["License", entry.license]] as const)),
       ];
+    }
+
+    case builtWithEffect: {
+      return [["Sector", entry.sector]];
     }
 
     case "community": {

@@ -14,5 +14,6 @@
   "js/ts.experimental.useTsgo": true,
   "files.readonlyInclude": {
     "**/routeTree.gen.ts": true
-  }
+  },
+  "cSpell.words": ["colour", "Effectful", "neighbours", "wordmark"]
 }

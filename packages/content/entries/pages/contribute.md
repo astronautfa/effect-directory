@@ -1,7 +1,7 @@
 ---
 title: "Contribute an entry"
-description: "Add or correct a project, tool, tutorial or community link by editing a Markdown file and opening a pull request."
-updatedAt: "2026-11-29"
+description: "Add or correct a directory entry by editing a Markdown file and opening a pull request."
+updatedAt: "2026-12-01"
 ---
 
 Contributions happen on GitHub. You do not need to run anything locally to fix a typo: open any page, choose **Edit on GitHub**, and propose the change.
@@ -9,7 +9,7 @@ Contributions happen on GitHub. You do not need to run anything locally to fix a
 ## Add an entry
 
 1. Fork [the repository](https://github.com/astronautfa/effect-directory).
-2. Create `packages/content/entries/<collection>/<slug>.md`, where the collection is `projects`, `tools`, `tutorials` or `community`.
+2. Create `packages/content/entries/<collection>/<slug>.md`, where the collection is `projects`, `tools`, `tutorials`, `community`, or `built-with-effect`.
 3. Fill in the front matter and write a short summary in your own words.
 4. Open a pull request. A maintainer reviews and merges it.
 
@@ -39,6 +39,9 @@ The other collections use these extra fields.
 | `tools` | `kind`, `url`, `maintainer` | `repository`, `license`, `install` |
 | `tutorials` | `level`, `format`, `author` | `url`, `effectVersion` |
 | `community` | `url`, `platform`, `official` |  |
+| `built-with-effect` | `url`, `sector` | `repository` |
+
+For Built with Effect entries, explain where the product uses Effect in a core system and link to a source that documents that use.
 
 ## Add a skill or tool
 

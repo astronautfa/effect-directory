@@ -1,5 +1,6 @@
 /** Entry front matter plus the identity the file path gives it. */
 import {
+  BuiltWithEffect,
   Community,
   Page,
   Project,
@@ -19,6 +20,7 @@ const identified = <C extends string, F extends Schema.Struct.Fields>(
   });
 
 export const entrySchemas = {
+  "built-with-effect": identified("built-with-effect", BuiltWithEffect),
   community: identified("community", Community),
   pages: identified("pages", Page),
   projects: identified("projects", Project),

@@ -32,6 +32,10 @@ const entryKind = (entry: Entry) => {
       return { value: entry.kind, variant: "tag-blue" } as const;
     }
 
+    case "built-with-effect": {
+      return { value: entry.sector, variant: "tag-orange" } as const;
+    }
+
     case "community": {
       return { value: entry.platform, variant: "tag-cyan" } as const;
     }

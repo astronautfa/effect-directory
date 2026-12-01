@@ -7,6 +7,7 @@ entries/projects/<slug>.md    → /projects/<slug>
 entries/tools/<slug>.md       → /tools/<slug>
 entries/tutorials/<slug>.md   → /tutorials/<slug>
 entries/community/<slug>.md   → /community/<slug>
+entries/built-with-effect/<slug>.md → /built-with-effect/<slug>
 entries/pages/<slug>.md       → /<slug>
 ```
 

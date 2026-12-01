@@ -4,7 +4,7 @@ import { TargetLink } from "@effect-directory/ui/components/link";
 export const SkipLink = () => (
   <TargetLink
     // oxlint-disable-next-line shadcn/no-restyle -- the skip link needs custom focus styling to appear above the navigation
-    className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground"
+    className="sr-only focus:not-sr-only focus:fixed focus:inset-s-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground"
     href="#content"
     reloadDocument
   >

@@ -22,6 +22,7 @@ export const EntryResource = Schema.Union([
   published(entrySchemas.tools),
   published(entrySchemas.tutorials),
   published(entrySchemas.community),
+  published(entrySchemas["built-with-effect"]),
 ]);
 
 export type EntryResource = typeof EntryResource.Type;
@@ -61,7 +62,7 @@ export class DirectoryApi extends HttpApi.make("effect-directory")
   .annotateMerge(
     OpenApi.annotations({
       description:
-        "Read the projects, tools, tutorials and community links listed on Effect.directory.",
+        "Read the collections and entries listed on Effect.directory.",
       title: "Effect.directory API",
       version: "1.0.0",
     })

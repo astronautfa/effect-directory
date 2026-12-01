@@ -5,7 +5,7 @@ import type { Entry, PageEntry } from "#content/entry-schema";
 
 // Metadata ships with the app, for listings and search.
 const metadata = import.meta.glob<Entry>(
-  "#content-entries/{projects,tools,tutorials,community}/*.md",
+  "#content-entries/{projects,tools,tutorials,community,built-with-effect}/*.md",
   { eager: true, import: "default", query: "?meta" }
 );
 
