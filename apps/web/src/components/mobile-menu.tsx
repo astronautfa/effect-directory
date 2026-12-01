@@ -17,11 +17,10 @@ import {
 } from "@effect-directory/ui/components/sidebar";
 import { useRouter } from "@tanstack/react-router";
 import { useEffect } from "react";
-
-import { entriesIn } from "../content/catalog.ts";
-import { collectionInfo, entryCollections } from "../content/collections.ts";
-import { collectionIcons } from "./collection-icons.ts";
-import { Logo } from "./logo.tsx";
+import { collectionIcons } from "#components/collection-icons";
+import { Logo } from "#components/logo";
+import { entriesIn } from "#content/catalog";
+import { collectionInfo, entryCollections } from "#content/collections";
 
 export const MobileMenu = () => {
   const { isMobile, setOpenMobile } = useSidebar();

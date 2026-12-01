@@ -1,6 +1,5 @@
 import { Link } from "@effect-directory/ui/components/link";
-
-import { site } from "../site.ts";
+import { site } from "#site";
 
 /** The site's name, linking home. */
 export const Logo = () => (

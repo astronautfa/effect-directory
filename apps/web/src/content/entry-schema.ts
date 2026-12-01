@@ -5,7 +5,7 @@ import {
   Project,
   Tool,
   Tutorial,
-} from "@effect-directory/content/schema";
+} from "@effect-directory/content";
 import { Schema } from "effect";
 
 const identified = <C extends string, F extends Schema.Struct.Fields>(

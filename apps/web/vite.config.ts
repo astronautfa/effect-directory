@@ -1,15 +1,14 @@
 import { local as assetsBinding } from "@alchemy.run/cloudflare-runtime/core/bindings/assets/Assets";
 import cloudflare from "@alchemy.run/cloudflare-runtime/vite";
+import { assets, compatibilityDate } from "@effect-directory/web/worker-config";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite-plus";
-
-import { artifactsPlugin } from "./build/artifacts-plugin.ts";
-import { contentPlugin } from "./build/content-plugin.ts";
-import { readContent } from "./build/load-content.ts";
-import { sitePages } from "./src/content/pages.ts";
-import { assets, compatibilityDate } from "./worker.config.ts";
+import { artifactsPlugin } from "#build/artifacts-plugin";
+import { contentPlugin } from "#build/content-plugin";
+import { entriesDirectory, readContent } from "#build/load-content";
+import { sitePages } from "#content/pages";
 
 export default defineConfig(async ({ command, isPreview }) => {
   const documents = await readContent();
@@ -57,6 +56,7 @@ export default defineConfig(async ({ command, isPreview }) => {
       react(),
     ],
     preview: { port: 3000 },
+    resolve: { alias: { "#content-entries": entriesDirectory } },
     server: { port: 3000 },
   };
 });

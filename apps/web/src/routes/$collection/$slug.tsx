@@ -3,14 +3,13 @@ import { Button } from "@effect-directory/ui/components/button";
 import { Icon } from "@effect-directory/ui/components/icon";
 import { Link } from "@effect-directory/ui/components/link";
 import { createFileRoute, notFound } from "@tanstack/react-router";
-
-import { EntryGrid, EntryKind } from "../../components/entry-card.tsx";
-import { Page } from "../../components/frame.tsx";
-import { InstallCommand } from "../../components/install-command.tsx";
-import { CopyMarkdown, MarkdownLink } from "../../components/page-actions.tsx";
-import { Prose } from "../../components/prose.tsx";
-import { TableOfContents } from "../../components/table-of-contents.tsx";
-import { entries, loadEntry } from "../../content/catalog.ts";
+import { EntryGrid, EntryKind } from "#components/entry-card";
+import { Page } from "#components/frame";
+import { InstallCommand } from "#components/install-command";
+import { CopyMarkdown, MarkdownLink } from "#components/page-actions";
+import { Prose } from "#components/prose";
+import { TableOfContents } from "#components/table-of-contents";
+import { entries, loadEntry } from "#content/catalog";
 import {
   collectionInfo,
   editUrl,
@@ -21,10 +20,10 @@ import {
   formatDate,
   isEntryCollection,
   markdownPath,
-} from "../../content/collections.ts";
-import type { Entry } from "../../content/entry-schema.ts";
-import { relatedEntries } from "../../content/listing.ts";
-import { entryJsonLd, pageHead } from "../../seo/head.ts";
+} from "#content/collections";
+import type { Entry } from "#content/entry-schema";
+import { relatedEntries } from "#content/listing";
+import { entryJsonLd, pageHead } from "#seo/head";
 
 const EntryBadges = ({ entry }: { readonly entry: Entry }) => (
   <ul

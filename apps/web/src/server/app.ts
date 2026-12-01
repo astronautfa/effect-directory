@@ -1,11 +1,10 @@
 import { Layer } from "effect";
 import { HttpRouter, HttpServer } from "effect/http";
-
-import type { Entry } from "../content/entry-schema.ts";
-import { apiLayer } from "./api-live.ts";
-import { withSiteHeaders } from "./headers.ts";
-import { pageLayer } from "./pages.ts";
-import type { SiteHost } from "./pages.ts";
+import type { Entry } from "#content/entry-schema";
+import { apiLayer } from "#server/api-live";
+import { withSiteHeaders } from "#server/headers";
+import { pageLayer } from "#server/pages";
+import type { SiteHost } from "#server/pages";
 
 export const makeSite = (options: {
   readonly entries: readonly Entry[];

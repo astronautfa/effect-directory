@@ -60,6 +60,8 @@ The stack is [TanStack Start](https://tanstack.com/start) and React, [Effect](ht
 
 `packages/ui/src` and `packages/icons/src` are third-party source and are excluded from lint and format. Do not edit them by hand. See the [icons README](packages/icons/README.md) for how to update the icons.
 
+Web app code uses extensionless imports such as `#components/site-header` and `#content/catalog`. The app's `package.json` defines its internal aliases. Across workspaces, import by package name and exported subpath, for example `@effect-directory/content` or `@effect-directory/ui/components/button`. Keep file extensions for assets such as stylesheets.
+
 ## Contributing
 
 ### Add or correct an entry

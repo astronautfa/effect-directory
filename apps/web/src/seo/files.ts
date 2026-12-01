@@ -1,6 +1,6 @@
 /** The sitemap, robots rules and web app manifest. */
-import type { SitePage } from "../content/pages.ts";
-import { absoluteUrl, site } from "../site.ts";
+import type { SitePage } from "#content/pages";
+import { absoluteUrl, site } from "#site";
 
 const escapeXml = (value: string) =>
   value

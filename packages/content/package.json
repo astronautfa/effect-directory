@@ -5,6 +5,7 @@
   "description": "Markdown entries for effect.directory and the schema that validates them.",
   "type": "module",
   "exports": {
+    ".": "./src/schema.ts",
     "./schema": "./src/schema.ts",
     "./package.json": "./package.json"
   },

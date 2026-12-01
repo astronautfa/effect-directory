@@ -3,12 +3,11 @@ import { Icon } from "@effect-directory/ui/components/icon";
 import { Link } from "@effect-directory/ui/components/link";
 import { SidebarTrigger } from "@effect-directory/ui/components/sidebar";
 import { useLayoutEffect, useRef } from "react";
-
-import { collectionInfo, entryCollections } from "../content/collections.ts";
-import { site } from "../site.ts";
-import { FrameLines, FrameRule } from "./frame.tsx";
-import { Logo } from "./logo.tsx";
-import { SearchButton } from "./search-palette.tsx";
+import { FrameLines, FrameRule } from "#components/frame";
+import { Logo } from "#components/logo";
+import { SearchButton } from "#components/search-palette";
+import { collectionInfo, entryCollections } from "#content/collections";
+import { site } from "#site";
 
 /** The collections as tabs; a shared underline follows the current link. */
 const Tabs = () => {

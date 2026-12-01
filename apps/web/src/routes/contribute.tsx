@@ -1,13 +1,12 @@
 import { Button } from "@effect-directory/ui/components/button";
 import { Icon } from "@effect-directory/ui/components/icon";
 import { createFileRoute, notFound } from "@tanstack/react-router";
-
-import { Page } from "../components/frame.tsx";
-import { CopyMarkdown, MarkdownLink } from "../components/page-actions.tsx";
-import { Prose } from "../components/prose.tsx";
-import { loadPage } from "../content/catalog.ts";
-import { editUrl, entryPath, markdownPath } from "../content/collections.ts";
-import { breadcrumbJsonLd, pageHead } from "../seo/head.ts";
+import { Page } from "#components/frame";
+import { CopyMarkdown, MarkdownLink } from "#components/page-actions";
+import { Prose } from "#components/prose";
+import { loadPage } from "#content/catalog";
+import { editUrl, entryPath, markdownPath } from "#content/collections";
+import { breadcrumbJsonLd, pageHead } from "#seo/head";
 
 const Contribute = () => {
   const { entry, tree } = Route.useLoaderData();

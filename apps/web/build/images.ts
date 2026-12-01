@@ -4,11 +4,11 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { render } from "takumi-js";
 import { container, image, text } from "takumi-js/helpers";
-import { deathSkullPath } from "../src/components/death-skull-shape.ts";
-import { homeTitleLines } from "../src/content/pages.ts";
-import type { SitePage } from "../src/content/pages.ts";
-import { imageSize } from "../src/seo/head.ts";
-import { site } from "../src/site.ts";
+import { deathSkullPath } from "#components/death-skull-shape";
+import { homeTitleLines } from "#content/pages";
+import type { SitePage } from "#content/pages";
+import { imageSize } from "#seo/head";
+import { site } from "#site";
 
 export class ImageError extends Schema.TaggedError<ImageError>()("ImageError", {
   cause: Schema.Defect(),

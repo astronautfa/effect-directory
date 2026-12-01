@@ -1,8 +1,7 @@
 /** What each collection is called and where its pages live. */
-import type { EntryCollection } from "@effect-directory/content/schema";
-
-import { site } from "../site.ts";
-import type { AnyEntry, Entry } from "./entry-schema.ts";
+import type { EntryCollection } from "@effect-directory/content";
+import type { AnyEntry, Entry } from "#content/entry-schema";
+import { site } from "#site";
 
 export const entryCollections = [
   "projects",

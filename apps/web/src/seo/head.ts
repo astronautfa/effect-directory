@@ -6,9 +6,9 @@ import {
   homeInfo,
   imagePath,
   markdownPath,
-} from "../content/collections.ts";
-import type { Entry } from "../content/entry-schema.ts";
-import { absoluteUrl, site } from "../site.ts";
+} from "#content/collections";
+import type { Entry } from "#content/entry-schema";
+import { absoluteUrl, site } from "#site";
 
 export const imageSize = { height: 630, width: 1200 } as const;
 

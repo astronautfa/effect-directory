@@ -1,4 +1,4 @@
-import type { EntryCollection } from "@effect-directory/content/schema";
+import type { EntryCollection } from "@effect-directory/content";
 import type { IconName } from "@erbium/icons";
 
 export const collectionIcons = {

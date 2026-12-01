@@ -1,19 +1,25 @@
 /** Every entry, compiled by the content Vite plugin. */
-import type { EntryCollection } from "@effect-directory/content/schema";
-
-import type { CompiledEntry } from "./compile.ts";
-import type { Entry, PageEntry } from "./entry-schema.ts";
+import type { EntryCollection } from "@effect-directory/content";
+import type { CompiledEntry } from "#content/compile";
+import type { Entry, PageEntry } from "#content/entry-schema";
 
 // Metadata ships with the app, for listings and search.
 const metadata = import.meta.glob<Entry>(
-  "../../../../packages/content/entries/{projects,tools,tutorials,community}/*.md",
+  "#content-entries/{projects,tools,tutorials,community}/*.md",
   { eager: true, import: "default", query: "?meta" }
 );
 
 // Each document is its own chunk, loaded when its page is.
-const documents = import.meta.glob<CompiledEntry>(
-  "../../../../packages/content/entries/*/*.md",
-  { import: "default", query: "?entry" }
+const documents = import.meta.glob<CompiledEntry>("#content-entries/*/*.md", {
+  import: "default",
+  query: "?entry",
+});
+
+const documentsByEntry = new Map(
+  Object.entries(documents).map(([path, load]) => [
+    path.split("/").slice(-2).join("/"),
+    load,
+  ])
 );
 
 export const entries: readonly Entry[] = Object.values(metadata);
@@ -30,9 +36,7 @@ export const findEntry = (collection: string, slug: string) =>
   );
 
 const loadDocument = async (collection: string, slug: string) =>
-  await documents[
-    `../../../../packages/content/entries/${collection}/${slug}.md`
-  ]?.();
+  await documentsByEntry.get(`${collection}/${slug}.md`)?.();
 
 const isPage = (
   document: CompiledEntry

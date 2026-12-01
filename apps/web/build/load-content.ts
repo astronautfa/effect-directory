@@ -2,11 +2,11 @@
 import { NodeServices } from "@effect/platform-node";
 import { Effect, FileSystem, Path } from "effect";
 import { fileURLToPath } from "node:url";
-import { compileEntry } from "../src/content/compile.ts";
-import { entryPath } from "../src/content/collections.ts";
+import { compileEntry } from "#content/compile";
+import { entryPath } from "#content/collections";
 
 export const entriesDirectory = fileURLToPath(
-  new URL("../../../packages/content/entries", import.meta.url)
+  new URL("./entries", import.meta.resolve("@effect-directory/content/package.json"))
 );
 
 export const loadContent = Effect.fn("loadContent")(function* loadContent(

@@ -1,4 +1,4 @@
-import type { EntryCollection } from "@effect-directory/content/schema";
+import type { EntryCollection } from "@effect-directory/content";
 import { FilterFacets } from "@effect-directory/ui/components/blocks/filters";
 import { Icon } from "@effect-directory/ui/components/icon";
 import {
@@ -14,10 +14,9 @@ import {
   SelectValue,
 } from "@effect-directory/ui/components/select";
 import type { Filters } from "@effect-directory/ui/lib/filter-rules";
-
-import { collectionInfo } from "../content/collections.ts";
-import { defaultSort, sortLabels, sortOptions } from "../content/listing.ts";
-import type { ListingSearch } from "../content/listing.ts";
+import { collectionInfo } from "#content/collections";
+import { defaultSort, sortLabels, sortOptions } from "#content/listing";
+import type { ListingSearch } from "#content/listing";
 
 export const ListingToolbar = ({
   collection,

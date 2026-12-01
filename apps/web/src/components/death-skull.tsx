@@ -1,6 +1,5 @@
 import { useState } from "react";
-
-import { deathSkullPath } from "./death-skull-shape.ts";
+import { deathSkullPath } from "#components/death-skull-shape";
 
 /**
  * A red skull that stands for "die". It shakes as it appears and again on each

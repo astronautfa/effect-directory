@@ -4,10 +4,9 @@
  * the site marks `noindex`.
  */
 import * as Cloudflare from "@alchemy.run/cloudflare";
+import { assets, compatibilityDate } from "@effect-directory/web/worker-config";
 import * as Alchemy from "alchemy";
 import { Effect, Schema } from "effect";
-
-import { assets, compatibilityDate } from "../../apps/web/worker.config.ts";
 
 const Stage = Schema.Literals(["prod", "preview"]);
 

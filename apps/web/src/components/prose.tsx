@@ -14,9 +14,8 @@ import { renderMarkdownReact } from "@tanstack/markdown/react";
 import type { MarkdownComponents } from "@tanstack/markdown/react";
 import { useCallback, useRef } from "react";
 import type { ComponentProps } from "react";
-
-import { fileContentType } from "../server/negotiation.ts";
-import { highlight } from "./highlighter.ts";
+import { highlight } from "#components/highlighter";
+import { fileContentType } from "#server/negotiation";
 
 const ProseLink = ({ href = "", children, ...props }: ComponentProps<"a">) => {
   if (

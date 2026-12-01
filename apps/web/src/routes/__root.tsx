@@ -3,12 +3,10 @@ import spriteUrl from "@erbium/icons/sprite.svg?url";
 import fontUrl from "@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2?url";
 import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-
-import { SiteShell } from "../components/site-shell.tsx";
-import { SkipLink } from "../components/skip-link.tsx";
-import { pageTitle } from "../seo/head.ts";
-import { site } from "../site.ts";
-
+import { SiteShell } from "#components/site-shell";
+import { SkipLink } from "#components/skip-link";
+import { pageTitle } from "#seo/head";
+import { site } from "#site";
 import stylesheet from "../styles.css?url";
 
 const Document = ({ children }: { readonly children: ReactNode }) => (

@@ -3,9 +3,8 @@ import startHandler, {
   createServerEntry,
 } from "@tanstack/react-start/server-entry";
 import { env } from "cloudflare:workers";
-
-import { entries } from "./content/catalog.ts";
-import { makeSite } from "./server/app.ts";
+import { entries } from "#content/catalog";
+import { makeSite } from "#server/app";
 
 const missing = new Response(null, { status: 404 });
 

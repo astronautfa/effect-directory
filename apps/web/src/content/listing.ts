@@ -1,5 +1,5 @@
 /** Search, filters and sort for a collection, driven by the URL. */
-import type { EntryCollection } from "@effect-directory/content/schema";
+import type { EntryCollection } from "@effect-directory/content";
 import type { ListFilterField } from "@effect-directory/ui/hooks/use-filters";
 import { validateFilterSearch } from "@effect-directory/ui/lib/filter-search";
 import type {
@@ -7,9 +7,8 @@ import type {
   FilterSearchFields,
 } from "@effect-directory/ui/lib/filter-search";
 import type { Schema } from "effect";
-
-import { entryByline, entryDate, label } from "./collections.ts";
-import type { Entry } from "./entry-schema.ts";
+import { entryByline, entryDate, label } from "#content/collections";
+import type { Entry } from "#content/entry-schema";
 
 export const sortOptions = ["featured", "newest", "title"] as const;
 

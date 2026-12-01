@@ -1,7 +1,5 @@
 /** The Markdown version of every page, and the `llms.txt` files. */
-import type { EntryCollection } from "@effect-directory/content/schema";
-
-import { absoluteUrl, site } from "../site.ts";
+import type { EntryCollection } from "@effect-directory/content";
 import {
   collectionInfo,
   entryCollections,
@@ -12,10 +10,11 @@ import {
   homeInfo,
   markdownPath,
   sourceFile,
-} from "./collections.ts";
-import type { CompiledEntry } from "./compile.ts";
-import type { Entry, PageEntry } from "./entry-schema.ts";
-import { defaultSort, sortEntries } from "./listing.ts";
+} from "#content/collections";
+import type { CompiledEntry } from "#content/compile";
+import type { Entry, PageEntry } from "#content/entry-schema";
+import { defaultSort, sortEntries } from "#content/listing";
+import { absoluteUrl, site } from "#site";
 
 const markdownUrl = (path: string) => absoluteUrl(markdownPath(path));
 

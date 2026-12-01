@@ -7,9 +7,8 @@ import {
   HttpApiSchema,
   OpenApi,
 } from "effect/http-api";
-
-import { entryCollections } from "../content/collections.ts";
-import { entrySchemas } from "../content/entry-schema.ts";
+import { entryCollections } from "#content/collections";
+import { entrySchemas } from "#content/entry-schema";
 
 const published = <F extends Schema.Struct.Fields>(schema: Schema.Struct<F>) =>
   Schema.Struct({

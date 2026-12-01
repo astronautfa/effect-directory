@@ -2,19 +2,18 @@ import { Button } from "@effect-directory/ui/components/button";
 import { Icon } from "@effect-directory/ui/components/icon";
 import { createFileRoute } from "@tanstack/react-router";
 import { Fragment } from "react";
-
-import { EntryGrid } from "../components/entry-card.tsx";
-import { FrameRule, Page } from "../components/frame.tsx";
-import { Hero } from "../components/hero.tsx";
-import { entriesIn } from "../content/catalog.ts";
+import { EntryGrid } from "#components/entry-card";
+import { FrameRule, Page } from "#components/frame";
+import { Hero } from "#components/hero";
+import { entriesIn } from "#content/catalog";
 import {
   collectionInfo,
   entryCollections,
   homeInfo,
-} from "../content/collections.ts";
-import type { Entry } from "../content/entry-schema.ts";
-import { defaultSort, sortEntries } from "../content/listing.ts";
-import { pageHead, websiteJsonLd } from "../seo/head.ts";
+} from "#content/collections";
+import type { Entry } from "#content/entry-schema";
+import { defaultSort, sortEntries } from "#content/listing";
+import { pageHead, websiteJsonLd } from "#seo/head";
 
 const shownPerCollection = 3;
 

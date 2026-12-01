@@ -5,8 +5,7 @@ import {
   EmptyDescription,
   EmptyHeader,
 } from "@effect-directory/ui/components/empty";
-
-import { Page } from "./frame.tsx";
+import { Page } from "#components/frame";
 
 export const NotFound = () => (
   <Page>

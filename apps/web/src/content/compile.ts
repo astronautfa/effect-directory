@@ -2,17 +2,16 @@
  * Turns one Markdown file into a validated entry and its parsed document tree.
  * It runs at build time only: the site never parses Markdown strings.
  */
-import { collectionSchemas } from "@effect-directory/content/schema";
-import type { Collection } from "@effect-directory/content/schema";
+import { collectionSchemas } from "@effect-directory/content";
+import type { Collection } from "@effect-directory/content";
 import { parseMarkdown } from "@tanstack/markdown";
 import type { MarkdownDocument, MarkdownHeading } from "@tanstack/markdown";
 import { calloutsExtension } from "@tanstack/markdown/extensions/callouts";
 import { collectMarkdownHeadings } from "@tanstack/markdown/extensions/headings";
 import { Effect, Option, Schema } from "effect";
 import { parse as parseYaml } from "yaml";
-
-import { entrySchemas } from "./entry-schema.ts";
-import type { AnyEntry } from "./entry-schema.ts";
+import { entrySchemas } from "#content/entry-schema";
+import type { AnyEntry } from "#content/entry-schema";
 
 export class ContentError extends Schema.TaggedError<
   ContentError,

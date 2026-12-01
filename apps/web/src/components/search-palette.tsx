@@ -13,15 +13,14 @@ import {
 import { Icon } from "@effect-directory/ui/components/icon";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { ClientOnly, useNavigate } from "@tanstack/react-router";
-
-import { entriesIn } from "../content/catalog.ts";
+import { entriesIn } from "#content/catalog";
 import {
   collectionInfo,
   entryByline,
   entryCollections,
-} from "../content/collections.ts";
-import type { Entry } from "../content/entry-schema.ts";
-import { matchesQuery, sortEntries } from "../content/listing.ts";
+} from "#content/collections";
+import type { Entry } from "#content/entry-schema";
+import { matchesQuery, sortEntries } from "#content/listing";
 
 const groups = entryCollections.map((collection) => ({
   items: sortEntries<Entry>(entriesIn(collection), "title"),

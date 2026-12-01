@@ -4,7 +4,7 @@
  */
 import { Effect } from "effect";
 import type { Plugin } from "vite-plus";
-import { compileEntry } from "../src/content/compile.ts";
+import { compileEntry } from "#content/compile";
 
 const request = /\/entries\/[^?]+\.md\?(?<kind>meta|entry)$/u;
 

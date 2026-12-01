@@ -9,11 +9,10 @@ import {
   HttpServerRequest,
   HttpServerResponse,
 } from "effect/http";
-
-import { entryCollections, markdownPath } from "../content/collections.ts";
-import { isFiltered, parseListingSearch } from "../content/listing.ts";
-import { notFoundMarkdown } from "../content/markdown.ts";
-import { fileContentType, prefersMarkdown } from "./negotiation.ts";
+import { entryCollections, markdownPath } from "#content/collections";
+import { isFiltered, parseListingSearch } from "#content/listing";
+import { notFoundMarkdown } from "#content/markdown";
+import { fileContentType, prefersMarkdown } from "#server/negotiation";
 
 export interface SiteHost {
   /** The prerendered files; a missing one answers 404. */

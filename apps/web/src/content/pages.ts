@@ -2,10 +2,18 @@
  * Every page the site publishes, with the words search engines, social cards
  * and Markdown readers need. The build derives its files from this list.
  */
-import { collectionInfo, entryCollections, entryPath } from "./collections.ts";
-import type { CompiledEntry } from "./compile.ts";
-import type { Entry, PageEntry } from "./entry-schema.ts";
-import { entryMarkdown, homeMarkdown, listingMarkdown } from "./markdown.ts";
+import {
+  collectionInfo,
+  entryCollections,
+  entryPath,
+} from "#content/collections";
+import type { CompiledEntry } from "#content/compile";
+import type { Entry, PageEntry } from "#content/entry-schema";
+import {
+  entryMarkdown,
+  homeMarkdown,
+  listingMarkdown,
+} from "#content/markdown";
 
 export interface SitePage {
   readonly path: string;

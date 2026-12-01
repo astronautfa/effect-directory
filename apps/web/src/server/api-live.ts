@@ -1,11 +1,10 @@
 import { Effect, Layer } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
-
-import { entryPath, markdownPath } from "../content/collections.ts";
-import type { Entry } from "../content/entry-schema.ts";
-import { matchesQuery, sortEntries } from "../content/listing.ts";
-import { absoluteUrl } from "../site.ts";
-import { DirectoryApi, EntryNotFound } from "./api.ts";
+import { entryPath, markdownPath } from "#content/collections";
+import type { Entry } from "#content/entry-schema";
+import { matchesQuery, sortEntries } from "#content/listing";
+import { DirectoryApi, EntryNotFound } from "#server/api";
+import { absoluteUrl } from "#site";
 
 const resource = (entry: Entry) => ({
   ...entry,

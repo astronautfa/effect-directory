@@ -6,13 +6,13 @@ import { NodeServices } from "@effect/platform-node";
 import { Effect } from "effect";
 import type { Connect, Plugin } from "vite-plus";
 import type { ServerResponse } from "node:http";
-import { markdownPath } from "../src/content/collections.ts";
+import { markdownPath } from "#content/collections";
 import {
   fileContentType,
   prefersMarkdown,
-} from "../src/server/negotiation.ts";
-import { artifacts } from "./artifacts.ts";
-import { loadContent } from "./load-content.ts";
+} from "#server/negotiation";
+import { artifacts } from "#build/artifacts";
+import { loadContent } from "#build/load-content";
 
 const allFiles = Effect.gen(function* allFiles() {
   const files = artifacts(yield* loadContent());

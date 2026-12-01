@@ -6,9 +6,8 @@ import {
   CardHeader,
 } from "@effect-directory/ui/components/card";
 import { Link } from "@effect-directory/ui/components/link";
-
-import { label } from "../content/collections.ts";
-import type { Entry } from "../content/entry-schema.ts";
+import { label } from "#content/collections";
+import type { Entry } from "#content/entry-schema";
 
 const levelVariants = {
   advanced: "tag-red",

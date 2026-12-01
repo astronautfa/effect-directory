@@ -37,6 +37,10 @@ export default defineConfig({
   fmt: {
     ...oxfmt,
     ignorePatterns: [...(oxfmt.ignorePatterns ?? []), ...vendored],
+    sortImports: {
+      ...oxfmt.sortImports,
+      newlinesBetween: false,
+    },
     sortTailwindcss: {
       ...oxfmt.sortTailwindcss,
       stylesheet: "./packages/ui/src/styles/globals.css",

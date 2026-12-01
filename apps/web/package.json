@@ -3,6 +3,21 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#build/*": "./build/*.ts",
+    "#components/*": "./src/components/*.tsx",
+    "#components/ascii-field": "./src/components/ascii-field.ts",
+    "#components/collection-icons": "./src/components/collection-icons.ts",
+    "#components/death-skull-shape": "./src/components/death-skull-shape.ts",
+    "#components/highlighter": "./src/components/highlighter.ts",
+    "#content/*": "./src/content/*.ts",
+    "#seo/*": "./src/seo/*.ts",
+    "#server/*": "./src/server/*.ts",
+    "#site": "./src/site.ts"
+  },
+  "exports": {
+    "./worker-config": "./worker.config.ts"
+  },
   "scripts": {
     "dev": "vp dev",
     "build": "vp build",

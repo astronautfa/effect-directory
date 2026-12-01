@@ -1,6 +1,6 @@
+import { fileContentType } from "#server/negotiation";
 /** Headers every response leaves with. */
-import { absoluteUrl, site } from "../site.ts";
-import { fileContentType } from "./negotiation.ts";
+import { absoluteUrl, site } from "#site";
 
 const security = {
   "content-security-policy":

@@ -1,7 +1,6 @@
 import { Icon } from "@effect-directory/ui/components/icon";
 import { Link, TargetLink } from "@effect-directory/ui/components/link";
-
-import { FrameRule } from "./frame.tsx";
+import { FrameRule } from "#components/frame";
 
 const contactEmail = "admin@effect.directory";
 const contactSubject = encodeURIComponent("Effect Directory inquiry");

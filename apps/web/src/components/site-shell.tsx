@@ -2,12 +2,11 @@ import { SidebarProvider } from "@effect-directory/ui/components/sidebar";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-
-import { FrameLines } from "./frame.tsx";
-import { MobileMenu } from "./mobile-menu.tsx";
-import { SearchPalette } from "./search-palette.tsx";
-import { SiteFooter } from "./site-footer.tsx";
-import { SiteHeader } from "./site-header.tsx";
+import { FrameLines } from "#components/frame";
+import { MobileMenu } from "#components/mobile-menu";
+import { SearchPalette } from "#components/search-palette";
+import { SiteFooter } from "#components/site-footer";
+import { SiteHeader } from "#components/site-header";
 
 /*
  * The frame around every page. It fills the viewport: the header stays in place

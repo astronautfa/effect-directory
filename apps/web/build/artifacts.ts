@@ -5,21 +5,21 @@ import {
   entryCollections,
   imagePath,
   markdownPath,
-} from "../src/content/collections.ts";
-import type { CompiledEntry } from "../src/content/compile.ts";
+} from "#content/collections";
+import type { CompiledEntry } from "#content/compile";
 import {
   listingMarkdown,
   llmsFull,
   llmsIndex,
-} from "../src/content/markdown.ts";
+} from "#content/markdown";
 import {
   listedEntries,
   sitePages,
   standalonePages,
-} from "../src/content/pages.ts";
-import { manifest, robots, sitemap } from "../src/seo/files.ts";
-import { ico, iconImage, loadImageAssets, socialImage } from "./images.ts";
-import type { ImageError } from "./images.ts";
+} from "#content/pages";
+import { manifest, robots, sitemap } from "#seo/files";
+import { ico, iconImage, loadImageAssets, socialImage } from "#build/images";
+import type { ImageError } from "#build/images";
 import type { PlatformError } from "effect/PlatformError";
 
 export type Artifact = Effect.Effect<

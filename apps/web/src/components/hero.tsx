@@ -1,8 +1,7 @@
 import { useEffect, useRef } from "react";
-
-import { startAsciiField } from "./ascii-field.ts";
-import { DeathSkull } from "./death-skull.tsx";
-import { FrameRule } from "./frame.tsx";
+import { startAsciiField } from "#components/ascii-field";
+import { DeathSkull } from "#components/death-skull";
+import { FrameRule } from "#components/frame";
 
 const Background = () => {
   const canvas = useRef<HTMLCanvasElement>(null);

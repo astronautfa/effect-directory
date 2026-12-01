@@ -12,16 +12,12 @@ import {
 } from "@effect-directory/ui/hooks/use-filters";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useMemo } from "react";
-
-import { EntryGrid } from "../../components/entry-card.tsx";
-import { Page } from "../../components/frame.tsx";
-import { ListingToolbar } from "../../components/listing-toolbar.tsx";
-import { entriesIn } from "../../content/catalog.ts";
-import {
-  collectionInfo,
-  isEntryCollection,
-} from "../../content/collections.ts";
-import type { Entry } from "../../content/entry-schema.ts";
+import { EntryGrid } from "#components/entry-card";
+import { Page } from "#components/frame";
+import { ListingToolbar } from "#components/listing-toolbar";
+import { entriesIn } from "#content/catalog";
+import { collectionInfo, isEntryCollection } from "#content/collections";
+import type { Entry } from "#content/entry-schema";
 import {
   defaultSort,
   fieldsFor,
@@ -29,13 +25,9 @@ import {
   matchesQuery,
   parseListingSearch,
   sortEntries,
-} from "../../content/listing.ts";
-import type { FacetKey, ListingSearch } from "../../content/listing.ts";
-import {
-  breadcrumbJsonLd,
-  collectionJsonLd,
-  pageHead,
-} from "../../seo/head.ts";
+} from "#content/listing";
+import type { FacetKey, ListingSearch } from "#content/listing";
+import { breadcrumbJsonLd, collectionJsonLd, pageHead } from "#seo/head";
 
 const Listing = () => {
   const { collection } = Route.useLoaderData();
