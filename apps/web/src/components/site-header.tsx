@@ -33,6 +33,7 @@ const Tabs = () => {
         `${bounds.left - list.getBoundingClientRect().left}px`
       );
       list.style.setProperty("--tab-indicator-width", `${bounds.width}px`);
+      list.dataset.indicatorReady = "";
     };
 
     const routeObserver = new MutationObserver(updateIndicator);
@@ -62,7 +63,7 @@ const Tabs = () => {
   return (
     <nav aria-label="Collections" className="hidden md:block">
       <ul
-        className="frame-container motion-safe:after:transition-tab-indicator relative flex h-11 gap-7 after:pointer-events-none after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-[var(--tab-indicator-width,0px)] after:translate-x-[var(--tab-indicator-x,0px)] after:bg-muted-foreground/70 after:opacity-0 has-[a[aria-current=page]]:after:opacity-100 motion-safe:after:duration-250 motion-safe:after:ease-out"
+        className="frame-container collection-tabs motion-safe:after:transition-tab-indicator relative flex h-11 gap-7 after:pointer-events-none after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-[var(--tab-indicator-width,0px)] after:translate-x-[var(--tab-indicator-x,0px)] after:bg-foreground/70 after:opacity-0 data-[indicator-ready]:has-[a[aria-current=page]]:after:opacity-100 motion-safe:after:duration-250 motion-safe:after:ease-out"
         ref={listRef}
       >
         {entryCollections.map((collection) => (

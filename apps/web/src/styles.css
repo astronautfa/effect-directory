@@ -83,6 +83,11 @@
 }
 
 @layer components {
+  .collection-tabs:not([data-indicator-ready]) a[aria-current="page"] {
+    box-shadow: inset 0 -2px
+      color-mix(in srgb, var(--foreground) 70%, transparent);
+  }
+
   /* Every frame line is carved as Erbium's separator is: a shadow pixel against
      a highlight pixel. */
   .frame-lines {
