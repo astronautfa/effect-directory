@@ -1,12 +1,17 @@
 /** Reads and compiles `packages/content` outside the bundler. */
 import { NodeServices } from "@effect/platform-node";
 import { Effect, FileSystem, Path } from "effect";
-import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
 import { compileEntry } from "#content/compile";
 import { entryPath } from "#content/collections";
 
-export const entriesDirectory = fileURLToPath(
-  new URL("./entries", import.meta.resolve("@effect-directory/content/package.json"))
+// Vite rewrites import.meta.resolve in bundled configs through a Node loader hook.
+const require = createRequire(import.meta.url);
+
+export const entriesDirectory = join(
+  dirname(require.resolve("@effect-directory/content/package.json")),
+  "entries"
 );
 
 export const loadContent = Effect.fn("loadContent")(function* loadContent(
