@@ -4,6 +4,7 @@ description: "An open-source alternative to Claude Code that uses Effect in its 
 url: "https://opencode.ai"
 repository: "https://github.com/anomalyco/opencode"
 sector: "Developer tools"
+source: "open-source"
 addedAt: "2026-12-01"
 tags: [ai, coding-agent, cli]
 featured: true

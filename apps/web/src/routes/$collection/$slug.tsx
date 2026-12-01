@@ -3,7 +3,7 @@ import { Button } from "@effect-directory/ui/components/button";
 import { Icon } from "@effect-directory/ui/components/icon";
 import { Link } from "@effect-directory/ui/components/link";
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { EntryGrid, EntryKind } from "#components/entry-card";
+import { EntryGrid, EntryKind, ProductBadges } from "#components/entry-card";
 import { Page } from "#components/frame";
 import { InstallCommand } from "#components/install-command";
 import { CopyMarkdown, MarkdownLink } from "#components/page-actions";
@@ -28,13 +28,14 @@ import { entryJsonLd, pageHead } from "#seo/head";
 const EntryBadges = ({ entry }: { readonly entry: Entry }) => (
   <ul
     aria-label="Category and tags"
-    className="flex flex-wrap items-center gap-1.5"
+    className="flex flex-wrap items-center gap-1.5 *:flex"
   >
-    <li className="flex">
+    <li>
       <EntryKind entry={entry} />
     </li>
+    <ProductBadges entry={entry} />
     {entry.tags.map((tag) => (
-      <li className="flex" key={tag}>
+      <li key={tag}>
         <Badge
           render={
             <Link

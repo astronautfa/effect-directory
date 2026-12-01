@@ -15,22 +15,24 @@ import {
 } from "@effect-directory/ui/components/select";
 import type { Filters } from "@effect-directory/ui/lib/filter-rules";
 import { collectionInfo } from "#content/collections";
-import { defaultSort, sortLabels, sortOptions } from "#content/listing";
-import type { ListingSearch } from "#content/listing";
+import { defaultSort, sortLabels, sortOptionsFor } from "#content/listing";
+import type { ListingSearch, SortOption } from "#content/listing";
 
 export const ListingToolbar = ({
   collection,
   filters,
   search,
+  sort,
   onChange,
 }: {
   readonly collection: EntryCollection;
   readonly filters: Filters;
   readonly search: ListingSearch;
+  readonly sort: SortOption;
   readonly onChange: (patch: ListingSearch) => void;
 }) => {
   const { title } = collectionInfo[collection];
-  const sort = search.sort ?? defaultSort;
+  const sortOptions = sortOptionsFor(collection);
 
   return (
     <search>

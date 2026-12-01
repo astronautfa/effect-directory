@@ -10,13 +10,20 @@ import type { Schema } from "effect";
 import { entryByline, entryDate, label } from "#content/collections";
 import type { Entry } from "#content/entry-schema";
 
-export const sortOptions = ["featured", "newest", "title"] as const;
+const builtWithEffect = "built-with-effect";
 
-export type SortOption = (typeof sortOptions)[number];
+const defaultSortOptions = ["featured", "newest", "title"] as const;
+const productSortOptions = [...defaultSortOptions, "source"] as const;
+
+export type SortOption = (typeof productSortOptions)[number];
+
+export const sortOptionsFor = (collection: EntryCollection) =>
+  collection === builtWithEffect ? productSortOptions : defaultSortOptions;
 
 export const sortLabels = {
   featured: "Featured",
   newest: "Newest",
+  source: "Open source first",
   title: "A to Z",
 } as const satisfies Record<SortOption, string>;
 
@@ -27,6 +34,7 @@ export const facetKeys = [
   "kind",
   "platform",
   "official",
+  "source",
   "tag",
 ] as const;
 
@@ -44,6 +52,7 @@ export const filterSearchFields = {
   level: { type: "option" },
   official: { type: "option" },
   platform: { type: "option" },
+  source: { type: "option" },
   tag: { type: "multiOption" },
 } as const satisfies FilterSearchFields<FacetKey>;
 
@@ -54,11 +63,12 @@ export const facetLabels = {
   level: "Level",
   official: "Run by",
   platform: "Platform",
+  source: "Source",
   tag: "Tag",
 } as const satisfies Record<FacetKey, string>;
 
 const collectionFacets = {
-  "built-with-effect": ["tag"],
+  [builtWithEffect]: ["source", "tag"],
   community: ["platform", "official", "tag"],
   projects: ["category", "tag"],
   tools: ["kind", "tag"],
@@ -84,7 +94,7 @@ const textValue = (value: string | number | boolean) => {
 };
 
 const isSort = (value: unknown): value is SortOption =>
-  sortOptions.some((option) => option === value);
+  productSortOptions.some((option) => option === value);
 
 /** A URL's query as the router parsed it, before any value is trusted. */
 export type RawSearch = {
@@ -125,6 +135,10 @@ export const parseListingSearch = (raw: RawSearch): ListingSearch => {
 export const facetValues = (entry: Entry, key: FacetKey): readonly string[] => {
   if (key === "tag") {
     return entry.tags;
+  }
+
+  if (key === "source") {
+    return entry.collection === builtWithEffect ? [entry.source] : [];
   }
 
   if (key === "official") {
@@ -205,6 +219,9 @@ export const matchesQuery = (entry: Entry, query: string) => {
     .every((word) => text.includes(word));
 };
 
+const isOpenSource = (entry: Entry) =>
+  entry.collection === builtWithEffect && entry.source === "open-source";
+
 const byTitle = (left: Entry, right: Entry) =>
   left.title.localeCompare(right.title, "en");
 
@@ -214,6 +231,9 @@ const comparators = {
     byTitle(left, right),
   newest: (left: Entry, right: Entry) =>
     entryDate(right).value.localeCompare(entryDate(left).value) ||
+    byTitle(left, right),
+  source: (left: Entry, right: Entry) =>
+    Number(isOpenSource(right)) - Number(isOpenSource(left)) ||
     byTitle(left, right),
   title: byTitle,
 } as const satisfies Record<SortOption, (a: Entry, b: Entry) => number>;

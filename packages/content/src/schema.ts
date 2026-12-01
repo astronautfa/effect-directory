@@ -119,8 +119,10 @@ export const Community = Schema.Struct({
 
 export const BuiltWithEffect = Schema.Struct({
   ...entryFields,
+  careersUrl: Schema.optionalKey(webUrl),
   repository: Schema.optionalKey(webUrl),
   sector: text,
+  source: Schema.Literals(["open-source", "closed-source"]),
   url: webUrl,
 });
 

@@ -4,6 +4,7 @@ description: "A harness for coding agents such as Codex and Claude Code, with a 
 url: "https://t3.codes"
 repository: "https://github.com/pingdotgg/t3code"
 sector: "Developer tools"
+source: "open-source"
 addedAt: "2026-12-01"
 tags: [ai, coding-agent, desktop]
 featured: true

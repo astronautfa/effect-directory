@@ -44,7 +44,7 @@ export const entryMarkdown = ({
           ...entryLinks(entry).map(
             (link) =>
               [
-                link.kind === "repository" ? "Repository" : "Link",
+                link.kind === "website" ? "Link" : link.label,
                 link.href,
               ] as const
           ),

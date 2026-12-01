@@ -39,9 +39,9 @@ The other collections use these extra fields.
 | `tools` | `kind`, `url`, `maintainer` | `repository`, `license`, `install` |
 | `tutorials` | `level`, `format`, `author` | `url`, `effectVersion` |
 | `community` | `url`, `platform`, `official` |  |
-| `built-with-effect` | `url`, `sector` | `repository` |
+| `built-with-effect` | `url`, `sector`, `source` | `repository`, `careersUrl` |
 
-For Built with Effect entries, explain where the product uses Effect in a core system and link to a source that documents that use.
+For Built with Effect entries, explain where the product uses Effect in a core system and link to a source that documents that use. Set `source` to `open-source` or `closed-source` for the product itself. Add `careersUrl` when the product team has public job openings.
 
 ## Add a skill or tool
 

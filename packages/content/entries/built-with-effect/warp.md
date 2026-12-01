@@ -2,7 +2,9 @@
 title: "Warp"
 description: "A payroll, compliance, and benefits platform that uses Effect in its payment and payroll infrastructure."
 url: "https://www.warp.co/"
+careersUrl: "https://www.warp.co/careers"
 sector: "HR and payroll"
+source: "closed-source"
 addedAt: "2026-12-01"
 tags: [finance, payroll]
 featured: true

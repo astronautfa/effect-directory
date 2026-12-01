@@ -197,7 +197,16 @@ export const entryJsonLd = (entry: Entry) => {
       } satisfies JsonLd;
     }
 
-    case "built-with-effect":
+    case "built-with-effect": {
+      return {
+        ...shared,
+        sameAs: [
+          entry.url,
+          ...(entry.repository === undefined ? [] : [entry.repository]),
+        ],
+      } satisfies JsonLd;
+    }
+
     case "community": {
       return { ...shared, sameAs } satisfies JsonLd;
     }

@@ -52,6 +52,31 @@ export const EntryKind = ({ entry }: { readonly entry: Entry }) => {
   return <Badge variant={variant}>{label(value)}</Badge>;
 };
 
+export const ProductBadges = ({ entry }: { readonly entry: Entry }) => {
+  if (entry.collection !== "built-with-effect") {
+    return null;
+  }
+
+  return (
+    <>
+      <li>
+        <Badge
+          variant={entry.source === "open-source" ? "tag-blue" : "tag-gray"}
+        >
+          {label(entry.source)}
+        </Badge>
+      </li>
+      {entry.careersUrl !== undefined && (
+        <li>
+          <Badge statusIcon variant="success">
+            Hiring
+          </Badge>
+        </li>
+      )}
+    </>
+  );
+};
+
 export const EntryCard = ({
   entry,
   heading: Heading,
@@ -78,10 +103,14 @@ export const EntryCard = ({
           <CardDescription>{entry.description}</CardDescription>
         </CardHeader>
         <CardContent className="mt-auto">
-          <ul aria-label="Tags" className="flex flex-wrap gap-1.5">
+          <ul
+            aria-label="Tags"
+            className="flex flex-wrap items-center gap-1.5 *:flex"
+          >
             <li>
               <EntryKind entry={entry} />
             </li>
+            <ProductBadges entry={entry} />
             {entry.tags
               .filter((tag) => tag.toLowerCase() !== value)
               .slice(0, 3)

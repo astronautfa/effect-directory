@@ -55,12 +55,14 @@ export const homeInfo = {
 const labels = {
   bluesky: "Bluesky",
   cli: "CLI",
+  "closed-source": "Closed source",
   community: "Community run",
   docs: "Documentation",
   github: "GitHub",
   linkedin: "LinkedIn",
   "mcp-server": "MCP server",
   official: "Official",
+  "open-source": "Open source",
   web: "Web app",
   x: "X",
   youtube: "YouTube",
@@ -126,7 +128,7 @@ export const entryByline = (entry: Entry) => {
 
 export interface EntryLink {
   readonly href: string;
-  readonly kind: "repository" | "website";
+  readonly kind: "careers" | "repository" | "website";
   readonly label: string;
 }
 
@@ -156,6 +158,14 @@ export const entryLinks = (entry: Entry): readonly EntryLink[] => {
 
   if (repository !== undefined) {
     links.push({ href: repository, kind: "repository", label: "Repository" });
+  }
+
+  if (entry.collection === builtWithEffect && entry.careersUrl !== undefined) {
+    links.push({
+      href: entry.careersUrl,
+      kind: "careers",
+      label: "View open roles",
+    });
   }
 
   return links;
@@ -198,7 +208,10 @@ export const entryFacts = (
     }
 
     case builtWithEffect: {
-      return [["Sector", entry.sector]];
+      return [
+        ["Sector", entry.sector],
+        ["Source model", label(entry.source)],
+      ];
     }
 
     case "community": {

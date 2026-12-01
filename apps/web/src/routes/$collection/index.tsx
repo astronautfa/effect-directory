@@ -25,6 +25,7 @@ import {
   matchesQuery,
   parseListingSearch,
   sortEntries,
+  sortOptionsFor,
 } from "#content/listing";
 import type { FacetKey, ListingSearch } from "#content/listing";
 import { breadcrumbJsonLd, collectionJsonLd, pageHead } from "#seo/head";
@@ -69,7 +70,14 @@ const Listing = () => {
     items: matching,
   });
 
-  const results = sortEntries(items, search.sort ?? defaultSort);
+  const sortOptions: readonly string[] = sortOptionsFor(collection);
+
+  const sort =
+    search.sort !== undefined && sortOptions.includes(search.sort)
+      ? search.sort
+      : defaultSort;
+
+  const results = sortEntries(items, sort);
 
   return (
     <Page>
@@ -85,6 +93,7 @@ const Listing = () => {
           filters={filters}
           onChange={change}
           search={search}
+          sort={sort}
         />
         <p aria-live="polite" className="sr-only">
           {results.length === members.length
