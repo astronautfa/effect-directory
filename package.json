@@ -22,8 +22,8 @@
       "react-dom": "^19.3.1",
       "tailwindcss": "^4.3.5",
       "typescript": "7.0.2",
-      "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
-      "vite-plus": "1.8.0"
+      "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0",
+      "vite-plus": "1.9.0"
     }
   },
   "type": "module",
@@ -46,7 +46,7 @@
     "prepare": "vp config"
   },
   "devDependencies": {
-    "@effect/tsgo": "0.74.3",
+    "@effect/tsgo": "0.74.4",
     "@erbium-ui/cli": "0.1.0",
     "@intellectronica/ruler": "0.3.46",
     "@shadcn/lint": "^0.2.5",
@@ -58,11 +58,12 @@
     "skills": "^1.10.0",
     "taze": "^21.3.0",
     "typescript": "catalog:",
-    "ultracite": "8.3.1",
+    "ultracite": "8.3.2",
     "vite": "catalog:",
     "vite-plus": "catalog:"
   },
   "overrides": {
+    "tsrs": "7.1.0-beta.tsrs8",
     "vite": "catalog:"
   },
   "devEngines": {
