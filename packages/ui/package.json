@@ -19,7 +19,7 @@
     "@erbium-ui/react": "^0.1.0",
     "@erbium/icons": "workspace:*",
     "@foresightjs/react": "1.0.0",
-    "@tanstack/react-hotkeys": "^0.29.2",
+    "@tanstack/react-hotkeys": "^0.29.6",
     "@tanstack/react-router": "catalog:",
     "@tanstack/react-table": "9.3.1",
     "class-variance-authority": "^0.7.1",

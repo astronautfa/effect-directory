@@ -121,7 +121,7 @@ export default defineConfig({
     },
   },
   staged: {
-    "*": "vp check --fix",
+    "*": "effect-tsgo vp check --fix",
   },
   test: {
     include: ["apps/**/*.test.{ts,tsx}", "packages/**/*.test.{ts,tsx}"],
