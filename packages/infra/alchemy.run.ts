@@ -38,9 +38,21 @@ export default Alchemy.Stack(
         ],
       },
       name: production ? "effect-directory" : "effect-directory-preview",
+      observability: {
+        enabled: true,
+        logs: {
+          enabled: true,
+          headSamplingRate: 1,
+          invocationLogs: true,
+          persist: true,
+        },
+        redactQueryString: true,
+        traces: { enabled: false },
+      },
       rootDir: `${import.meta.dirname}/../../apps/web`,
-      // Production has one origin: the domain.
-      workersDev: !production,
+      workersDev: production
+        ? false
+        : { enabled: true, previewsEnabled: false },
     });
 
     return { url: web.url.as<string>() };
