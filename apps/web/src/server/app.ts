@@ -5,6 +5,7 @@ import { apiLayer } from "#server/api-live";
 import { withSiteHeaders } from "#server/headers";
 import { pageLayer } from "#server/pages";
 import type { SiteHost } from "#server/pages";
+import { isScannerPath } from "#server/scanner-paths";
 
 export const makeSite = (options: {
   readonly entries: readonly Entry[];
@@ -19,7 +20,12 @@ export const makeSite = (options: {
 
   return {
     dispose: web.dispose,
-    fetch: async (request: Request) =>
-      withSiteHeaders(request, await web.handler(request)),
+    fetch: async (request: Request) => {
+      if (isScannerPath(new URL(request.url).pathname)) {
+        return withSiteHeaders(request, new Response(null, { status: 404 }));
+      }
+
+      return withSiteHeaders(request, await web.handler(request));
+    },
   };
 };
