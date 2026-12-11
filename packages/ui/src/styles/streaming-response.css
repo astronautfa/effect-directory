@@ -63,7 +63,7 @@
       }
 
       & a {
-        @apply font-medium underline underline-offset-3;
+        @apply inline-link;
       }
     }
 

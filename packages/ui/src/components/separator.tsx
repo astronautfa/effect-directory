@@ -1,4 +1,5 @@
 import { Separator as SeparatorPrimitive } from "@base-ui/react/separator";
+
 import { separatorVariants } from "@effect-directory/ui/lib/classes/separator";
 import { skeletonKnown } from "@effect-directory/ui/lib/skeleton-hints";
 import { cn } from "@effect-directory/ui/lib/erbium-utils";
@@ -21,7 +22,10 @@ const Separator = ({
   ...props
 }: SeparatorProps) => {
   const labeled =
-    children !== null && children !== undefined && children !== false && children !== "";
+    children !== null &&
+    children !== undefined &&
+    children !== false &&
+    children !== "";
 
   return (
     <SeparatorPrimitive

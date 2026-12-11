@@ -1,5 +1,5 @@
 import type { EntryCollection } from "@effect-directory/content";
-import { FilterFacets } from "@effect-directory/ui/components/blocks/filters";
+import { FilterFacets } from "@effect-directory/ui/blocks/filters";
 import { Icon } from "@effect-directory/ui/components/icon";
 import {
   InputGroup,

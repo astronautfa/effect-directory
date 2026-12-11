@@ -1,4 +1,3 @@
-import * as React from "react";
 import type { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { Cascader as CascaderPrimitive } from "@erbium-ui/react/cascader";
 import type {
@@ -8,6 +7,8 @@ import type {
   CascaderRow,
   CascaderValueChangeDetails,
 } from "@erbium-ui/react/cascader";
+import * as React from "react";
+
 import {
   menuChoiceIndicatorClassName,
   menuChoiceItemClassName,
@@ -17,15 +18,15 @@ import {
   menuListClassName,
   menuPopupClassName,
   menuPositionerClassName,
-} from "../lib/classes/dropdown-menu";
-import { searchInputClassName } from "../lib/classes/menu-search";
-import { skeletonBlock } from "../lib/skeleton-hints";
-import { cn } from "../lib/erbium-utils";
-import { Button } from "./button";
-import { Icon } from "./icon";
-import { MenuScroll } from "./menu-search";
-import { Separator } from "./separator";
-import { CheckboxStateIcon, RotatingChevron } from "./stateful-icon";
+} from "@effect-directory/ui/lib/classes/menu";
+import { searchInputClassName } from "@effect-directory/ui/lib/classes/menu-search";
+import { skeletonBlock } from "@effect-directory/ui/lib/skeleton-hints";
+import { cn } from "@effect-directory/ui/lib/erbium-utils";
+import { Button } from "@effect-directory/ui/components/button";
+import { Icon } from "@effect-directory/ui/components/icon";
+import { MenuScroll } from "@effect-directory/ui/components/menu";
+import { Separator } from "@effect-directory/ui/components/separator";
+import { CheckboxStateIcon, RotatingChevron } from "@effect-directory/ui/components/stateful-icon";
 
 /*
  * Erbium's cascader: the @erbium-ui/react cascader primitive with the menu design. The primitive
@@ -75,11 +76,11 @@ type CascaderProps<TNode extends CascaderNode = CascaderNode> =
   | Pick<CascaderRootMultipleProps<TNode>, StyledRootProps>;
 
 function Cascader<TNode extends CascaderNode & { children?: readonly TNode[] }>(
-  props: CascaderProps<TNode>,
+  props: CascaderProps<TNode>
 ): React.JSX.Element;
 function Cascader(props: CascaderProps): React.JSX.Element;
 function Cascader<TNode extends CascaderNode & { children?: readonly TNode[] }>(
-  props: CascaderProps<TNode>,
+  props: CascaderProps<TNode>
 ) {
   return <CascaderPrimitive.Root {...props} />;
 }
@@ -119,8 +120,8 @@ const CascaderTrigger = ({
       {...skeletonBlock}
       data-size={size}
       className={cn(
-        "group/disclosure touch-target flex control-size w-fit min-w-0 items-center justify-between gap-control-gap rounded-lg border surface-control text-control-sm whitespace-nowrap transition-button duration-150 outline-none select-none group-data-invalid/field:border-error group-data-invalid/field:ring-(length:--control-ring-width) group-data-invalid/field:ring-invalid-halo aria-invalid:border-error aria-invalid:ring-(length:--control-ring-width) aria-invalid:ring-invalid-halo data-placeholder:text-muted-foreground data-[size=sm]:control-size-sm data-[size=sm]:rounded-button-xs motion-reduce:transition-none dark:group-data-invalid/field:border-invalid dark:aria-invalid:border-invalid data-disabled:cursor-not-allowed data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon",
-        className,
+        "group/disclosure touch-target flex control-size w-fit min-w-0 items-center justify-between gap-tight rounded-lg border surface-control text-control-sm whitespace-nowrap transition-button duration-150 outline-none select-none group-data-invalid/field:surface-invalid data-placeholder:text-muted-foreground data-[size=sm]:control-size-sm data-[size=sm]:rounded-button-xs motion-reduce:transition-none data-disabled:cursor-not-allowed data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon",
+        className
       )}
       {...props}
     >
@@ -149,7 +150,7 @@ const CascaderPath = ({ path }: { path: CascaderNode[] }) =>
         {node.label}
         <span aria-hidden="true"> / </span>
       </span>
-    ),
+    )
   );
 
 /** The selection: the full path of a single leaf, or the labels of several. */
@@ -171,7 +172,11 @@ const CascaderValue = <TNode extends CascaderNode = CascaderNode>({
 
       const [path] = paths;
 
-      return !multiple && path !== undefined ? <CascaderPath path={path} /> : (text ?? placeholder);
+      return !multiple && path !== undefined ? (
+        <CascaderPath path={path} />
+      ) : (
+        (text ?? placeholder)
+      );
     }}
   </CascaderPrimitive.Value>
 );
@@ -188,7 +193,10 @@ const CascaderContent = ({
   container,
   ...props
 }: MenuPrimitive.Popup.Props &
-  Pick<MenuPrimitive.Positioner.Props, "align" | "alignOffset" | "side" | "sideOffset"> &
+  Pick<
+    MenuPrimitive.Positioner.Props,
+    "align" | "alignOffset" | "side" | "sideOffset"
+  > &
   Pick<MenuPrimitive.Portal.Props, "container">) => (
   <CascaderPrimitive.Portal container={container}>
     <CascaderPrimitive.Positioner
@@ -200,7 +208,11 @@ const CascaderContent = ({
     >
       <CascaderPrimitive.Popup
         data-slot="cascader-content"
-        className={cn(menuPopupClassName, "w-(--anchor-width) min-w-56", className)}
+        className={cn(
+          menuPopupClassName,
+          "w-(--anchor-width) min-w-56",
+          className
+        )}
         {...props}
       />
     </CascaderPrimitive.Positioner>
@@ -218,14 +230,20 @@ const CascaderSearch = ({
   ...props
 }: MenuPrimitive.Input.Props) => (
   <div data-slot="cascader-search" className="shrink-0">
-    <CascaderPrimitive.SearchGroup className="group/cascader-search flex search-input-row items-center">
+    <CascaderPrimitive.SearchGroup className="group/cascader-search flex embedded-input-row items-center">
       <Icon
         name="search-01"
         aria-hidden="true"
         className="size-control-icon shrink-0 text-muted-foreground group-data-nested/cascader-search:hidden"
       />
       <CascaderPrimitive.Back
-        render={<Button variant="ghost" size="icon-xs" className="-ms-1 shrink-0 rtl:rotate-180" />}
+        render={
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            className="-ms-1 shrink-0 rtl:rotate-180"
+          />
+        }
       >
         <Icon name="chevron-left" aria-hidden="true" />
       </CascaderPrimitive.Back>
@@ -264,7 +282,9 @@ const CascaderEmpty = ({
 
 // List
 
-type CascaderRenderRow<TNode extends CascaderNode> = (node: TNode) => React.ReactNode;
+type CascaderRenderRow<TNode extends CascaderNode> = (
+  node: TNode
+) => React.ReactNode;
 
 interface CascaderListProps<TNode extends CascaderNode> extends Omit<
   MenuPrimitive.List.Props,
@@ -292,11 +312,14 @@ const CascaderItem = <TNode extends CascaderNode>({
       data-slot={row.kind === "branch" ? "cascader-branch" : "cascader-item"}
       className={cn(
         row.kind === "branch" ? menuItemClassName : menuChoiceItemClassName,
-        "group/cascader-item gap-related",
+        "group/cascader-item gap-related"
       )}
     >
       <CascaderPrimitive.ItemIndicator
-        className={cn(menuChoiceIndicatorClassName, "group/check-indicator inline-grid")}
+        className={cn(
+          menuChoiceIndicatorClassName,
+          "group/check-indicator inline-grid"
+        )}
       >
         <span className="hidden group-data-multiple/cascader-item:inline-grid">
           <CheckboxStateIcon className="size-control-icon" />
@@ -306,7 +329,10 @@ const CascaderItem = <TNode extends CascaderNode>({
           className="group-data-multiple/cascader-item:hidden group-data-unchecked/check-indicator:invisible"
         />
       </CascaderPrimitive.ItemIndicator>
-      <span data-slot="cascader-item-content" className="flex min-w-0 flex-1 flex-col">
+      <span
+        data-slot="cascader-item-content"
+        className="flex min-w-0 flex-1 flex-col"
+      >
         <span className="flex min-w-0 items-center gap-related">
           {render === undefined ? (
             <>
@@ -360,11 +386,18 @@ const CascaderList = <TNode extends CascaderNode = CascaderNode>({
         data-slot="cascader-back"
         className={cn(menuItemClassName, "gap-related text-muted-foreground")}
       >
-        <Icon name="chevron-left" aria-hidden="true" className="rtl:rotate-180" />
+        <Icon
+          name="chevron-left"
+          aria-hidden="true"
+          className="rtl:rotate-180"
+        />
         Back
       </CascaderPrimitive.BackItem>
       <CascaderPrimitive.Level data-filter-section="">
-        <CascaderPrimitive.LevelLabel data-slot="cascader-label" className={menuLabelClassName} />
+        <CascaderPrimitive.LevelLabel
+          data-slot="cascader-label"
+          className={menuLabelClassName}
+        />
         <CascaderPrimitive.Rows<TNode>>
           {(row) => <CascaderItem row={row} render={children} />}
         </CascaderPrimitive.Rows>
@@ -387,7 +420,10 @@ const CascaderClear = ({
           <Button
             variant="ghost"
             size="sm"
-            className={cn("w-full justify-start gap-related text-muted-foreground", className)}
+            className={cn(
+              "w-full justify-start gap-related text-muted-foreground",
+              className
+            )}
             {...props}
           />
         }

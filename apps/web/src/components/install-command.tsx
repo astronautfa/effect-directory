@@ -1,4 +1,4 @@
-import { CopyButton } from "@effect-directory/ui/components/blocks/copy-button";
+import { CopyButton } from "@effect-directory/ui/blocks/copy-button";
 
 /** The command that installs or runs a tool, ready to copy. */
 export const InstallCommand = ({ command }: { readonly command: string }) => (

@@ -32,6 +32,12 @@
   --text-control-sm: 0.75rem;
   --text-control-sm--line-height: calc(18 / 12);
   --text-control-sm--font-weight: 500;
+
+  /* Supporting text (timestamps, hints, tooltips) reuses the control-sm size
+     and leading at regular weight; it is a role, not another size step. */
+  --text-metadata: var(--text-control-sm);
+  --text-metadata--line-height: var(--text-control-sm--line-height);
+  --text-metadata--font-weight: 400;
 }
 
 @utility text-display {
@@ -49,11 +55,6 @@
   text-wrap: balance;
 }
 
-/* Paint emphasis without changing weight, glyph advances, or truncation. */
-@utility font-selected {
-  -webkit-text-stroke: 0.025em currentcolor;
-}
-
 /* Body and caption carry no wrap style: an element that takes the role passes
    it to every descendant, so a message, label, or streamed reply would re-wrap
    lines already on screen. Paragraphs get pretty wrapping in base.css. */
@@ -68,6 +69,7 @@
     --text-caption--line-height: calc(24 / 14);
     --text-control--line-height: calc(22 / 14);
     --text-control-sm--line-height: calc(20 / 12);
+    --text-metadata--line-height: calc(20 / 12);
     --text-field--line-height: calc(28 / 16);
   }
 }
@@ -76,13 +78,6 @@
   :where(code, pre) {
     font-variant-ligatures: none;
   }
-}
-
-/* Supporting roles reuse the scale; they do not expose another size ladder. */
-@utility text-metadata {
-  font-size: var(--text-control-sm);
-  font-weight: 400;
-  line-height: var(--text-control-sm--line-height);
 }
 
 /* One code size and leading for every surface that shows source: code blocks
@@ -120,6 +115,30 @@
 @utility text-editable {
   font: inherit;
   letter-spacing: inherit;
+}
+
+/* A link in text: the link color, with a faint underline that fills in on hover. A surface with
+   its own text color sets `--inline-link: currentcolor`, so its links stay readable. */
+@utility inline-link {
+  color: var(--inline-link, var(--link));
+  font-weight: 500;
+  text-decoration-color: color-mix(in oklab, currentcolor 30%, transparent);
+  text-decoration-line: underline;
+  text-decoration-thickness: from-font;
+  text-underline-offset: 0.2em;
+  text-underline-position: from-font;
+
+  &:hover {
+    text-decoration-color: currentcolor;
+  }
+}
+
+/* Text that can hold links. Components inside it, such as a link drawn as a button, keep their
+   own look, and so does a link with its own classes. */
+@layer components {
+  .inline-links :where(a:not([data-slot])) {
+    @apply inline-link;
+  }
 }
 
 /* Touch inputs stay at 16px, even on tablets with a wide viewport. The 1.5rem

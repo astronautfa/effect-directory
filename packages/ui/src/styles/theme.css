@@ -1,27 +1,21 @@
 :root {
   /* Shared roles keep opacity decisions in the theme. */
   --footer: color-mix(in oklab, var(--muted) 50%, transparent);
-  --muted-hover: color-mix(in oklab, var(--muted) 50%, transparent);
-  --muted-selected: color-mix(in oklab, var(--muted) 50%, transparent);
-  --focus-halo: color-mix(in oklab, var(--ring) 40%, transparent);
   --focus-halo-strong: color-mix(in oklab, var(--ring) 50%, transparent);
-  --invalid-halo: color-mix(in oklab, var(--error) 20%, transparent);
-  --invalid: var(--error);
   --error-interactive: color-mix(in oklab, var(--error) 10%, transparent);
+  --value-fill: color-mix(in oklab, var(--foreground) 8%, transparent);
+  --value-fill-hover: color-mix(in oklab, var(--foreground) 12%, transparent);
+  --keycap-inverse: color-mix(in oklab, var(--background) 20%, transparent);
 
   /* Solid error faces retain the Vitesse hue, capped for contrast with white text. */
   --error-fill: oklch(from var(--error) min(l, 0.54) c h);
-  --error-focus: color-mix(in oklab, var(--error) 40%, transparent);
-  --success-focus: color-mix(in oklab, var(--success) 40%, transparent);
-  --warning-focus: color-mix(in oklab, var(--warning) 40%, transparent);
-  --info-focus: color-mix(in oklab, var(--info) 40%, transparent);
 
   /* Runtime tokens also serve Typeset and plain CSS outside Tailwind utilities. */
   --font-sans: "Vazirmatn", "Cal Sans", ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-sans);
   --font-mono:
-    "Paper Mono", ui-monospace, sfmono-regular, menlo, monaco, consolas, "Liberation Mono",
-    "Courier New", monospace;
+    "Paper Mono", ui-monospace, sfmono-regular, menlo, monaco, consolas,
+    "Liberation Mono", "Courier New", monospace;
 
   color-scheme: light;
 
@@ -40,7 +34,12 @@
   --secondary-foreground: oklch(34.541285% 0.01028535 114.61857deg);
   --muted: oklch(95.514005% 0 none);
   --muted-foreground: oklch(55.136727% 0.0189939 250.97581deg);
+
+  /* One interaction ladder for every surface: hover and highlight, then press and
+     engagement (open, expanded, on, current page), then selected items. */
   --accent: oklch(34.541285% 0.01028535 114.61857deg / 6%);
+  --accent-pressed: oklch(34.541285% 0.01028535 114.61857deg / 10%);
+  --accent-selected: color-mix(in srgb, var(--selection) 10%, transparent);
   --accent-foreground: oklch(34.541285% 0.01028535 114.61857deg);
   --error: oklch(56.156299% 0.10747941 21.062408deg);
   --error-foreground: oklch(100% 0 none);
@@ -72,6 +71,12 @@
   --chart-4: oklch(55.546841% 0.11399126 53.077505deg);
   --chart-5: oklch(50.315383% 0.14539192 357.16105deg);
   --chart-6: oklch(72.115824% 0.1280616 95.927238deg);
+
+  /* Tag palette. Each colour is both the tag face (at --surface-tag-alpha) and
+     its text. A colour too light to read as text on the canvas adds
+     --tag-<colour>-foreground, and one whose face needs another strength adds
+     --tag-<colour>-alpha, exposed to surface-tag-* as --tag-alpha-<colour> in
+     @theme. Only yellow needs either. */
   --tag-gray: oklch(53.823666% 0 none);
   --tag-red: oklch(56.156299% 0.10747941 21.062408deg);
   --tag-orange: oklch(55.546841% 0.11399126 53.077505deg);
@@ -87,7 +92,8 @@
   --sidebar-foreground: oklch(42.406443% 0.01297108 112.73237deg);
   --sidebar-primary: oklch(34.541285% 0.01028535 114.61857deg);
   --sidebar-primary-foreground: oklch(100% 0 none);
-  --sidebar-accent: oklch(34.541285% 0.01028535 114.61857deg / 6%);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-pressed: var(--accent-pressed);
   --sidebar-accent-foreground: oklch(34.541285% 0.01028535 114.61857deg);
   --sidebar-border: oklch(34.541285% 0.01028535 114.61857deg / 8%);
   --sidebar-ring: oklch(50.152056% 0.18834541 294.98824deg);
@@ -115,27 +121,21 @@
 
 @theme inline {
   --color-footer: var(--footer);
-  --color-muted-hover: var(--muted-hover);
-  --color-muted-selected: var(--muted-selected);
-  --color-focus-halo: var(--focus-halo);
   --color-focus-halo-strong: var(--focus-halo-strong);
-  --color-invalid-halo: var(--invalid-halo);
-  --color-invalid: var(--invalid);
   --color-error-interactive: var(--error-interactive);
-  --color-error-focus: var(--error-focus);
-  --color-success-focus: var(--success-focus);
-  --color-warning-focus: var(--warning-focus);
-  --color-info-focus: var(--info-focus);
+  --color-value-fill: var(--value-fill);
+  --color-value-fill-hover: var(--value-fill-hover);
+  --color-keycap-inverse: var(--keycap-inverse);
   --font-heading: var(--font-sans);
   --font-sans: "Vazirmatn", "Cal Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono:
-    "Paper Mono", ui-monospace, sfmono-regular, menlo, monaco, consolas, "Liberation Mono",
-    "Courier New", monospace;
+    "Paper Mono", ui-monospace, sfmono-regular, menlo, monaco, consolas,
+    "Liberation Mono", "Courier New", monospace;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-selected: color-mix(in oklch, var(--sidebar-primary) 13%, transparent);
+  --color-sidebar-accent-pressed: var(--sidebar-accent-pressed);
   --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
@@ -158,7 +158,6 @@
   --color-border: var(--border);
   --color-error-foreground: var(--error-foreground);
   --color-error: var(--error);
-  --color-error-fill: var(--error-fill);
   --color-fill-error: var(--error-fill);
   --color-success-foreground: var(--success-foreground);
   --color-success: var(--success);
@@ -187,6 +186,8 @@
   --color-tag-magenta: var(--tag-magenta);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
+  --color-accent-pressed: var(--accent-pressed);
+  --color-accent-selected: var(--accent-selected);
   --color-muted-foreground: var(--muted-foreground);
   --color-muted: var(--muted);
   --color-skeleton: var(--skeleton);
@@ -216,17 +217,11 @@
 .dark {
   /* Shared roles keep opacity decisions in the theme. */
   --footer: color-mix(in oklab, var(--muted) 50%, transparent);
-  --muted-hover: color-mix(in oklab, var(--muted) 50%, transparent);
-  --muted-selected: color-mix(in oklab, var(--muted) 50%, transparent);
-  --focus-halo: color-mix(in oklab, var(--ring) 40%, transparent);
   --focus-halo-strong: color-mix(in oklab, var(--ring) 50%, transparent);
-  --invalid-halo: color-mix(in oklab, var(--error) 40%, transparent);
-  --invalid: color-mix(in oklab, var(--error) 50%, transparent);
   --error-interactive: color-mix(in oklab, var(--error) 20%, transparent);
-  --error-focus: color-mix(in oklab, var(--error) 40%, transparent);
-  --success-focus: color-mix(in oklab, var(--success) 40%, transparent);
-  --warning-focus: color-mix(in oklab, var(--warning) 40%, transparent);
-  --info-focus: color-mix(in oklab, var(--info) 40%, transparent);
+  --value-fill: color-mix(in oklab, var(--foreground) 12%, transparent);
+  --value-fill-hover: color-mix(in oklab, var(--foreground) 16%, transparent);
+  --keycap-inverse: color-mix(in oklab, var(--background) 10%, transparent);
 
   color-scheme: dark;
 
@@ -246,6 +241,8 @@
   --muted: oklch(25.615331% 0 none);
   --muted-foreground: oklch(69.207701% 0.01490549 248.0435deg);
   --accent: oklch(89.409654% 0.00970052 93.578683deg / 7%);
+  --accent-pressed: oklch(89.409654% 0.00970052 93.578683deg / 11%);
+  --accent-selected: color-mix(in srgb, var(--selection) 10%, transparent);
   --accent-foreground: oklch(87.87469% 0.01809873 92.700936deg);
   --error: oklch(65.874925% 0.10693985 20.3468deg);
   --error-fill: oklch(from var(--error) min(l, 0.54) c h);
@@ -292,7 +289,8 @@
   --sidebar-foreground: oklch(78.854562% 0.02282395 92.55463deg);
   --sidebar-primary: oklch(87.87469% 0.01809873 92.700936deg);
   --sidebar-primary-foreground: oklch(18.22037% 0 none);
-  --sidebar-accent: oklch(89.409654% 0.00970052 93.578683deg / 7%);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-pressed: var(--accent-pressed);
   --sidebar-accent-foreground: oklch(87.87469% 0.01809873 92.700936deg);
   --sidebar-border: oklch(89.409654% 0.00970052 93.578683deg / 8%);
   --sidebar-ring: oklch(72.673691% 0.13665294 299.14938deg);

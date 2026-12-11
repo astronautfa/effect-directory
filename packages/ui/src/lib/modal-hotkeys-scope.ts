@@ -18,12 +18,22 @@ interface ModalHotkeysScopeProps {
  * overlay opened from another overlay suspends it instead of sharing its scope.
  *
  * A non-modal overlay still gets its own scope, without `exclusive`: the page's hotkeys keep
- * working, and the overlay's hotkeys win when both register the same key.
+ * working, and the overlay's hotkeys win when both register the same key. Components that own
+ * a shortcut, such as `SidebarRoot` and `CommandDialog`, use the same non-modal scope around
+ * their children, so when several share a shortcut only one answers: the nested one, or else the
+ * one mounted last.
  */
-const ModalHotkeysScope = ({ modal = true, ...props }: ModalHotkeysScopeProps) => {
+const ModalHotkeysScope = ({
+  modal = true,
+  ...props
+}: ModalHotkeysScopeProps) => {
   const scope = `overlay-${useId()}`;
 
-  return createElement(HotkeysProvider, { ...props, exclusive: modal !== false, scope });
+  return createElement(HotkeysProvider, {
+    ...props,
+    exclusive: modal !== false,
+    scope,
+  });
 };
 
 export { ModalHotkeysScope };

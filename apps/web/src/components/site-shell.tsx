@@ -1,6 +1,6 @@
-import { SidebarProvider } from "@effect-directory/ui/components/sidebar";
-import { useHotkey } from "@tanstack/react-hotkeys";
-import { useEffect, useRef, useState } from "react";
+import { CommandDialog } from "@effect-directory/ui/components/command";
+import { SidebarRoot } from "@effect-directory/ui/components/sidebar";
+import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import { FrameLines } from "#components/frame";
 import { MobileMenu } from "#components/mobile-menu";
@@ -14,7 +14,6 @@ import { SiteHeader } from "#components/site-header";
  * the navigation drawer.
  */
 export const SiteShell = ({ children }: { readonly children: ReactNode }) => {
-  const [searching, setSearching] = useState(false);
   const content = useRef<HTMLDivElement>(null);
 
   // Arrow, space and page keys scroll what has focus, and the document cannot.
@@ -24,23 +23,12 @@ export const SiteShell = ({ children }: { readonly children: ReactNode }) => {
     }
   }, []);
 
-  useHotkey(
-    "Mod+K",
-    () => {
-      setSearching((open) => !open);
-    },
-    { requireReset: true }
-  );
-
-  const search = () => {
-    setSearching(true);
-  };
-
   return (
-    <>
-      <SidebarProvider className="h-svh min-h-0 flex-col overflow-hidden">
+    // Around the whole frame, so the header's button and Mod+K open one palette.
+    <CommandDialog>
+      <SidebarRoot className="h-svh min-h-0 flex-col overflow-hidden">
         <MobileMenu />
-        <SiteHeader onSearch={search} />
+        <SiteHeader />
         <div
           className="page-scroll relative min-h-0 flex-1 overflow-y-auto"
           data-scroll-restoration-id="page"
@@ -56,8 +44,8 @@ export const SiteShell = ({ children }: { readonly children: ReactNode }) => {
             <SiteFooter />
           </div>
         </div>
-      </SidebarProvider>
-      <SearchPalette onOpenChange={setSearching} open={searching} />
-    </>
+      </SidebarRoot>
+      <SearchPalette />
+    </CommandDialog>
   );
 };

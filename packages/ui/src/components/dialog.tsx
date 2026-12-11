@@ -1,15 +1,18 @@
-import * as React from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
+import * as React from "react";
+
 import { dialogBackdropClassName } from "@effect-directory/ui/lib/classes/dialog";
 import { ModalHotkeysScope } from "@effect-directory/ui/lib/modal-hotkeys-scope";
 import { cn } from "@effect-directory/ui/lib/erbium-utils";
 import { Button } from "@effect-directory/ui/components/button";
+import { Icon } from "@effect-directory/ui/components/icon";
 import { ScrollArea } from "@effect-directory/ui/components/scroll-area";
 import { Separator } from "@effect-directory/ui/components/separator";
-import { Icon } from "@effect-directory/ui/components/icon";
 
 const DialogPanelContext = React.createContext(false);
-const DialogModalContext = React.createContext<DialogPrimitive.Root.Props["modal"]>(true);
+
+const DialogModalContext =
+  React.createContext<DialogPrimitive.Root.Props["modal"]>(true);
 
 const Dialog = ({ modal = true, ...props }: DialogPrimitive.Root.Props) => (
   <DialogModalContext.Provider value={modal}>
@@ -19,7 +22,9 @@ const Dialog = ({ modal = true, ...props }: DialogPrimitive.Root.Props) => (
 
 /** Suspends the page's hotkeys while a modal dialog's popup is open. */
 const DialogHotkeysScope = ({ children }: { children: React.ReactNode }) => (
-  <ModalHotkeysScope modal={React.useContext(DialogModalContext)}>{children}</ModalHotkeysScope>
+  <ModalHotkeysScope modal={React.useContext(DialogModalContext)}>
+    {children}
+  </ModalHotkeysScope>
 );
 
 const DialogTrigger = ({ ...props }: DialogPrimitive.Trigger.Props) => (
@@ -34,7 +39,10 @@ const DialogClose = ({ ...props }: DialogPrimitive.Close.Props) => (
   <DialogPrimitive.Close data-slot="dialog-close" {...props} />
 );
 
-const DialogOverlay = ({ className, ...props }: DialogPrimitive.Backdrop.Props) => (
+const DialogOverlay = ({
+  className,
+  ...props
+}: DialogPrimitive.Backdrop.Props) => (
   <DialogPrimitive.Backdrop
     data-slot="dialog-overlay"
     className={cn(dialogBackdropClassName, className)}
@@ -42,12 +50,15 @@ const DialogOverlay = ({ className, ...props }: DialogPrimitive.Backdrop.Props) 
   />
 );
 
-const DialogViewport = ({ className, ...props }: DialogPrimitive.Viewport.Props) => (
+const DialogViewport = ({
+  className,
+  ...props
+}: DialogPrimitive.Viewport.Props) => (
   <DialogPrimitive.Viewport
     data-slot="dialog-viewport"
     className={cn(
       "fixed inset-0 z-50 grid grid-rows-[1fr_auto_3fr] justify-items-center p-4",
-      className,
+      className
     )}
     {...props}
   />
@@ -71,7 +82,7 @@ const DialogPanel = ({
           data-slot="dialog-panel"
           className={cn(
             "group/dialog-panel relative row-start-2 flex max-h-[calc(100dvh-2rem)] min-h-0 w-full max-w-full flex-col overflow-hidden rounded-xl surface-modal text-caption text-popover-foreground duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
-            className,
+            className
           )}
           {...props}
         >
@@ -81,7 +92,11 @@ const DialogPanel = ({
               <DialogPrimitive.Close
                 data-slot="dialog-close"
                 render={
-                  <Button variant="ghost" className="absolute inset-e-2 top-2" size="icon-sm" />
+                  <Button
+                    variant="ghost"
+                    className="absolute inset-e-2 top-2"
+                    size="icon-sm"
+                  />
                 }
               >
                 <Icon name="x" />
@@ -104,7 +119,10 @@ const DialogHeader = ({ className, ...props }: React.ComponentProps<"div">) => {
     <>
       <div
         data-slot="dialog-header"
-        className={cn("flex shrink-0 flex-col gap-1 px-panel pt-4 pb-2", className)}
+        className={cn(
+          "flex shrink-0 flex-col gap-tight px-panel pt-4 pb-2",
+          className
+        )}
         {...props}
       />
       <Separator variant="full" />
@@ -112,7 +130,11 @@ const DialogHeader = ({ className, ...props }: React.ComponentProps<"div">) => {
   );
 };
 
-const DialogContent = ({ className, children, ...props }: React.ComponentProps<"div">) => {
+const DialogContent = ({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"div">) => {
   if (!React.useContext(DialogPanelContext)) {
     throw new Error("DialogContent must be used inside DialogPanel.");
   }
@@ -125,8 +147,8 @@ const DialogContent = ({ className, children, ...props }: React.ComponentProps<"
       viewportClassName="min-h-0 flex-1 overscroll-contain"
       viewportRender={<div data-slot="dialog-content" {...props} />}
       contentClassName={cn(
-        "p-panel separator-inset group-has-[[data-slot=dialog-header]]/dialog-panel:pt-2",
-        className,
+        "p-panel separator-inset group-has-data-[slot=dialog-header]/dialog-panel:pt-2",
+        className
       )}
     >
       {children}
@@ -151,13 +173,15 @@ const DialogFooter = ({
       data-slot="dialog-footer"
       className={cn(
         "flex shrink-0 flex-col-reverse gap-related surface-footer px-panel py-3 sm:flex-row sm:justify-end",
-        className,
+        className
       )}
       {...props}
     >
       {children}
       {showCloseButton && (
-        <DialogPrimitive.Close render={<Button variant="outline" />}>Close</DialogPrimitive.Close>
+        <DialogPrimitive.Close render={<Button variant="outline" />}>
+          Close
+        </DialogPrimitive.Close>
       )}
     </div>
   );
@@ -171,13 +195,13 @@ const DialogTitle = ({ className, ...props }: DialogPrimitive.Title.Props) => (
   />
 );
 
-const DialogDescription = ({ className, ...props }: DialogPrimitive.Description.Props) => (
+const DialogDescription = ({
+  className,
+  ...props
+}: DialogPrimitive.Description.Props) => (
   <DialogPrimitive.Description
     data-slot="dialog-description"
-    className={cn(
-      "text-caption text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
-      className,
-    )}
+    className={cn("inline-links text-caption text-muted-foreground", className)}
     {...props}
   />
 );

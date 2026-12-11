@@ -5,12 +5,10 @@ import {
   TableOfContentsList,
   TableOfContentsRoot,
   TableOfContentsTitle,
+  useEntriesSource,
 } from "@effect-directory/ui/components/table-of-contents";
 import type { MarkdownHeading } from "@tanstack/markdown";
-import { useCallback, useState } from "react";
 
-// Entry headings start at level two; the page title is the only level one.
-const shallowest = 2;
 const deepest = 3;
 
 export const TableOfContents = ({
@@ -18,39 +16,27 @@ export const TableOfContents = ({
 }: {
   readonly headings: readonly MarkdownHeading[];
 }) => {
-  // The shell's content area scrolls, not the document, so the outline follows
-  // whichever one it sits in.
-  const [scrollRoot, setScrollRoot] = useState<HTMLElement | null>(null);
-
-  const findScrollRoot = useCallback((outline: HTMLElement | null) => {
-    setScrollRoot(
-      outline?.closest<HTMLElement>("[data-scroll-restoration-id]") ?? null
-    );
-  }, []);
-
-  const items = headings.flatMap(({ id, level, text }) =>
+  const entries = headings.flatMap(({ id, level, text }) =>
     level <= deepest ? [{ depth: level, title: text, id }] : []
   );
 
-  if (items.length < 3) {
+  const source = useEntriesSource(entries);
+
+  if (entries.length < 3) {
     return null;
   }
 
   return (
-    <TableOfContentsRoot items={items} scrollRoot={scrollRoot}>
+    <TableOfContentsRoot source={source}>
       {/* Pulled out by the rows' padding, so the text lines up with its neighbours. */}
-      <Outline className="-mx-2" ref={findScrollRoot}>
+      <Outline className="-mx-2">
         <TableOfContentsTitle>On this page</TableOfContentsTitle>
         <TableOfContentsList>
-          {items.map(({ depth, id, title }) => (
-            <TableOfContentsItem
-              depth={depth}
-              indent={depth - shallowest}
-              key={id}
-            >
-              <TableOfContentsLink targetId={id}>{title}</TableOfContentsLink>
+          {(entry) => (
+            <TableOfContentsItem entry={entry} key={entry.id}>
+              <TableOfContentsLink />
             </TableOfContentsItem>
-          ))}
+          )}
         </TableOfContentsList>
       </Outline>
     </TableOfContentsRoot>

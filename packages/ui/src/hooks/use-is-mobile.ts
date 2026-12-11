@@ -9,6 +9,7 @@ const MOBILE_QUERY = "(width < 48rem)";
  * It is `false` on the server; pass `{ defaultMatches: true }` to change that, or
  * `{ noSsr: true }` in client-only apps to resolve on the first render.
  */
-const useIsMobile = (options: useMediaQuery.Options = {}) => useMediaQuery(MOBILE_QUERY, options);
+const useIsMobile = (options: useMediaQuery.Options = {}) =>
+  useMediaQuery(MOBILE_QUERY, options);
 
 export { MOBILE_QUERY, useIsMobile };

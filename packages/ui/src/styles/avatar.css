@@ -10,16 +10,23 @@
 @layer components {
   :is([data-slot="avatar"], [data-slot="avatar-group-count"]) {
     --avatar-resolved-size: var(--avatar-size, 2rem);
-    --avatar-badge-size: max(0.5rem, calc(var(--avatar-resolved-size) * 0.3125));
+    --avatar-badge-size: max(
+      0.5rem,
+      calc(var(--avatar-resolved-size) * 0.3125)
+    );
     --avatar-badge-gap: calc(var(--avatar-resolved-size) * 0.0625);
-    --avatar-badge-cut-radius: calc(var(--avatar-badge-size) / 2 + var(--avatar-badge-gap));
+    --avatar-badge-cut-radius: calc(
+      var(--avatar-badge-size) / 2 + var(--avatar-badge-gap)
+    );
     --avatar-badge-cut-size: calc(var(--avatar-badge-cut-radius) * 2);
     --avatar-badge-cut-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 2'%3E%3Ccircle cx='1' cy='1' r='1'/%3E%3C/svg%3E");
     --avatar-badge-cut-x: calc(
-      var(--avatar-resolved-size) - var(--avatar-badge-size) / 2 - var(--avatar-badge-cut-radius)
+      var(--avatar-resolved-size) - var(--avatar-badge-size) / 2 -
+        var(--avatar-badge-cut-radius)
     );
     --avatar-badge-cut-y: calc(
-      var(--avatar-resolved-size) - var(--avatar-badge-size) / 2 - var(--avatar-badge-cut-radius)
+      var(--avatar-resolved-size) - var(--avatar-badge-size) / 2 -
+        var(--avatar-badge-cut-radius)
     );
 
     /* Inner parts follow the root so `.rounded-full` avatars stay circular. */
@@ -30,17 +37,26 @@
   }
 
   /* The fallback label scales with the avatar instead of a fixed text role. */
-  :is([data-slot="avatar"], [data-slot="avatar-group-count"]) > [data-slot="avatar-fallback"] {
-    font-size: clamp(0.625rem, calc(var(--avatar-resolved-size) * 0.375), 0.9375rem);
+  :is([data-slot="avatar"], [data-slot="avatar-group-count"])
+    > [data-slot="avatar-fallback"] {
+    font-size: clamp(
+      0.625rem,
+      calc(var(--avatar-resolved-size) * 0.375),
+      0.9375rem
+    );
     line-height: 1;
   }
 
   :is([data-slot="avatar"], [data-slot="avatar-group-count"]):dir(rtl) {
-    --avatar-badge-cut-x: calc(var(--avatar-badge-size) / 2 - var(--avatar-badge-cut-radius));
+    --avatar-badge-cut-x: calc(
+      var(--avatar-badge-size) / 2 - var(--avatar-badge-cut-radius)
+    );
   }
 
   @supports (mask-composite: subtract) {
-    :is([data-slot="avatar"], [data-slot="avatar-group-count"]):has(> [data-slot="avatar-badge"])
+    :is([data-slot="avatar"], [data-slot="avatar-group-count"]):has(
+        > [data-slot="avatar-badge"]
+      )
       > :is([data-slot="avatar-image"], [data-slot="avatar-fallback"]),
     :is([data-slot="avatar"], [data-slot="avatar-group-count"]):has(
         > [data-slot="avatar-badge"]
@@ -60,10 +76,16 @@
   [data-slot="avatar-group"] {
     --avatar-group-size: var(--avatar-size, 2rem);
     --avatar-group-gap: var(--avatar-gap, calc(var(--avatar-group-size) / 16));
-    --avatar-group-overlap: var(--avatar-overlap, calc(var(--avatar-group-size) * 0.25));
-    --avatar-group-cut-size: calc(var(--avatar-group-size) + var(--avatar-group-gap) * 2);
+    --avatar-group-overlap: var(
+      --avatar-overlap,
+      calc(var(--avatar-group-size) * 0.25)
+    );
+    --avatar-group-cut-size: calc(
+      var(--avatar-group-size) + var(--avatar-group-gap) * 2
+    );
     --avatar-group-cut-x: calc(
-      var(--avatar-group-size) - var(--avatar-group-overlap) - var(--avatar-group-gap)
+      var(--avatar-group-size) - var(--avatar-group-overlap) -
+        var(--avatar-group-gap)
     );
     --avatar-group-cut-y: calc(var(--avatar-group-gap) * -1);
 
@@ -72,19 +94,27 @@
   }
 
   [data-slot="avatar-group"]:has(
-    > :is([data-slot="avatar"], [data-slot="avatar-group-count"])[data-size="sm"]
+    > :is(
+      [data-slot="avatar"],
+      [data-slot="avatar-group-count"]
+    )[data-size="sm"]
   ) {
     --avatar-group-size: 1.5rem;
   }
 
   [data-slot="avatar-group"]:has(
-    > :is([data-slot="avatar"], [data-slot="avatar-group-count"])[data-size="lg"]
+    > :is(
+      [data-slot="avatar"],
+      [data-slot="avatar-group-count"]
+    )[data-size="lg"]
   ) {
     --avatar-group-size: 2.5rem;
   }
 
   [data-slot="avatar-group"]
-    > :is([data-slot="avatar"], [data-slot="avatar-group-count"]):not(:first-child) {
+    > :is([data-slot="avatar"], [data-slot="avatar-group-count"]):not(
+      :first-child
+    ) {
     margin-inline-start: calc(var(--avatar-group-overlap) * -1);
   }
 
@@ -94,27 +124,34 @@
 
   [data-slot="avatar-group"][data-topmost="first"] {
     --avatar-group-cut-x: calc(
-      var(--avatar-group-overlap) - var(--avatar-group-size) - var(--avatar-group-gap)
+      var(--avatar-group-overlap) - var(--avatar-group-size) -
+        var(--avatar-group-gap)
     );
   }
 
   [data-slot="avatar-group"][data-topmost="last"]:dir(rtl) {
     --avatar-group-cut-x: calc(
-      var(--avatar-group-overlap) - var(--avatar-group-size) - var(--avatar-group-gap)
+      var(--avatar-group-overlap) - var(--avatar-group-size) -
+        var(--avatar-group-gap)
     );
   }
 
   [data-slot="avatar-group"][data-topmost="first"]:dir(rtl) {
     --avatar-group-cut-x: calc(
-      var(--avatar-group-size) - var(--avatar-group-overlap) - var(--avatar-group-gap)
+      var(--avatar-group-size) - var(--avatar-group-overlap) -
+        var(--avatar-group-gap)
     );
   }
 
   @supports (mask-composite: subtract) {
     [data-slot="avatar-group"][data-topmost="first"]
-      > :is([data-slot="avatar"], [data-slot="avatar-group-count"]):not(:first-child),
+      > :is([data-slot="avatar"], [data-slot="avatar-group-count"]):not(
+        :first-child
+      ),
     [data-slot="avatar-group"][data-topmost="last"]
-      > :is([data-slot="avatar"], [data-slot="avatar-group-count"]):not(:last-child) {
+      > :is([data-slot="avatar"], [data-slot="avatar-group-count"]):not(
+        :last-child
+      ) {
       mask-composite: subtract;
       mask-image: linear-gradient(#000, #000), var(--avatar-group-cut-image);
       mask-position:
@@ -128,7 +165,8 @@
   }
 
   @supports not (mask-composite: subtract) {
-    [data-slot="avatar-group"] > :is([data-slot="avatar"], [data-slot="avatar-group-count"]) {
+    [data-slot="avatar-group"]
+      > :is([data-slot="avatar"], [data-slot="avatar-group-count"]) {
       box-shadow: 0 0 0 2px var(--background);
     }
 

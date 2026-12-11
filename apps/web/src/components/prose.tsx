@@ -1,5 +1,5 @@
 /** A parsed Markdown tree drawn with Erbium components. */
-import { CopyButton } from "@effect-directory/ui/components/blocks/copy-button";
+import { CopyButton } from "@effect-directory/ui/blocks/copy-button";
 import { Link, TargetLink } from "@effect-directory/ui/components/link";
 import {
   Table,
@@ -30,16 +30,8 @@ const ProseLink = ({ href = "", children, ...props }: ComponentProps<"a">) => {
     );
   }
 
-  const external = href.startsWith("https:");
-
   return (
-    <TargetLink
-      {...props}
-      href={href}
-      rel={external ? "noopener noreferrer" : undefined}
-      reloadDocument
-      target={external ? "_blank" : undefined}
-    >
+    <TargetLink {...props} href={href} reloadDocument>
       {children}
     </TargetLink>
   );

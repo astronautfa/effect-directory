@@ -1,7 +1,8 @@
 import * as React from "react";
 import { DEFAULT_TEXT_MORPH_OPTIONS } from "torph";
 import { useTextMorph as useTextMorphPrimitive } from "torph/react";
-import { cn } from "../lib/erbium-utils";
+
+import { cn } from "@effect-directory/ui/lib/erbium-utils";
 
 /** Critically damped, so digits land without overshooting their slot. */
 const textMorphSpring = { damping: 30, stiffness: 400 } as const;
@@ -9,21 +10,27 @@ const textMorphSpring = { damping: 30, stiffness: 400 } as const;
 type TextMorphOptions = Parameters<typeof useTextMorphPrimitive>[0];
 
 /** Drives a morph imperatively, for text that changes outside React's render. */
-const useTextMorph = ({ ease = textMorphSpring, ...options }: TextMorphOptions = {}) => {
+const useTextMorph = ({
+  ease = textMorphSpring,
+  ...options
+}: TextMorphOptions = {}) => {
   const { ref, update } = useTextMorphPrimitive({ ease, ...options });
 
   const setRef = React.useCallback(
     (element: HTMLElement | null) => {
       ref.current = element;
     },
-    [ref],
+    [ref]
   );
 
   return { ref: setRef, update };
 };
 
 type TextMorphProps = TextMorphOptions &
-  Omit<React.ComponentProps<"span">, "children" | "dangerouslySetInnerHTML" | "ref"> & {
+  Omit<
+    React.ComponentProps<"span">,
+    "children" | "dangerouslySetInnerHTML" | "ref"
+  > & {
     children: string | number;
     /** Caret position for a value being typed: place matching becomes caret matching. */
     cursorIndex?: number;
@@ -40,12 +47,12 @@ const TextMorph = ({
   duration,
   ease,
   locale,
-  numbers,
   onAnimationCancel,
   onAnimationComplete,
   onAnimationStart,
+  plugins,
   respectReducedMotion,
-  scale,
+  willChange,
   ...props
 }: TextMorphProps) => {
   const { ref, update } = useTextMorph({
@@ -55,12 +62,12 @@ const TextMorph = ({
     duration,
     ease,
     locale,
-    numbers,
     onAnimationCancel,
     onAnimationComplete,
     onAnimationStart,
+    plugins,
     respectReducedMotion,
-    scale,
+    willChange,
   });
 
   const cursorRef = React.useRef(cursorIndex);
@@ -77,7 +84,7 @@ const TextMorph = ({
           maximumFractionDigits: decimals,
           minimumFractionDigits: decimals,
         })
-      : children,
+      : children
   );
 
   React.useEffect(() => {

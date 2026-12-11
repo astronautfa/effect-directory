@@ -29,10 +29,16 @@ interface FilterOptionExtra {
 type FilterOption = Core.FilterOption<FilterOptionExtra>;
 
 /** How a field is filtered: its type, its label, and what its editor offers. */
-type FilterFieldConfig = Core.FilterFieldConfig<FilterFieldExtra, FilterOptionExtra>;
+type FilterFieldConfig = Core.FilterFieldConfig<
+  FilterFieldExtra,
+  FilterOptionExtra
+>;
 
 /** The column meta a filterable column carries. Declare it with `columnMeta: {} as FilterColumnMeta`. */
-type FilterColumnMeta = Core.FilterColumnMeta<FilterFieldExtra, FilterOptionExtra>;
+type FilterColumnMeta = Core.FilterColumnMeta<
+  FilterFieldExtra,
+  FilterOptionExtra
+>;
 
 /** A field as the filter components see it: its config, its rule, and the counts from the data. */
 type FilterField = Core.FilterField<FilterFieldExtra, FilterOptionExtra>;
@@ -54,15 +60,22 @@ const filterColumn = (config: FilterFieldConfig) =>
   coreFilterColumn<FilterFieldExtra, FilterOptionExtra>(config);
 
 /** Whether a column's meta holds a filter config, whatever else the meta holds. */
-const hasFilterConfig = (meta: unknown): meta is { filter: FilterFieldConfig } =>
+const hasFilterConfig = (
+  meta: unknown
+): meta is { filter: FilterFieldConfig } =>
   coreHasFilterConfig<FilterFieldExtra, FilterOptionExtra>(meta);
 
 /** Builds the `Filters` the components read from field sources and column filter state. */
 const createFilters = (
   sources: FilterSource[],
   state: Core.FilterState,
-  setState: (update: Core.FilterStateUpdate) => void,
-): Filters => createCoreFilters<FilterFieldExtra, FilterOptionExtra>(sources, state, setState);
+  setState: (update: Core.FilterStateUpdate) => void
+): Filters =>
+  createCoreFilters<FilterFieldExtra, FilterOptionExtra>(
+    sources,
+    state,
+    setState
+  );
 
 export { createFilters, filterColumn, hasFilterConfig };
 

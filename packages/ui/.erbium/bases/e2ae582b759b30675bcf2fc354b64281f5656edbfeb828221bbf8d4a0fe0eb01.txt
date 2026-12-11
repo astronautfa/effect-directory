@@ -1,0 +1,91 @@
+@import "tailwindcss";
+@import "shadcn/tailwind.css";
+@import "./avatar.css";
+@import "./attachment.css";
+@import "./editor.css";
+@import "./streaming-response.css";
+
+@source "../";
+
+@import "shadow-plugin";
+@import "tw-animate-css";
+@import "./fonts.css";
+@import "./theme.css";
+@import "./typography.css";
+@import "./sizing.css";
+@import "./surfaces.css";
+@import "./chart.css";
+@import "./variants.css";
+@import "./effects.css";
+@import "./typeset.css";
+@import "./base.css";
+@import "./scrollbar.css";
+
+@plugin "easing-gradients";
+
+/* Only suppress transitions for the palette swap; normal interaction motion resumes afterward.
+   Content under `data-theme-motion` keeps moving, such as a theme toggle's icon: give it
+   transform and opacity transitions only, never colors. */
+html[data-theme-changing],
+html[data-theme-changing] *:not([data-theme-motion] *),
+html[data-theme-changing] *::before,
+html[data-theme-changing] *::after {
+  transition: none !important;
+}
+
+@utility animate-in {
+  animation: var(--animate-in);
+}
+
+@utility animate-out {
+  animation: var(--animate-out);
+}
+
+@utility animate-caret-blink {
+  animation: caret-blink 1s step-end infinite;
+}
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@theme {
+  --control-ring-width: 1.5px;
+  --ring-width-control: var(--control-ring-width);
+}
+
+@theme inline {
+  --radius-avatar: 35%;
+  --radius-button-xs: min(var(--radius-md), 10px);
+  --radius-button-sm: min(var(--radius-md), 12px);
+  --shadow-sidebar-outline: 0 0 0 1px var(--sidebar-border);
+  --shadow-sidebar-outline-hover: 0 0 0 1px var(--sidebar-accent);
+  --transition-property-sidebar-size: width, height, padding;
+  --transition-property-field: color, box-shadow;
+  --transition-property-step: padding;
+  --transition-property-button: color, background-color, box-shadow;
+}
+
+/* Match the bootstrapped palette while the theme icon is waiting for hydration. */
+.dark [data-theme-icon-pending] > [data-state="light"] {
+  opacity: 0;
+  scale: 0.5;
+}
+
+.dark [data-theme-icon-pending] > [data-state="dark"] {
+  opacity: 1;
+  scale: 1;
+}
+
+:root:active-view-transition-type(erbium-theme)::view-transition {
+  pointer-events: none;
+}
+
+:root:active-view-transition-type(erbium-theme)::view-transition-group(root),
+:root:active-view-transition-type(erbium-theme)::view-transition-old(root),
+:root:active-view-transition-type(erbium-theme)::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}

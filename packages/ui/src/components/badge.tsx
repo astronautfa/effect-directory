@@ -1,15 +1,16 @@
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import type { IconName } from "@erbium/icons";
-import { Icon } from "@effect-directory/ui/components/icon";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
+
 import { skeletonBlock } from "@effect-directory/ui/lib/skeleton-hints";
 import { cn } from "@effect-directory/ui/lib/erbium-utils";
+import { Icon } from "@effect-directory/ui/components/icon";
 import { Spinner } from "@effect-directory/ui/components/spinner";
 
 const badgeVariants = cva(
-  "group/badge inline-flex min-h-badge w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-4xl border border-transparent px-2 py-0 text-control-sm whitespace-nowrap transition-[color,background-color,box-shadow] focus-visible:border-ring has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 aria-invalid:border-error aria-invalid:ring-[1.5px] aria-invalid:ring-invalid-halo aria-invalid:focus-visible:border-error dark:aria-invalid:border-invalid dark:aria-invalid:focus-visible:border-invalid [&_[data-slot=spinner]]:pointer-events-none [&_[data-slot=spinner]]:size-3! [&>[data-slot=spinner]]:order-first [&>svg]:pointer-events-none [&>svg]:size-3!",
+  "group/badge inline-flex min-h-badge w-fit shrink-0 items-center justify-center gap-tight overflow-hidden rounded-4xl border border-transparent px-2 py-0 text-control-sm whitespace-nowrap transition-button has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 *:data-[slot=spinner]:order-first **:data-[slot=spinner]:pointer-events-none **:data-[slot=spinner]:size-3! [&>svg]:pointer-events-none [&>svg]:size-3!",
   {
     defaultVariants: {
       variant: "default",
@@ -21,8 +22,10 @@ const badgeVariants = cva(
         ghost: "surface-flat hover:text-foreground",
         "ghost-error": "surface-ghost-error-soft text-error-soft-foreground",
         "ghost-info": "surface-ghost-info-soft text-info-soft-foreground",
-        "ghost-success": "surface-ghost-success-soft text-success-soft-foreground",
-        "ghost-warning": "surface-ghost-warning-soft text-warning-soft-foreground",
+        "ghost-success":
+          "surface-ghost-success-soft text-success-soft-foreground",
+        "ghost-warning":
+          "surface-ghost-warning-soft text-warning-soft-foreground",
         info: "surface-tint-info-soft text-info-soft-foreground",
         link: "text-link underline-offset-4 hover:underline",
         outline: "surface-control text-foreground",
@@ -40,7 +43,7 @@ const badgeVariants = cva(
         warning: "surface-tint-warning-soft text-warning-soft-foreground",
       },
     },
-  },
+  }
 );
 
 const badgeStatusIcons = {
@@ -54,7 +57,9 @@ const badgeStatusIcons = {
   warning: "triangle-alert",
 } as const satisfies Record<string, IconName>;
 
-const isStatusVariant = (variant: unknown): variant is keyof typeof badgeStatusIcons =>
+const isStatusVariant = (
+  variant: unknown
+): variant is keyof typeof badgeStatusIcons =>
   typeof variant === "string" && variant in badgeStatusIcons;
 
 type BadgeProps = useRender.ComponentProps<"span"> & { loading?: boolean } & (
@@ -72,7 +77,8 @@ const Badge = ({
   "aria-busy": ariaBusy,
   ...props
 }: BadgeProps) => {
-  const icon = statusIcon && isStatusVariant(variant) ? badgeStatusIcons[variant] : null;
+  const icon =
+    statusIcon && isStatusVariant(variant) ? badgeStatusIcons[variant] : null;
 
   return useRender({
     render,
@@ -83,14 +89,18 @@ const Badge = ({
         "aria-busy": loading || ariaBusy,
         children: (
           <>
-            {loading && <Spinner aria-hidden data-icon="inline-start" size="xs" />}
-            {!loading && icon && <Icon name={icon} data-icon="inline-start" aria-hidden="true" />}
+            {loading && (
+              <Spinner aria-hidden data-icon="inline-start" size="xs" />
+            )}
+            {!loading && icon && (
+              <Icon name={icon} data-icon="inline-start" aria-hidden="true" />
+            )}
             {children}
           </>
         ),
         className: cn(badgeVariants({ variant }), className),
       },
-      props,
+      props
     ),
     state: {
       loading,

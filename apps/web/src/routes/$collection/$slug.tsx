@@ -68,8 +68,6 @@ const Header = ({ entry }: { readonly entry: Entry }) => (
         <Button
           href={link.href}
           key={link.href}
-          rel="noopener noreferrer"
-          target="_blank"
           variant={index === 0 ? "default" : "outline"}
         >
           <Icon

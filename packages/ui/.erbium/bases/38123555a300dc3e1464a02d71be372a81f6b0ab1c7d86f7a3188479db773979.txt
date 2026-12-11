@@ -1,0 +1,68 @@
+/*
+ * Erbium-only variants and tokens. The shared data-* state variants, accordion
+ * keyframes, scroll-fade, shimmer and no-scrollbar utilities come from
+ * `shadcn/tailwind.css`, imported in globals.css.
+ */
+
+@theme inline {
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+}
+
+/* Persistent control engagement, independent of the primitive's state API. A
+   popup trigger is engaged while its popup is open, and a toggle while it is
+   on. A control whose icon already shows its state is not engaged by it, since
+   a tint on top would read as a stuck hover:
+   - a disclosure (a sidebar toggle, a collapsible or accordion header) sets
+     `aria-expanded` without `aria-haspopup`;
+   - a toggle that swaps its icon (a theme toggle, a password reveal) holds a
+     `StatefulIcon`. */
+@custom-variant engaged {
+  &:where(
+    [aria-expanded="true"][aria-haspopup]:not([aria-haspopup="false"]),
+    [aria-pressed="true"]:not(:has(> [data-slot="stateful-icon"])),
+    [data-state="on"]:not(:has(> [data-slot="stateful-icon"])),
+    [data-popup-open]:not([data-popup-open="false"])
+  ) {
+    @slot;
+  }
+}
+
+/* Devices whose main pointer hovers, where a control can wait for the pointer to show. */
+@custom-variant hover-capable {
+  @media (hover: hover) {
+    @slot;
+  }
+}
+
+/* Inside a sidebar row with trailing controls while it is hovered, holds keyboard focus or
+   has a menu open: the moments its ⋯ and actions show. */
+@custom-variant sidebar-item-revealed {
+  &:where(
+    [data-slot="sidebar-item"]:has([data-sidebar-float]):is(
+        :hover,
+        :has(:focus-visible),
+        [data-popup-open],
+        :has([data-popup-open])
+      )
+      *
+  ) {
+    @slot;
+  }
+}
+
+/*
+ * A Field or FieldItem row that pairs a choice control (`[data-choice]`:
+ * checkbox, radio, switch) with a direct `FieldLabel` or `FieldContent`. Such a
+ * row top-aligns and centres the control on the label's first line through
+ * `choice-first-line`. Rows that only borrow Field's layout, such as an `Item`
+ * rendered as a Field with its label nested deeper, keep their own alignment.
+ */
+@custom-variant choice-row {
+  &:has(> [data-choice]):has(
+      > [data-slot="field-label"],
+      > [data-slot="field-content"]
+    ) {
+    @slot;
+  }
+}

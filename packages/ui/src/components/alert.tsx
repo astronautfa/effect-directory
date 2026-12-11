@@ -1,4 +1,5 @@
 import * as React from "react";
+
 import {
   alertClassName,
   alertDescriptionClassName,
@@ -6,8 +7,8 @@ import {
   alertVariants,
 } from "@effect-directory/ui/lib/classes/alert";
 import type { AlertVariant } from "@effect-directory/ui/lib/classes/alert";
-import { Icon } from "@effect-directory/ui/components/icon";
 import { cn } from "@effect-directory/ui/lib/erbium-utils";
+import { Icon } from "@effect-directory/ui/components/icon";
 
 const Alert = ({
   className,
@@ -15,7 +16,11 @@ const Alert = ({
   children,
   ...props
 }: React.ComponentProps<"div"> & { variant?: AlertVariant }) => {
-  const { className: variantClassName, icon, iconClassName } = alertVariants[variant];
+  const {
+    className: variantClassName,
+    icon,
+    iconClassName,
+  } = alertVariants[variant];
 
   return (
     <div
@@ -31,10 +36,17 @@ const Alert = ({
 };
 
 const AlertTitle = ({ className, ...props }: React.ComponentProps<"div">) => (
-  <div data-slot="alert-title" className={cn(alertTitleClassName, className)} {...props} />
+  <div
+    data-slot="alert-title"
+    className={cn(alertTitleClassName, className)}
+    {...props}
+  />
 );
 
-const AlertDescription = ({ className, ...props }: React.ComponentProps<"div">) => (
+const AlertDescription = ({
+  className,
+  ...props
+}: React.ComponentProps<"div">) => (
   <div
     data-slot="alert-description"
     className={cn(alertDescriptionClassName, className)}
@@ -43,7 +55,11 @@ const AlertDescription = ({ className, ...props }: React.ComponentProps<"div">) 
 );
 
 const AlertAction = ({ className, ...props }: React.ComponentProps<"div">) => (
-  <div data-slot="alert-action" className={cn("absolute inset-e-2 top-2", className)} {...props} />
+  <div
+    data-slot="alert-action"
+    className={cn("absolute inset-e-2 top-2", className)}
+    {...props}
+  />
 );
 
 export { Alert, AlertTitle, AlertDescription, AlertAction };

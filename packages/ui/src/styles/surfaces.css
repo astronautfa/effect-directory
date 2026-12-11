@@ -8,7 +8,8 @@
  * perimeter, the catchlight, the drop shadows, and every interaction state:
  *
  *   surface-panel          cards, frames, table containers, alerts
- *   surface-control        buttons, triggers, toggles, keycaps, indicators
+ *   surface-control        buttons, triggers, toggles, keycaps, indicators,
+ *                          and choice controls (checkbox, radio, switch track)
  *   surface-field          inputs, textareas, OTP slots, input groups
  *   surface-overlay        popovers, menus, select popups, toasts
  *   surface-modal          dialogs, sheets, drawers
@@ -24,18 +25,23 @@
  *                          (ghost-error buttons and badges)
  *
  * States come from the element, never from extra classes:
- *   hover / press        links, buttons, comboboxes, and tabs (the
- *                        surface-interactive variant) get a tint overlay on
- *                        any surface
- *   engaged              aria-expanded, aria-pressed, data-state="on", and an
- *                        open popup tint a surface
+ *   hover / press        links, buttons, comboboxes (and the fields that hold
+ *                        them), tabs, and choice controls
+ *                        (the surface-interactive variant) get a tint overlay
+ *                        on any surface; read-only ones do not
+ *   engaged              aria-pressed, data-state="on", and an open popup
+ *                        (aria-expanded with aria-haspopup) tint a surface;
+ *                        a disclosure's aria-expanded alone, and a toggle
+ *                        whose StatefulIcon shows its state, do not
+ *   focus                :focus-visible turns the rim the ring colour on every
+ *                        surface except text entry, which shows its caret
  *   invalid              aria-invalid (on the element or its direct input)
  *                        turns a control or field perimeter error
  *   disabled             :disabled, data-disabled, aria-disabled, or a
  *                        disabled direct input flatten a control to its
  *                        hairline; a selected control keeps its tint
- * surface-flat owns the tint states. surface-control owns the invalid and
- * disabled states, and surface-field and surface-fill-* build on it, so
+ * surface-flat owns the tint, focus and invalid states. surface-control owns the
+ * disabled state, and surface-field and surface-fill-* build on it, so
  * disabled beats press and engaged in every raised role.
  *
  * Coloured faces derive their perimeter and catchlight from the face colour,
@@ -57,10 +63,9 @@
  *   --surface-highlight[-strong] neutral catchlights (transparent in light)
  *   --surface-shadow[-strong]    drop shadow colours
  *   --surface-shadow-inset       recess colour
- *   --surface-tint-{state}       neutral hover and pressed overlays
- *   --surface-tint-selected      selection overlay for selected rows
  *   --surface-tag-alpha          translucent tag strength
- *   --surface-seam-line          single-line seam between joined segments
+ * State tints come from theme.css's interaction ladder: --accent (hover),
+ * --accent-pressed (press and engaged) and --accent-selected (selected rows).
  *
  * Element tokens are registered as non-inheriting properties, so a nested
  * surface never picks up its parent's face or state. Override one on an
@@ -74,8 +79,9 @@
  *   --surface-recess       inset shadow layer (zero; kept so the seven-layer
  *                          shadow stays interpolable)
  *   --surface-tint         state overlay painted over the face
- *   --surface-hover-tint   the tint hover paints (default --surface-tint-hover)
- *   --surface-press-tint   the tint press and engaged paint
+ *   --surface-hover-tint   the tint hover paints (default --accent)
+ *   --surface-press-tint   the tint press and engaged paint (default
+ *                          --accent-pressed)
  *
  * Every surface paints the same seven shadow layers in the same order, so
  * box-shadow transitions between states interpolate. The catchlight is
@@ -100,16 +106,20 @@
   --surface-edge-well: oklch(34.541285% 0.01028535 114.61857deg / 8%);
   --surface-highlight: transparent;
   --surface-highlight-strong: transparent;
-  --surface-highlight-divider: color-mix(in srgb, var(--surface-panel) 10%, transparent);
-  --surface-seam-line: var(--surface-shadow-divider);
+  --surface-highlight-divider: color-mix(
+    in srgb,
+    var(--surface-panel) 10%,
+    transparent
+  );
   --surface-catchlight-lift: 0%;
   --surface-shadow: oklch(34.541285% 0.01028535 114.61857deg / 6%);
   --surface-shadow-strong: oklch(34.541285% 0.01028535 114.61857deg / 10%);
   --surface-shadow-inset: oklch(34.541285% 0.01028535 114.61857deg / 10%);
-  --surface-shadow-divider: color-mix(in srgb, var(--foreground) 8%, transparent);
-  --surface-tint-hover: oklch(34.541285% 0.01028535 114.61857deg / 4%);
-  --surface-tint-pressed: oklch(34.541285% 0.01028535 114.61857deg / 7%);
-  --surface-tint-selected: color-mix(in srgb, var(--selection) 10%, transparent);
+  --surface-shadow-divider: color-mix(
+    in srgb,
+    var(--foreground) 8%,
+    transparent
+  );
   --surface-tag-alpha: 10%;
 
   /* Fixed on long rules so wide separators do not lose their ends. */
@@ -122,7 +132,11 @@
   --surface-canvas: oklch(18.22037% 0 none);
   --surface-panel: oklch(20.903609% 0 none);
   --surface-control: oklch(23.503113% 0 none);
-  --surface-input: color-mix(in srgb, var(--surface-control) 97.5%, var(--surface-light-source));
+  --surface-input: color-mix(
+    in srgb,
+    var(--surface-control) 97.5%,
+    var(--surface-light-source)
+  );
   --surface-overlay: oklch(25.196475% 0 none);
   --surface-modal: oklch(26.861828% 0 none);
   --surface-top: oklch(28.908005% 0 none);
@@ -132,15 +146,11 @@
   --surface-highlight: oklch(89.409654% 0.00970052 93.578683deg / 6%);
   --surface-highlight-strong: oklch(89.409654% 0.00970052 93.578683deg / 9%);
   --surface-highlight-divider: var(--surface-highlight);
-  --surface-seam-line: var(--surface-highlight-divider);
   --surface-catchlight-lift: 100%;
   --surface-shadow: oklch(0% 0 none / 30%);
   --surface-shadow-strong: oklch(0% 0 none / 50%);
   --surface-shadow-inset: oklch(0% 0 none / 35%);
   --surface-shadow-divider: var(--surface-shadow);
-  --surface-tint-hover: oklch(89.409654% 0.00970052 93.578683deg / 2.5%);
-  --surface-tint-pressed: oklch(89.409654% 0.00970052 93.578683deg / 5%);
-  --surface-tint-selected: color-mix(in srgb, var(--selection) 10%, transparent);
   --surface-tag-alpha: 15%;
 }
 
@@ -196,14 +206,6 @@
   syntax: "*";
 }
 
-@property --surface-seam {
-  inherits: false;
-  initial-value:
-    0 0 0 0 transparent,
-    0 0 0 0 transparent;
-  syntax: "*";
-}
-
 @property --surface-tint {
   inherits: false;
   initial-value: transparent;
@@ -223,18 +225,32 @@
 }
 
 /* Elements that react to pointer hover and press. Composite-widget items
-   (menuitem, option, treeitem) are highlighted by their widget and checked
-   inputs (switch, checkbox, radio) by their checked state, so neither is here. */
+   (menuitem, option, treeitem) are highlighted by their widget, so they are
+   not here. Choice controls (checkbox, radio, switch) are raised controls like
+   toggles: the tint layers over their checked fill. Read-only ones stay still.
+   A surface that holds a combobox as a direct child (an input group, a chips
+   field) is the combobox's press target, so it reacts as one; the embedded
+   input paints no surface of its own. */
 @custom-variant surface-interactive {
   &:where(
-    :any-link,
-    button,
-    summary,
-    [role="button"],
-    [role="combobox"],
-    [role="tab"],
-    input:is([type="button"], [type="submit"], [type="reset"])
-  ) {
+      :any-link,
+      button,
+      summary,
+      [role="button"],
+      [role="combobox"],
+      [role="tab"],
+      [role="checkbox"],
+      [role="radio"],
+      [role="switch"],
+      input:is([type="button"], [type="submit"], [type="reset"]),
+      :has(> [role="combobox"])
+    ):where(
+      :not(
+        [aria-readonly="true"],
+        [data-readonly],
+        :has(> [role="combobox"]:is([aria-readonly="true"], [readonly]))
+      )
+    ) {
     @slot;
   }
 }
@@ -250,8 +266,8 @@
 @utility surface-flat {
   --surface-elevation:
     0 -1px 0 0 var(--surface-catchlight), 0 0 0 1px var(--surface-rim),
-    0 0 0 1px var(--surface-backing), var(--surface-drop), inset var(--surface-recess),
-    var(--surface-seam);
+    0 0 0 1px var(--surface-backing), var(--surface-drop),
+    inset var(--surface-recess);
 
   border-color: transparent;
   background-color: var(--surface-face);
@@ -261,14 +277,19 @@
   @apply shadow-(--surface-elevation);
 
   :where(&) {
-    --surface-hover-tint: var(--surface-tint-hover);
-    --surface-press-tint: var(--surface-tint-pressed);
+    --surface-hover-tint: var(--accent);
+    --surface-press-tint: var(--accent-pressed);
   }
 
   @media (hover: hover) {
     @variant surface-interactive {
       &:where(:hover):where(
-          :not(:disabled, [data-disabled]:not([data-disabled="false"]), [aria-disabled="true"])
+          :not(
+            :disabled,
+            [data-disabled]:not([data-disabled="false"]),
+            [aria-disabled="true"],
+            :has(> :is(input, textarea):disabled)
+          )
         ) {
         --surface-tint: var(--surface-hover-tint);
       }
@@ -286,13 +307,47 @@
       --surface-tint: var(--surface-press-tint);
     }
   }
+
+  /* Keyboard focus turns the rim the ring colour, so it follows the shape of
+     every role. Text entry shows focus through its caret instead. Forced
+     colours drop box shadows, so a system outline stands in there. */
+  &:where(:focus-visible):where(:not(input, textarea)) {
+    --surface-rim: var(--ring);
+
+    outline: none;
+
+    @media (forced-colors: active) {
+      outline: 2px solid CanvasText;
+      outline-offset: 2px;
+    }
+  }
+
+  /* Invalid follows focus, so a focused invalid surface keeps its error rim. */
+  &:where(
+    [aria-invalid="true"],
+    :has(> :is(input, textarea)[aria-invalid="true"])
+  ) {
+    --surface-rim: var(--error);
+  }
+}
+
+/* The error rim for a surface whose invalid state lives elsewhere: a child
+   control (combobox, number field, input group), the field around it
+   (cascader, field card), or a data attribute (OTP slot). Use it with the
+   variant that detects that state, e.g. has-aria-invalid:surface-invalid. */
+@utility surface-invalid {
+  --surface-rim: var(--error);
 }
 
 /* A flat surface whose hover, press, and engaged states paint one colour:
    surface-ghost-error-soft. Press deepens the colour toward the text. */
 @utility surface-ghost-* {
   --surface-hover-tint: --value(--color, [color]);
-  --surface-press-tint: color-mix(in oklab, var(--surface-hover-tint), currentcolor 10%);
+  --surface-press-tint: color-mix(
+    in oklab,
+    var(--surface-hover-tint),
+    currentcolor 10%
+  );
 
   @apply surface-flat;
 }
@@ -319,7 +374,8 @@
   --surface-catchlight: var(--surface-highlight);
   --surface-backing: var(--surface-face);
   --surface-drop:
-    0 1px 2px -1px var(--surface-shadow), 0 2px 6px -2px var(--surface-shadow), 0 0 0 0 transparent;
+    0 1px 2px -1px var(--surface-shadow), 0 2px 6px -2px var(--surface-shadow),
+    0 0 0 0 transparent;
 
   @apply surface-framed;
 
@@ -345,12 +401,8 @@
     --surface-catchlight: var(--surface-highlight);
     --surface-backing: var(--surface-face);
     --surface-drop:
-      0 1px 1px -0.5px var(--surface-shadow-strong), 0 2px 4px -1px var(--surface-shadow),
-      0 0 0 0 transparent;
-  }
-
-  &:where([aria-invalid="true"], :has(> :is(input, textarea)[aria-invalid="true"])) {
-    --surface-rim: var(--error);
+      0 1px 1px -0.5px var(--surface-shadow-strong),
+      0 2px 4px -1px var(--surface-shadow), 0 0 0 0 transparent;
   }
 
   &:where(
@@ -361,7 +413,8 @@
   ) {
     --surface-catchlight: transparent;
     --surface-backing: transparent;
-    --surface-drop: 0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent;
+    --surface-drop:
+      0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent;
     --surface-recess: 0 0 0 0 transparent;
   }
 }
@@ -395,7 +448,8 @@
   --surface-catchlight: var(--surface-highlight-strong);
   --surface-backing: var(--surface-face);
   --surface-drop:
-    0 4px 8px -2px var(--surface-shadow), 0 16px 32px -8px var(--surface-shadow),
+    0 4px 8px -2px var(--surface-shadow),
+    0 16px 32px -8px var(--surface-shadow),
     0 32px 64px -16px var(--surface-shadow-strong);
 
   @apply surface-framed;
@@ -456,8 +510,8 @@
   --surface-rim: var(--surface-edge);
   --surface-catchlight: var(--surface-highlight-strong);
   --surface-drop:
-    0 1px 2px 0 var(--surface-shadow-strong), 0 2px 4px -1px var(--surface-shadow),
-    0 0 0 0 transparent;
+    0 1px 2px 0 var(--surface-shadow-strong),
+    0 2px 4px -1px var(--surface-shadow), 0 0 0 0 transparent;
 
   @apply surface-flat;
 }
@@ -465,7 +519,8 @@
 /* A recessed track: shaded from the top, no catchlight, no states. */
 @utility surface-well {
   --surface-elevation:
-    inset 0 1px 2px 0 var(--surface-shadow-inset), inset 0 0 0 1px var(--surface-edge-well);
+    inset 0 1px 2px 0 var(--surface-shadow-inset),
+    inset 0 0 0 1px var(--surface-edge-well);
 
   background-color: var(--surface-well);
 
@@ -480,8 +535,16 @@
    Solid fills prefer a contrast-adjusted fill token when the palette defines one. */
 @utility surface-fill-* {
   --surface-face: --value(--color-fill-*, --color-*, [color]);
-  --surface-rim: color-mix(in srgb, var(--surface-face) 88%, var(--surface-dark-source));
-  --surface-catchlight: color-mix(in srgb, var(--surface-face) 80%, var(--surface-light-source));
+  --surface-rim: color-mix(
+    in srgb,
+    var(--surface-face) 88%,
+    var(--surface-dark-source)
+  );
+  --surface-catchlight: color-mix(
+    in srgb,
+    var(--surface-face) 80%,
+    var(--surface-light-source)
+  );
 
   @apply surface-control;
 }
@@ -497,7 +560,8 @@
   );
   --surface-backing: var(--surface-face);
   --surface-drop:
-    0 1px 2px -1px var(--surface-shadow), 0 2px 6px -2px var(--surface-shadow), 0 0 0 0 transparent;
+    0 1px 2px -1px var(--surface-shadow), 0 2px 6px -2px var(--surface-shadow),
+    0 0 0 0 transparent;
 
   @apply surface-flat;
 }
@@ -517,11 +581,13 @@
   --surface-rim: color-mix(in oklab, currentcolor 10%, transparent);
   --surface-catchlight: color-mix(
     in srgb,
-    color-mix(in srgb, transparent 80%, var(--surface-light-source)) var(--surface-catchlight-lift),
+    color-mix(in srgb, transparent 80%, var(--surface-light-source))
+      var(--surface-catchlight-lift),
     color-mix(in oklab, currentcolor 5%, transparent)
   );
   --surface-drop:
-    0 1px 2px -1px var(--surface-shadow), 0 2px 6px -2px var(--surface-shadow), 0 0 0 0 transparent;
+    0 1px 2px -1px var(--surface-shadow), 0 2px 6px -2px var(--surface-shadow),
+    0 0 0 0 transparent;
 
   @apply surface-flat;
 }
@@ -562,6 +628,57 @@
 
   &:dir(rtl) {
     background-position: right;
+  }
+}
+
+@utility carve-end {
+  --separator-direction: to right;
+
+  @apply carve-rule;
+
+  background-position: right;
+  background-repeat: no-repeat;
+  background-size: 2px 100%;
+
+  &:dir(rtl) {
+    background-position: left;
+  }
+}
+
+/* Registered so a carved mark can ease between strengths. */
+@property --carve-lit {
+  inherits: false;
+  initial-value: 0;
+  syntax: "<number>";
+}
+
+/* A short carved mark, such as an outline tick. At 0, --carve-lit leaves the separator's own two
+   lines; towards 1 it draws the mark out in the current text colour. Only the line that carries
+   the carve takes the colour, the groove in light themes and the lip in dark ones, so the mark
+   keeps both lines at any strength. */
+@utility carve-tick {
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(
+        in oklab,
+        currentcolor calc(var(--carve-lit) * 100%),
+        var(--surface-shadow-divider)
+      )
+      0 1px,
+    var(--surface-highlight-divider) 1px 2px
+  );
+
+  @variant dark {
+    background-image: linear-gradient(
+      to bottom,
+      var(--surface-shadow-divider) 0 1px,
+      color-mix(
+          in oklab,
+          currentcolor calc(var(--carve-lit) * 100%),
+          var(--surface-highlight-divider)
+        )
+        1px 2px
+    );
   }
 }
 
@@ -651,65 +768,154 @@
 }
 
 /* Every control in a group is a segment of one surface: the group owns the
-   frame, and each segment keeps only its face, tint, and recess. Nested
-   groups frame their own segments. Each segment after the first carries its
-   seam as an inset --surface-seam shadow, so it works on <input> too. Explicit
-   separators own their group's seams. Seams are one line, not the carved
-   two-tone rule: a hovered or pressed segment changes its face, and the dark
-   half of a carve would show as a strip between that face and the line. */
+   frame and the face, and each segment keeps only its tint. Fields in a group
+   take the control face too, so a group reads as one piece. Nested groups
+   frame their own segments. A Number Field's group frames its steppers and
+   value the same way; inside a Button Group it dissolves into the outer frame.
+
+   Segments meet at a seam: the separator's carve in a 2px strip of its own.
+   A segment after a join gets a 2px start border, the carve is painted in
+   that border, and the segment's face and tint stop at its padding box, so no
+   hover or press ever covers the seam on either side. An explicit separator is
+   the carved Separator itself, on the same group face; with one in a group,
+   only the separators divide it. Borders and backgrounds work on <input> and
+   plain text alike, so every kind of segment joins the same way. */
 @layer utilities {
   :is(
     [data-slot="button-group"],
     [data-slot="toggle-group"][data-variant="outline"][data-spacing="0"]
-  ):has(> [data-slot]:not([data-slot="button-group"], [data-slot="button-group-separator"])) {
+  ):has(
+    > [data-slot]:not(
+      [data-slot="button-group"],
+      [data-slot="button-group-separator"]
+    )
+  ) {
     @apply rounded-lg surface-control;
 
-    & > [data-slot]:not([data-slot="button-group"], [data-slot="button-group-separator"]) {
+    --surface-input: var(--surface-control);
+  }
+
+  :is(
+      [data-slot="button-group"],
+      [data-slot="toggle-group"][data-variant="outline"][data-spacing="0"],
+      [data-slot="number-field-group"]
+    )
+    > [data-slot]:not(
+      [data-slot="button-group"],
+      [data-slot="button-group-separator"]
+    ) {
+    --surface-rim: transparent;
+    --surface-catchlight: transparent;
+    --surface-backing: transparent;
+    --surface-drop:
+      0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent;
+
+    border-width: 0;
+    margin: 0;
+
+    /* The group hides each segment's rim, so focus brings it back. */
+    &:focus-visible:not(input, textarea) {
+      --surface-rim: var(--ring);
+    }
+
+    &[aria-invalid="true"],
+    &:has([aria-invalid="true"]) {
+      outline: 1px solid var(--error);
+    }
+  }
+
+  /* The seam strip: the start border carries the carve, and the face and tint
+     are clipped to the padding box beside it. */
+  :is(
+      [data-slot="button-group"],
+      [data-slot="toggle-group"][data-variant="outline"][data-spacing="0"]
+    ):not(:has(> [data-slot="button-group-separator"]))
+    > [data-slot]:not(
+      [data-slot="button-group"],
+      [data-slot="button-group-separator"]
+    )
+    ~ [data-slot]:not(
+      [data-slot="button-group"],
+      [data-slot="button-group-separator"]
+    ),
+  [data-slot="number-field-group"] > [data-slot] ~ [data-slot] {
+    background-clip: border-box, padding-box;
+    background-image:
+      linear-gradient(
+        to right,
+        var(--surface-shadow-divider) 0 1px,
+        var(--surface-highlight-divider) 1px 2px
+      ),
+      linear-gradient(var(--surface-tint), var(--surface-tint));
+    background-origin: border-box, padding-box;
+    background-position:
+      left,
+      0 0;
+    background-repeat: no-repeat;
+    background-size:
+      2px 100%,
+      100% 100%;
+    border-inline-start: 2px solid transparent;
+
+    &:dir(rtl) {
+      background-position:
+        right,
+        0 0;
+    }
+  }
+
+  :is(
+      [data-slot="button-group"],
+      [data-slot="toggle-group"][data-variant="outline"][data-spacing="0"]
+    )[data-orientation="vertical"]:not(
+      :has(> [data-slot="button-group-separator"])
+    )
+    > [data-slot]:not(
+      [data-slot="button-group"],
+      [data-slot="button-group-separator"]
+    )
+    ~ [data-slot]:not(
+      [data-slot="button-group"],
+      [data-slot="button-group-separator"]
+    ) {
+    background-image:
+      linear-gradient(
+        var(--surface-shadow-divider) 0 1px,
+        var(--surface-highlight-divider) 1px 2px
+      ),
+      linear-gradient(var(--surface-tint), var(--surface-tint));
+    background-position:
+      top,
+      0 0;
+    background-size:
+      100% 2px,
+      100% 100%;
+    border-block-start: 2px solid transparent;
+    border-inline-start-width: 0;
+  }
+
+  /* A Number Field inside a Button Group: its frame becomes the segment. */
+  [data-slot="button-group"] > [data-slot="number-field"] {
+    border-radius: var(--radius-lg);
+
+    & > [data-slot="number-field-group"] {
       --surface-rim: transparent;
       --surface-catchlight: transparent;
       --surface-backing: transparent;
-      --surface-drop: 0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent;
+      --surface-drop:
+        0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent;
 
       border-width: 0;
-      margin-block-start: 0;
-      margin-inline-start: 0;
+      border-radius: inherit;
 
-      &[aria-invalid="true"],
-      &:has([aria-invalid="true"]) {
-        outline: 1px solid var(--error);
+      & > [data-slot="number-field-decrement"] {
+        border-end-start-radius: inherit;
+        border-start-start-radius: inherit;
       }
 
-      /* Text carries no surface of its own, so it paints the seam directly. */
-      &[data-slot="button-group-text"] {
-        box-shadow: var(--surface-seam);
-      }
-    }
-
-    &:not(:has(> [data-slot="button-group-separator"]))
-      > [data-slot]:not([data-slot="button-group"], [data-slot="button-group-separator"])
-      ~ [data-slot]:not([data-slot="button-group"], [data-slot="button-group-separator"]) {
-      --surface-seam: inset 1px 0 0 0 var(--surface-seam-line), 0 0 0 0 transparent;
-
-      &:dir(rtl) {
-        --surface-seam: inset -1px 0 0 0 var(--surface-seam-line), 0 0 0 0 transparent;
-      }
-    }
-
-    &[data-orientation="vertical"]:not(:has(> [data-slot="button-group-separator"]))
-      > [data-slot]:not([data-slot="button-group"], [data-slot="button-group-separator"])
-      ~ [data-slot]:not([data-slot="button-group"], [data-slot="button-group-separator"]) {
-      --surface-seam: inset 0 1px 0 0 var(--surface-seam-line), 0 0 0 0 transparent;
-    }
-
-    & > [data-slot="button-group-separator"] {
-      background-image: linear-gradient(var(--surface-seam-line), var(--surface-seam-line));
-
-      &[data-orientation="vertical"] {
-        width: 1px;
-      }
-
-      &[data-orientation="horizontal"] {
-        height: 1px;
+      & > [data-slot="number-field-increment"] {
+        border-end-end-radius: inherit;
+        border-start-end-radius: inherit;
       }
     }
   }

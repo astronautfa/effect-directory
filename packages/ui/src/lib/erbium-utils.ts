@@ -3,6 +3,12 @@ import type { CSSProperties } from "react";
 
 const anySurfaceColor = () => true;
 
+// Nested corner insets from sizing.css: rounded-inset-3.
+const insetRadius = (value: string) => /^inset-\d+$/u.test(value);
+
+// Gap steps from sizing.css.
+const spaceSteps = ["joined", "tight", "related", "group", "section", "page"];
+
 /**
  * Surface roles are registered as one class group so `cn` keeps only the last
  * role: `cn("surface-control", "surface-fill-primary")` yields the fill.
@@ -10,7 +16,12 @@ const anySurfaceColor = () => true;
 export const cn = createCn({
   extend: {
     classGroups: {
-      "control-geometry": ["control-size", "control-size-sm", "control-size-xs", "control-size-lg"],
+      "control-geometry": [
+        "control-size",
+        "control-size-sm",
+        "control-size-xs",
+        "control-size-lg",
+      ],
       "font-size": [
         {
           text: [
@@ -32,7 +43,10 @@ export const cn = createCn({
       // Motion tokens from theme.css, so a later `duration-*` or `ease-*` replaces an earlier one.
       duration: [{ duration: ["ui-fast", "ui", "ui-slow", "panel", "drawer"] }],
       ease: [{ ease: ["ui-out", "ui-move", "ui-drawer"] }],
-      gap: [{ gap: ["related", "group", "section", "control-gap"] }],
+      // The gap scale from sizing.css, so a later step replaces an earlier one.
+      gap: [{ gap: spaceSteps }],
+      "gap-x": [{ "gap-x": spaceSteps }],
+      "gap-y": [{ "gap-y": spaceSteps }],
       // Minimum heights from sizing.css, so a later `min-h-*` replaces them.
       "min-h": [
         { "min-h": ["control-xs", "control-sm", "control", "control-lg"] },
@@ -40,7 +54,12 @@ export const cn = createCn({
       ],
       p: [{ p: ["panel", "panel-sm"] }],
       px: [{ px: ["panel", "related", "control-inset"] }],
-      py: [{ py: ["panel", "related", "control-gap"] }],
+      py: [{ py: ["panel", "related", "tight"] }],
+      "ring-w": [{ ring: ["control"] }],
+      rounded: [{ rounded: ["avatar", "button-xs", "button-sm", insetRadius] }],
+      "rounded-s": [{ "rounded-s": [insetRadius] }],
+      "rounded-e": [{ "rounded-e": [insetRadius] }],
+      shadow: [{ shadow: ["sidebar-outline", "sidebar-outline-hover"] }],
       surface: [
         {
           "control-geometry": [
@@ -68,6 +87,7 @@ export const cn = createCn({
           ],
         },
       ],
+      transition: [{ transition: ["button", "field", "sidebar-size", "step"] }],
     },
   },
 });

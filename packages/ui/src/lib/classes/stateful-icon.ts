@@ -1,4 +1,5 @@
-const statefulIconClassName = "inline-grid shrink-0 align-middle *:col-start-1 *:row-start-1";
+const statefulIconClassName =
+  "inline-grid shrink-0 align-middle *:col-start-1 *:row-start-1";
 
 const statefulIconItemClassName =
   "relative grid place-items-center transition-[scale,opacity] duration-ui ease-ui-out motion-reduce:transition-none";

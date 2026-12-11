@@ -1,10 +1,11 @@
-import * as React from "react";
 import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
 import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
-import { Icon } from "@effect-directory/ui/components/icon";
+import * as React from "react";
+
 import { ModalHotkeysScope } from "@effect-directory/ui/lib/modal-hotkeys-scope";
 import { cn } from "@effect-directory/ui/lib/erbium-utils";
 import { Button } from "@effect-directory/ui/components/button";
+import { Icon } from "@effect-directory/ui/components/icon";
 import { ScrollArea } from "@effect-directory/ui/components/scroll-area";
 
 interface DrawerContextProps {
@@ -40,7 +41,11 @@ const DrawerProvider = ({ children }: DrawerPrimitive.Provider.Props) => {
 
   return (
     <DrawerProviderContext value={true}>
-      {nested ? children : <DrawerPrimitive.Provider>{children}</DrawerPrimitive.Provider>}
+      {nested ? (
+        children
+      ) : (
+        <DrawerPrimitive.Provider>{children}</DrawerPrimitive.Provider>
+      )}
     </DrawerProviderContext>
   );
 };
@@ -80,7 +85,8 @@ const syncIndentTop = (element: HTMLElement) => {
     .getAnimations()
     .filter(
       (animation) =>
-        animation instanceof CSSTransition && animation.transitionProperty === "transform",
+        animation instanceof CSSTransition &&
+        animation.transitionProperty === "transform"
     );
 
   if (easing.length === 0) {
@@ -126,7 +132,11 @@ const useIndentTop = (indent: React.RefObject<HTMLDivElement | null>) => {
  * fixed chrome outside it, or offset it with `top-(--drawer-indent-top,0px)`, the scroll offset
  * the indent holds until the page is back at rest.
  */
-const DrawerIndent = ({ className, ref, ...props }: DrawerPrimitive.Indent.Props) => {
+const DrawerIndent = ({
+  className,
+  ref,
+  ...props
+}: DrawerPrimitive.Indent.Props) => {
   const indent = React.useRef<HTMLDivElement>(null);
   const mergedRef = useMergedRefs(ref, indent);
   useIndentTop(indent);
@@ -141,7 +151,7 @@ const DrawerIndent = ({ className, ref, ...props }: DrawerPrimitive.Indent.Props
           "fixed inset-0 bg-background",
           // It turns dark at once when a drawer opens, and on close holds until the page has
           // eased back over it.
-          "transition-[background-color] delay-(--transition-duration-drawer) duration-0 motion-reduce:delay-0 data-active:bg-overlay-base data-active:delay-0",
+          "transition-[background-color] delay-(--transition-duration-drawer) duration-0 motion-reduce:delay-0 data-active:bg-overlay-base data-active:delay-0"
         )}
       />
       <DrawerPrimitive.Indent
@@ -157,7 +167,7 @@ const DrawerIndent = ({ className, ref, ...props }: DrawerPrimitive.Indent.Props
           // Inset: scale around the top of the screen, shift down, and round the visible part.
           "origin-[50%_var(--drawer-indent-top)] [--indent-radius:calc(0.75rem*(1-var(--drawer-swipe-progress)))] [--indent-scale:calc(0.94+(0.06*var(--drawer-swipe-progress)))] [--indent-shift:calc((env(safe-area-inset-top,0px)+14px)*(1-var(--drawer-swipe-progress)))]",
           "data-active:transform-[scale(var(--indent-scale))_translate3d(0,var(--indent-shift),0)] data-active:will-change-transform data-active:[clip-path:inset(var(--drawer-indent-top)_0_max(0px,calc(100%-var(--drawer-indent-top)-100lvh))_0_round_var(--indent-radius))]",
-          className,
+          className
         )}
         {...props}
       />
@@ -181,7 +191,7 @@ const Drawer = ({
 
   const contextValue = React.useMemo(
     () => ({ hasSnapPoints, modal, showSwipeHandle }),
-    [hasSnapPoints, modal, showSwipeHandle],
+    [hasSnapPoints, modal, showSwipeHandle]
   );
 
   return (
@@ -209,24 +219,30 @@ const DrawerClose = ({ ...props }: DrawerPrimitive.Close.Props) => (
   <DrawerPrimitive.Close data-slot="drawer-close" {...props} />
 );
 
-const DrawerOverlay = ({ className, ...props }: DrawerPrimitive.Backdrop.Props) => (
+const DrawerOverlay = ({
+  className,
+  ...props
+}: DrawerPrimitive.Backdrop.Props) => (
   <DrawerPrimitive.Backdrop
     data-slot="drawer-overlay"
     className={cn(
-      "fixed inset-0 z-50 min-h-dvh bg-overlay-backdrop opacity-[max(var(--drawer-overlay-min-opacity,0),calc(1-var(--drawer-swipe-progress)))] transition-opacity duration-450 ease-[cubic-bezier(0.32,0.72,0,1)] select-none data-ending-style:pointer-events-none data-ending-style:opacity-0 data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-snap-points:[--drawer-overlay-min-opacity:0.5] data-starting-style:opacity-0 data-swiping:duration-0 supports-backdrop-filter:backdrop-blur-(--overlay-backdrop-blur,2px) supports-[-webkit-touch-callout:none]:absolute",
-      className,
+      "fixed inset-0 z-50 min-h-dvh bg-overlay-backdrop opacity-[max(var(--drawer-overlay-min-opacity,0),calc(1-var(--drawer-swipe-progress)))] transition-opacity duration-drawer ease-ui-drawer select-none data-ending-style:pointer-events-none data-ending-style:opacity-0 data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-snap-points:[--drawer-overlay-min-opacity:0.5] data-starting-style:opacity-0 data-swiping:duration-0 supports-backdrop-filter:backdrop-blur-(--overlay-backdrop-blur,2px) supports-[-webkit-touch-callout:none]:absolute",
+      className
     )}
     {...props}
   />
 );
 
-const DrawerSwipeHandle = ({ className, ...props }: React.ComponentProps<"div">) => (
+const DrawerSwipeHandle = ({
+  className,
+  ...props
+}: React.ComponentProps<"div">) => (
   <div
     data-slot="drawer-swipe-handle"
     aria-hidden="true"
     className={cn(
       "relative z-10 flex h-5 w-full shrink-0 cursor-grab touch-none items-end justify-center transition-opacity duration-200 group-data-nested-drawer-open/drawer-popup:opacity-0 group-data-nested-drawer-swiping/drawer-popup:opacity-100 after:block after:h-1 after:w-12 after:shrink-0 after:rounded-full after:bg-input active:cursor-grabbing",
-      className,
+      className
     )}
     {...props}
   />
@@ -252,7 +268,9 @@ const DrawerPanel = ({
     <DrawerPanelContext.Provider value={true}>
       <DrawerPrimitive.VirtualKeyboardProvider>
         <DrawerPortal data-slot="drawer-portal" container={container}>
-          {modal === true && <DrawerOverlay data-snap-points={hasSnapPoints ? "" : undefined} />}
+          {modal === true && (
+            <DrawerOverlay data-snap-points={hasSnapPoints ? "" : undefined} />
+          )}
           <DrawerPrimitive.Viewport
             data-slot="drawer-viewport"
             data-modal={modal}
@@ -263,7 +281,7 @@ const DrawerPanel = ({
               data-snap-points={hasSnapPoints ? "" : undefined}
               className={cn(
                 // Base.
-                "group/drawer-popup pointer-events-auto fixed inset-x-0 bottom-0 z-50 m-(--drawer-inset,0px) flex h-(--drawer-content-height) max-h-(--drawer-content-max-height) min-h-0 origin-bottom transform-[translate3d(0,var(--translate-y,0px),0)_scale(var(--stack-scale))] flex-col surface-modal text-caption text-popover-foreground transition-[transform,height,opacity,filter] duration-450 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform outline-none select-none [interpolate-size:allow-keywords]",
+                "group/drawer-popup pointer-events-auto fixed inset-x-0 bottom-0 z-50 m-(--drawer-inset,0px) flex h-(--drawer-content-height) max-h-(--drawer-content-max-height) min-h-0 origin-bottom transform-[translate3d(0,var(--translate-y,0px),0)_scale(var(--stack-scale))] flex-col surface-modal text-caption text-popover-foreground transition-[transform,height,opacity,filter] duration-drawer ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform outline-none select-none [interpolate-size:allow-keywords]",
                 // Nested.
                 "data-nested-drawer-open:h-(--stack-height) data-nested-drawer-open:overflow-hidden data-nested-drawer-open:brightness-95",
                 // Bleed: the face continues below the bottom edge while the sheet overshoots.
@@ -276,7 +294,7 @@ const DrawerPanel = ({
                 "[--closed-transform:translate3d(0,calc(100%+var(--drawer-inset,0px)+2px),0)] [--translate-y:calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y)-var(--stack-peek-offset)-(var(--stack-shrink)*var(--stack-height)))]",
                 // Transitions.
                 "data-ending-style:transform-(--closed-transform) data-ending-style:opacity-[0.9999] data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-nested-drawer-swiping:duration-0 data-ending-style:data-nested-drawer-swiping:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-starting-style:transform-(--closed-transform) data-swiping:duration-0 data-ending-style:data-swiping:duration-[calc(var(--drawer-swipe-strength)*400ms)]",
-                className,
+                className
               )}
               {...props}
             >
@@ -284,7 +302,7 @@ const DrawerPanel = ({
               <div
                 data-slot="drawer-surface"
                 className={cn(
-                  "relative flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain rounded-[inherit] transition-opacity duration-300 ease-[cubic-bezier(0.45,1.005,0,1.005)] select-text group-data-nested-drawer-open/drawer-popup:opacity-0 group-data-nested-drawer-swiping/drawer-popup:opacity-100 group-data-swiping/drawer-popup:select-none",
+                  "relative flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain rounded-[inherit] transition-opacity duration-300 ease-[cubic-bezier(0.45,1.005,0,1.005)] select-text group-data-nested-drawer-open/drawer-popup:opacity-0 group-data-nested-drawer-swiping/drawer-popup:opacity-100 group-data-swiping/drawer-popup:select-none"
                 )}
               >
                 <ModalHotkeysScope modal={modal}>
@@ -324,14 +342,18 @@ const DrawerHeader = ({ className, ...props }: React.ComponentProps<"div">) => {
       data-slot="drawer-header"
       className={cn(
         "flex shrink-0 flex-col gap-related p-panel pb-3 text-center max-sm:pb-4 md:text-start",
-        className,
+        className
       )}
       {...props}
     />
   );
 };
 
-const DrawerContent = ({ className, children, ...props }: React.ComponentProps<"div">) => {
+const DrawerContent = ({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"div">) => {
   if (!React.useContext(DrawerPanelContext)) {
     throw new Error("DrawerContent must be used inside DrawerPanel.");
   }
@@ -348,8 +370,8 @@ const DrawerContent = ({ className, children, ...props }: React.ComponentProps<"
         scrollbar="thin"
         viewportClassName="min-h-0 flex-1 overscroll-contain"
         contentClassName={cn(
-          "p-panel separator-inset group-not-has-[[data-slot=drawer-footer]]/drawer-popup:pb-[calc(env(safe-area-inset-bottom,0px)+var(--panel-padding))] group-has-[[data-slot=drawer-header]]/drawer-popup:pt-1",
-          className,
+          "p-panel separator-inset group-not-has-data-[slot=drawer-footer]/drawer-popup:pb-[calc(env(safe-area-inset-bottom,0px)+var(--panel-padding))] group-has-data-[slot=drawer-header]/drawer-popup:pt-1",
+          className
         )}
       >
         {children}
@@ -368,7 +390,7 @@ const DrawerFooter = ({ className, ...props }: React.ComponentProps<"div">) => {
       data-slot="drawer-footer"
       className={cn(
         "mt-auto flex shrink-0 flex-col-reverse gap-related surface-footer px-panel pt-4 pb-[calc(env(safe-area-inset-bottom,0px)+(--spacing(4)))] sm:flex-row sm:justify-end",
-        className,
+        className
       )}
       {...props}
     />
@@ -383,10 +405,13 @@ const DrawerTitle = ({ className, ...props }: DrawerPrimitive.Title.Props) => (
   />
 );
 
-const DrawerDescription = ({ className, ...props }: DrawerPrimitive.Description.Props) => (
+const DrawerDescription = ({
+  className,
+  ...props
+}: DrawerPrimitive.Description.Props) => (
   <DrawerPrimitive.Description
     data-slot="drawer-description"
-    className={cn("text-caption text-muted-foreground", className)}
+    className={cn("inline-links text-caption text-muted-foreground", className)}
     {...props}
   />
 );

@@ -1,8 +1,10 @@
-import { Button, ButtonShortcut } from "@effect-directory/ui/components/button";
+import { Button } from "@effect-directory/ui/components/button";
 import {
   Command,
   CommandCollection,
-  CommandDialog,
+  CommandDialogPanel,
+  CommandDialogShortcut,
+  CommandDialogTrigger,
   CommandEmpty,
   CommandGroup,
   CommandGroupLabel,
@@ -11,7 +13,6 @@ import {
   CommandList,
 } from "@effect-directory/ui/components/command";
 import { Icon } from "@effect-directory/ui/components/icon";
-import { useHotkey } from "@tanstack/react-hotkeys";
 import { ClientOnly, useNavigate } from "@tanstack/react-router";
 import { entriesIn } from "#content/catalog";
 import {
@@ -29,69 +30,39 @@ const groups = entryCollections.map((collection) => ({
 
 const title = (entry: Entry) => entry.title;
 
-export const SearchButton = ({ onClick }: { readonly onClick: () => void }) => (
+/** Opens the palette around it. */
+export const SearchButton = () => (
   <>
-    <Button
+    <CommandDialogTrigger
       aria-label="Search the directory"
       className="md:hidden"
-      onClick={onClick}
-      size="icon-sm"
-      variant="outline"
+      render={<Button size="icon-sm" variant="outline" />}
     >
       <Icon name="search-01" />
-    </Button>
-    <Button
+    </CommandDialogTrigger>
+    <CommandDialogTrigger
       aria-label="Search the directory"
       className="hidden md:inline-flex md:w-44 lg:w-56"
-      onClick={onClick}
-      size="sm"
-      variant="outline"
+      render={<Button size="sm" variant="outline" />}
     >
       <Icon data-icon="inline-start" name="search-01" />
       <span className="grow text-start">Search</span>
       {/* The label depends on the reader's platform, which prerendering cannot know. */}
       <ClientOnly>
-        <ButtonShortcut hotkey="Mod+K" />
+        <CommandDialogShortcut />
       </ClientOnly>
-    </Button>
+    </CommandDialogTrigger>
   </>
 );
 
-// The dialog suspends the page's hotkeys while it is open, so the shortcut that
-// opened it is registered again inside it to close it.
-// oxlint-disable-next-line sonarjs/function-name -- a component that renders nothing
-const CloseHotkey = ({ onClose }: { readonly onClose: () => void }) => {
-  useHotkey("Mod+K", onClose, { requireReset: true });
-
-  return null;
-};
-
-export const SearchPalette = ({
-  open,
-  onOpenChange,
-}: {
-  readonly open: boolean;
-  readonly onOpenChange: (open: boolean) => void;
-}) => {
+export const SearchPalette = () => {
   const navigate = useNavigate();
 
-  const visit = async ({ collection, slug }: Entry) => {
-    onOpenChange(false);
-    await navigate({ params: { collection, slug }, to: "/$collection/$slug" });
-  };
-
   return (
-    <CommandDialog
+    <CommandDialogPanel
       description="Search the directory."
-      onOpenChange={onOpenChange}
-      open={open}
       title="Search the directory"
     >
-      <CloseHotkey
-        onClose={() => {
-          onOpenChange(false);
-        }}
-      />
       <Command filter={matchesQuery} items={groups} itemToStringValue={title}>
         <CommandInput
           aria-label="Search the directory"
@@ -107,7 +78,13 @@ export const SearchPalette = ({
                   <CommandItem
                     key={`${entry.collection}/${entry.slug}`}
                     onClick={() => {
-                      void visit(entry);
+                      void navigate({
+                        params: {
+                          collection: entry.collection,
+                          slug: entry.slug,
+                        },
+                        to: "/$collection/$slug",
+                      });
                     }}
                     value={entry}
                   >
@@ -124,6 +101,6 @@ export const SearchPalette = ({
           )}
         </CommandList>
       </Command>
-    </CommandDialog>
+    </CommandDialogPanel>
   );
 };

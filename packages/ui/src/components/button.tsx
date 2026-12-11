@@ -1,16 +1,23 @@
-import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import { useFormatForAria, useHotkey } from "@tanstack/react-hotkeys";
 import type { RegisterableHotkey } from "@tanstack/react-hotkeys";
 import type { AnyRouter, RegisteredRouter } from "@tanstack/react-router";
 import type { VariantProps } from "class-variance-authority";
+import * as React from "react";
+
+import { buttonVariants } from "@effect-directory/ui/lib/classes/button";
+import { ButtonGroupSizeContext } from "@effect-directory/ui/lib/button-group-size";
 import { skeletonBlock } from "@effect-directory/ui/lib/skeleton-hints";
 import { cn } from "@effect-directory/ui/lib/erbium-utils";
-import { buttonVariants } from "@effect-directory/ui/lib/classes/button";
 import { Kbd, KbdHint } from "@effect-directory/ui/components/kbd";
 import { hasLinkTarget, TargetLink } from "@effect-directory/ui/components/link";
-import type { AnyLinkTargetProps, HrefTargetProps, LinkTargetProps, NoTargetProps } from "@effect-directory/ui/components/link";
+import type {
+  AnyLinkTargetProps,
+  HrefTargetProps,
+  LinkTargetProps,
+  NoTargetProps,
+} from "@effect-directory/ui/components/link";
 import { Spinner } from "@effect-directory/ui/components/spinner";
 
 type ButtonSize = NonNullable<VariantProps<typeof buttonVariants>["size"]>;
@@ -25,9 +32,14 @@ const spinnerSizes = {
   lg: "default",
   sm: "xs",
   xs: "xs",
-} as const satisfies Record<ButtonSize, NonNullable<React.ComponentProps<typeof Spinner>["size"]>>;
+} as const satisfies Record<
+  ButtonSize,
+  NonNullable<React.ComponentProps<typeof Spinner>["size"]>
+>;
 
-const ButtonHotkeyContext = React.createContext<RegisterableHotkey | undefined>(undefined);
+const ButtonHotkeyContext = React.createContext<RegisterableHotkey | undefined>(
+  undefined
+);
 
 interface ButtonOwnProps extends VariantProps<typeof buttonVariants> {
   /**
@@ -56,7 +68,7 @@ type ButtonLinkProps = (AnyLinkTargetProps | HrefTargetProps) &
 const useButtonHotkey = (
   hotkey: RegisterableHotkey | undefined,
   enabled: boolean,
-  name: string | undefined,
+  name: string | undefined
 ) => {
   const ref = React.useRef<HTMLElement>(null);
   const formatForAria = useFormatForAria();
@@ -67,7 +79,7 @@ const useButtonHotkey = (
     () => {
       ref.current?.click();
     },
-    { enabled, meta: name === undefined ? undefined : { name } },
+    { enabled, meta: name === undefined ? undefined : { name } }
   );
 
   // The formatter also announces keys that another control holds, so check this one is enabled.
@@ -75,7 +87,7 @@ const useButtonHotkey = (
 };
 
 const hotkeyClassName =
-  "relative has-[[data-slot=button-shortcut]]:[&>[data-slot=kbd-hint-anchor]]:hidden";
+  "relative has-data-[slot=button-shortcut]:*:data-[slot=kbd-hint-anchor]:hidden";
 
 /**
  * A link that looks like a button. It keeps the link role, which a Base UI `Button` would
@@ -86,25 +98,32 @@ const ButtonLink = ({
   hotkey,
   hotkeyContainer,
   variant = "default",
-  size = "default",
+  size: itemSize,
   children,
   ...target
-}: ButtonLinkProps) => (
-  <TargetLink
-    data-slot="button"
-    data-size={size}
-    data-variant={variant}
-    className={cn(
-      buttonVariants({ size, variant }),
-      hotkey !== undefined && hotkeyClassName,
-      className,
-    )}
-    {...target}
-  >
-    {children}
-    {hotkey !== undefined && <KbdHint hotkey={hotkey} container={hotkeyContainer} />}
-  </TargetLink>
-);
+}: ButtonLinkProps) => {
+  const inheritedSize = React.useContext(ButtonGroupSizeContext);
+  const size = itemSize === undefined ? (inheritedSize ?? "default") : itemSize;
+
+  return (
+    <TargetLink
+      data-slot="button"
+      data-size={size}
+      data-variant={variant}
+      className={cn(
+        buttonVariants({ size, variant }),
+        hotkey !== undefined && hotkeyClassName,
+        className
+      )}
+      {...target}
+    >
+      {children}
+      {hotkey !== undefined && (
+        <KbdHint hotkey={hotkey} container={hotkeyContainer} />
+      )}
+    </TargetLink>
+  );
+};
 
 const HotkeyButtonLink = ({
   "aria-keyshortcuts": ariaKeyShortcuts,
@@ -114,7 +133,7 @@ const HotkeyButtonLink = ({
   const binding = useButtonHotkey(
     props.hotkey,
     !("disabled" in props && props.disabled === true),
-    props["aria-label"] ?? props.title,
+    props["aria-label"] ?? props.title
   );
 
   return (
@@ -137,10 +156,12 @@ const ButtonElement = ({
   hotkeyContainer,
   loading = false,
   variant = "default",
-  size = "default",
+  size: itemSize,
   "aria-busy": ariaBusy,
   ...props
 }: ButtonProps) => {
+  const inheritedSize = React.useContext(ButtonGroupSizeContext);
+  const size = itemSize === undefined ? (inheritedSize ?? "default") : itemSize;
   const iconOnly = size?.startsWith("icon") ?? false;
   const spinnerSize = size === null ? "default" : spinnerSizes[size];
 
@@ -158,15 +179,21 @@ const ButtonElement = ({
         buttonVariants({ size, variant }),
         // KbdHint hides its badge when Base UI marks the anchor hidden.
         hotkey !== undefined && hotkeyClassName,
-        className,
+        className
       )}
       {...props}
     >
       {loading && (
-        <Spinner aria-hidden data-icon={iconOnly ? undefined : "inline-start"} size={spinnerSize} />
+        <Spinner
+          aria-hidden
+          data-icon={iconOnly ? undefined : "inline-start"}
+          size={spinnerSize}
+        />
       )}
       {loading && iconOnly ? null : children}
-      {hotkey !== undefined && <KbdHint hotkey={hotkey} container={hotkeyContainer} />}
+      {hotkey !== undefined && (
+        <KbdHint hotkey={hotkey} container={hotkeyContainer} />
+      )}
     </ButtonPrimitive>
   );
 };
@@ -179,7 +206,7 @@ const HotkeyButtonElement = ({
   const binding = useButtonHotkey(
     props.hotkey,
     props.disabled !== true && props.loading !== true,
-    props["aria-label"] ?? props.title,
+    props["aria-label"] ?? props.title
   );
 
   return (
@@ -205,10 +232,12 @@ function Button<
   const TMaskTo extends string = "",
 >(
   props: (
-    | (LinkTargetProps<TRouter, TFrom, TTo, TMaskFrom, TMaskTo> & { to: string })
+    | (LinkTargetProps<TRouter, TFrom, TTo, TMaskFrom, TMaskTo> & {
+        to: string;
+      })
     | HrefTargetProps
   ) &
-    ButtonOwnProps & { children?: React.ReactNode },
+    ButtonOwnProps & { children?: React.ReactNode }
 ): React.ReactElement;
 
 // The button signature comes last, so `ComponentProps<typeof Button>` reads a button's props.
@@ -223,11 +252,19 @@ function Button(props: ButtonProps | ButtonLinkProps) {
     return bound ? <HotkeyButtonLink {...props} /> : <ButtonLink {...props} />;
   }
 
-  return bound ? <HotkeyButtonElement {...props} /> : <ButtonElement {...props} />;
+  return bound ? (
+    <HotkeyButtonElement {...props} />
+  ) : (
+    <ButtonElement {...props} />
+  );
 }
 
 /** Labels a shortcut inside a button. Without `hotkey`, it labels the hotkey of its button. */
-const ButtonShortcut = ({ className, hotkey, ...props }: React.ComponentProps<typeof Kbd>) => {
+const ButtonShortcut = ({
+  className,
+  hotkey,
+  ...props
+}: React.ComponentProps<typeof Kbd>) => {
   const buttonHotkey = React.useContext(ButtonHotkeyContext);
 
   return (
@@ -240,7 +277,7 @@ const ButtonShortcut = ({ className, hotkey, ...props }: React.ComponentProps<ty
         hotkey={hotkey ?? buttonHotkey}
         className={cn(
           "group-data-[size=xs]/button:h-4 group-data-[size=xs]/button:min-w-4 group-data-[size=xs]/button:text-control-sm",
-          className,
+          className
         )}
         {...props}
       />

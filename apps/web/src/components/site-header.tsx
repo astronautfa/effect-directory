@@ -83,13 +83,13 @@ const Tabs = () => {
   );
 };
 
-export const SiteHeader = ({ onSearch }: { readonly onSearch: () => void }) => (
+export const SiteHeader = () => (
   <header className="relative z-30 shrink-0 bg-background">
     <FrameLines />
     <div className="frame-container flex h-14 items-center justify-between gap-3 md:h-16">
       <Logo />
       <div className="flex items-center gap-1">
-        <SearchButton onClick={onSearch} />
+        <SearchButton />
         <Button
           aria-label="Source on GitHub"
           href={site.repository}

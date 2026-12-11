@@ -9,6 +9,7 @@ interface CopyToClipboardState {
 interface CopyToClipboardOptions {
   timeout?: number;
   onCopy?: () => void;
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- a clipboard write or a value producer can throw anything.
   onError?: (error: unknown) => void;
 }
 
@@ -40,22 +41,29 @@ const createCopyToClipboard = () => {
   return {
     async copyToClipboard(
       value: CopyToClipboardValue,
-      { timeout = 2000, onCopy, onError }: CopyToClipboardOptions = {},
+      { timeout = 2000, onCopy, onError }: CopyToClipboardOptions = {}
     ): Promise<boolean> {
       if (state.isPending) {
         return false;
       }
 
-      const operation = ++generation;
+      generation += 1;
+      const operation = generation;
       clearTimeout(timer);
       update({ ...state, isPending: true });
 
       try {
-        if (typeof navigator === "undefined" || !navigator.clipboard?.writeText) {
+        // Missing on the server and in insecure contexts, whatever the DOM types say.
+        const host: { navigator?: { clipboard?: Partial<Clipboard> } } =
+          globalThis;
+
+        if (!host.navigator?.clipboard?.writeText) {
           throw new Error("Clipboard access is unavailable");
         }
 
-        const text = typeof value === "function" ? await value() : value;
+        const text =
+          // oxlint-disable-next-line anti-slop/no-runtime-typeof -- "a string or a function that produces one" is this value's contract.
+          typeof value === "function" ? await value() : value;
 
         if (operation !== generation) {
           return false;
@@ -111,18 +119,19 @@ const createCopyToClipboard = () => {
       return true;
     },
     dispose() {
-      generation++;
+      generation += 1;
       clearTimeout(timer);
       state = idleState;
     },
     getServerSnapshot: () => idleState,
     getSnapshot: () => state,
-    reset(this: void) {
-      generation++;
+    // Arrow functions, so callers can pass these on without the object.
+    reset: () => {
+      generation += 1;
       clearTimeout(timer);
       update({ ...idleState, revision: state.revision });
     },
-    subscribe(this: void, listener: () => void) {
+    subscribe: (listener: () => void) => {
       listeners.add(listener);
 
       return () => {
@@ -134,4 +143,8 @@ const createCopyToClipboard = () => {
 
 export { createCopyToClipboard };
 
-export type { CopyToClipboardOptions, CopyToClipboardState, CopyToClipboardValue };
+export type {
+  CopyToClipboardOptions,
+  CopyToClipboardState,
+  CopyToClipboardValue,
+};

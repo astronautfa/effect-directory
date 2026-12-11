@@ -2,13 +2,26 @@
 
 @layer base {
   * {
-    @apply border-border outline-focus-halo-strong;
+    @apply border-border;
+  }
+
+  /* Keyboard focus on elements without a surface. Surfaces draw it on their
+     rim (surfaces.css), and text entry shows its caret. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
 
   *::selection {
     @apply bg-selection text-selection-foreground;
 
     text-shadow: none;
+  }
+
+  /* A selection a selection popover's panel holds while focus is in the panel. */
+  ::highlight(selection-popover) {
+    background-color: var(--color-selection);
+    color: var(--color-selection-foreground);
   }
 
   @supports (corner-shape: squircle) {
@@ -37,6 +50,25 @@
   input[type="search"]::-webkit-search-cancel-button,
   input[type="search"]::-webkit-search-decoration {
     appearance: none;
+  }
+
+  /* Browsers paint an autofilled field in their own colours, over whatever surface holds it.
+     Every field here keeps its surface instead: the text stays the foreground, and the fill
+     fades in so slowly it never shows. The transition is important because a field's own
+     transition utility, in a later layer, would otherwise let the fill fade in. */
+  :is(input, textarea, select):autofill {
+    caret-color: var(--foreground);
+    -webkit-text-fill-color: var(--foreground);
+    transition:
+      color 150ms,
+      box-shadow 150ms,
+      background-color 999999s ease-in-out !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :is(input, textarea, select):autofill {
+      transition: background-color 999999s ease-in-out !important;
+    }
   }
 
   body {
@@ -76,5 +108,14 @@
      in with the `subpixel-antialiased` utility. */
   html {
     @apply font-sans antialiased;
+  }
+}
+
+/* Focus drawn inside the element, for rows in lists and scroll areas that
+   clip an outline drawn outside. */
+@utility focus-inset {
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
   }
 }

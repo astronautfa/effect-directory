@@ -1,6 +1,7 @@
-import * as React from "react";
 import { Field as FieldPrimitive } from "@base-ui/react/field";
 import { mergeProps } from "@base-ui/react/merge-props";
+import * as React from "react";
+
 import { textareaClassName } from "@effect-directory/ui/lib/classes/textarea";
 import { cn } from "@effect-directory/ui/lib/erbium-utils";
 
@@ -10,7 +11,11 @@ import { cn } from "@effect-directory/ui/lib/erbium-utils";
  * surrounding `Field` tracks `filled`, `dirty`, `touched` and `disabled`; the
  * rest merge onto the element.
  */
-const Textarea = ({ className, ref, ...props }: React.ComponentProps<"textarea">) => (
+const Textarea = ({
+  className,
+  ref,
+  ...props
+}: React.ComponentProps<"textarea">) => (
   <FieldPrimitive.Control
     ref={ref}
     value={props.value}

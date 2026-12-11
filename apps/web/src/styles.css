@@ -75,7 +75,7 @@
 @media print {
   html,
   body,
-  [data-slot="sidebar-wrapper"],
+  [data-slot="sidebar-root"],
   .page-scroll {
     height: auto;
     overflow: visible;

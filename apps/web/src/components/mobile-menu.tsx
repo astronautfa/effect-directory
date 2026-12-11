@@ -4,38 +4,25 @@
  */
 import { Icon } from "@effect-directory/ui/components/icon";
 import {
-  Sidebar,
-  SidebarContent,
   SidebarFooter,
-  SidebarGroup,
   SidebarHeader,
-  SidebarMenu,
-  SidebarMenuBadge,
-  SidebarMenuButton,
-  SidebarMenuItem,
+  SidebarItem,
+  SidebarItemBadge,
+  SidebarItemLabel,
+  SidebarItemLink,
+  SidebarList,
+  SidebarNav,
+  SidebarPanel,
+  SidebarSection,
   useSidebar,
 } from "@effect-directory/ui/components/sidebar";
-import { useRouter } from "@tanstack/react-router";
-import { useEffect } from "react";
 import { collectionIcons } from "#components/collection-icons";
 import { Logo } from "#components/logo";
 import { entriesIn } from "#content/catalog";
 import { collectionInfo, entryCollections } from "#content/collections";
 
 export const MobileMenu = () => {
-  const { isMobile, setOpenMobile } = useSidebar();
-  const router = useRouter();
-
-  // The drawer closes once a navigation lands on another page.
-  useEffect(
-    () =>
-      router.subscribe("onResolved", ({ pathChanged }) => {
-        if (pathChanged) {
-          setOpenMobile(false);
-        }
-      }),
-    [router, setOpenMobile]
-  );
+  const { isMobile } = useSidebar();
 
   // Wider screens navigate from the header, so there is no sidebar at all.
   if (!isMobile) {
@@ -43,41 +30,41 @@ export const MobileMenu = () => {
   }
 
   return (
-    <Sidebar>
+    <SidebarPanel>
       <SidebarHeader>
-        <div className="px-2 py-1">
+        <div className="px-2">
           <Logo />
         </div>
       </SidebarHeader>
-      <SidebarContent>
-        <nav aria-label="Collections">
-          <SidebarGroup>
-            <SidebarMenu>
-              {entryCollections.map((collection) => (
-                <SidebarMenuItem key={collection}>
-                  <SidebarMenuButton params={{ collection }} to="/$collection">
-                    <Icon name={collectionIcons[collection]} />
-                    <span>{collectionInfo[collection].title}</span>
-                  </SidebarMenuButton>
-                  <SidebarMenuBadge>
-                    {entriesIn(collection).length}
-                  </SidebarMenuBadge>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroup>
-        </nav>
-      </SidebarContent>
+      <SidebarNav label="Collections">
+        <SidebarSection>
+          <SidebarList>
+            {entryCollections.map((collection) => (
+              <SidebarItem key={collection}>
+                <SidebarItemLink params={{ collection }} to="/$collection">
+                  <Icon name={collectionIcons[collection]} />
+                  <SidebarItemLabel>
+                    {collectionInfo[collection].title}
+                  </SidebarItemLabel>
+                </SidebarItemLink>
+                <SidebarItemBadge>
+                  {entriesIn(collection).length}
+                </SidebarItemBadge>
+              </SidebarItem>
+            ))}
+          </SidebarList>
+        </SidebarSection>
+      </SidebarNav>
       <SidebarFooter>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton to="/contribute">
+        <SidebarList>
+          <SidebarItem>
+            <SidebarItemLink to="/contribute">
               <Icon name="pencil" />
-              <span>Contribute</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
+              <SidebarItemLabel>Contribute</SidebarItemLabel>
+            </SidebarItemLink>
+          </SidebarItem>
+        </SidebarList>
       </SidebarFooter>
-    </Sidebar>
+    </SidebarPanel>
   );
 };

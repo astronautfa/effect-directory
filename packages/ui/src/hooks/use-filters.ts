@@ -4,7 +4,6 @@ import {
   useTableFilters as useCoreTableFilters,
 } from "@erbium-ui/react/filters";
 import type {
-  FilterableColumn,
   FilterableTable,
   FilterSearchOptions,
   FilterState,
@@ -12,7 +11,12 @@ import type {
   ListFilterField as CoreListFilterField,
   TableFiltersOptions,
 } from "@erbium-ui/react/filters";
-import type { FilterFieldExtra, FilterOptionExtra, Filters } from "../lib/filter-rules";
+
+import type {
+  FilterFieldExtra,
+  FilterOptionExtra,
+  Filters,
+} from "@effect-directory/ui/lib/filter-rules";
 
 /*
  * Adapters from a data source to the `Filters` the filter components read, from the
@@ -26,11 +30,18 @@ import type { FilterFieldExtra, FilterOptionExtra, Filters } from "../lib/filter
  * Register `columnFacetingFeature` with `facetedUniqueValues` and
  * `facetedMinMaxValues` for option counts and number ranges that follow the other filters.
  */
-const useTableFilters = (table: FilterableTable, options?: TableFiltersOptions): Filters =>
+const useTableFilters = (
+  table: FilterableTable,
+  options?: TableFiltersOptions
+): Filters =>
   useCoreTableFilters<FilterFieldExtra, FilterOptionExtra>(table, options);
 
 /** A list field: a filter config plus how to read the field from an item. */
-type ListFilterField<TItem> = CoreListFilterField<TItem, FilterFieldExtra, FilterOptionExtra>;
+type ListFilterField<TItem> = CoreListFilterField<
+  TItem,
+  FilterFieldExtra,
+  FilterOptionExtra
+>;
 
 interface ListFiltersOptions<TItem> {
   items: readonly TItem[];
@@ -54,9 +65,9 @@ const useListFilters = <TItem>({
   defaultColumnFilters,
 }: ListFiltersOptions<TItem>): { filters: Filters; items: TItem[] } =>
   useCoreListFilters<TItem, FilterFieldExtra, FilterOptionExtra>({
-    defaultValue: defaultColumnFilters,
     fields,
     items,
+    defaultValue: defaultColumnFilters,
     onValueChange: onColumnFiltersChange,
     value: columnFilters,
   });
@@ -66,7 +77,9 @@ const useListFilters = <TItem>({
  * `onColumnFiltersChange` to pass to `useTable` (in `state` and as the change handler) or to spread
  * into `useListFilters`. The search params are the only copy of the rules; the router owns them.
  */
-const useFilterSearch = <TKey extends string>(options: FilterSearchOptions<TKey>) => {
+const useFilterSearch = <TKey extends string>(
+  options: FilterSearchOptions<TKey>
+) => {
   const { onValueChange, value } = useCoreFilterSearch(options);
 
   return { columnFilters: value, onColumnFiltersChange: onValueChange };
@@ -78,7 +91,7 @@ export type {
   FilterableColumn,
   FilterableTable,
   FilterSearchOptions,
-  ListFilterField,
-  ListFiltersOptions,
   TableFiltersOptions,
-};
+} from "@erbium-ui/react/filters";
+
+export type { ListFilterField, ListFiltersOptions };

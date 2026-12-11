@@ -1,12 +1,16 @@
+import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import * as React from "react";
+import { shimmer } from "skullet/internal";
 import {
   Skeleton as MeasuredSkeleton,
   SkeletonSuspense as MeasuredSkeletonSuspense,
   SkulletProvider,
 } from "skullet/react";
-import type { SkeletonProps as MeasuredSkeletonProps, SkeletonSuspenseProps } from "skullet/react";
-import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
-import { shimmer } from "skullet/internal";
+import type {
+  SkeletonProps as MeasuredSkeletonProps,
+  SkeletonSuspenseProps,
+} from "skullet/react";
+
 import { cn } from "@effect-directory/ui/lib/erbium-utils";
 import { Alert, AlertDescription, AlertTitle } from "@effect-directory/ui/components/alert";
 
@@ -35,7 +39,8 @@ type DistributiveOmit<Type, Key extends PropertyKey> = Type extends unknown
   ? Omit<Type, Key>
   : never;
 
-type MeasuredProps<T> = DistributiveOmit<MeasuredSkeletonProps<T>, "error"> & SkeletonErrorProps;
+type MeasuredProps<T> = DistributiveOmit<MeasuredSkeletonProps<T>, "error"> &
+  SkeletonErrorProps;
 
 type SkeletonBoxProps = Omit<React.ComponentProps<"div">, "children"> & {
   children?: never;
@@ -46,14 +51,30 @@ type SkeletonBoxProps = Omit<React.ComponentProps<"div">, "children"> & {
 type SkeletonProps<T = unknown> = SkeletonBoxProps | MeasuredProps<T>;
 
 const isMeasured = <T,>(props: SkeletonProps<T>): props is MeasuredProps<T> =>
-  props.children !== undefined || "data" in props || props.loading !== undefined;
+  props.children !== undefined ||
+  "data" in props ||
+  props.loading !== undefined;
+
+const trimLabelEnd = (label: string) => {
+  let end = label.length;
+
+  while (end > 0 && (label[end - 1] === "." || label[end - 1] === "…")) {
+    end -= 1;
+  }
+
+  return label.slice(0, end);
+};
 
 const SkeletonError = ({ error, label }: { error: Error; label?: string }) => (
   <Alert variant="error">
     <AlertTitle>
-      {label === undefined ? "This could not load." : `${label.replace(/[.…]+$/u, "")} failed.`}
+      {label === undefined
+        ? "This could not load."
+        : `${trimLabelEnd(label)} failed.`}
     </AlertTitle>
-    {error.message === "" ? null : <AlertDescription>{error.message}</AlertDescription>}
+    {error.message === "" ? null : (
+      <AlertDescription>{error.message}</AlertDescription>
+    )}
   </Alert>
 );
 
@@ -112,7 +133,9 @@ const installSkeletonCorners = () => {
     }
 
     const corners =
-      Number(bone.style.borderRadius.replace(/px.*$/u, "")) >= fullRadius ? "round" : "squircle";
+      Number(bone.style.borderRadius.replace(/px.*$/u, "")) >= fullRadius
+        ? "round"
+        : "squircle";
 
     if (bone.style.getPropertyValue("corner-shape") !== corners) {
       bone.style.setProperty("corner-shape", corners);
@@ -140,7 +163,11 @@ const installSkeletonCorners = () => {
     }
 
     watched.add(root);
-    bones.observe(root, { attributeFilter: ["style"], childList: true, subtree: true });
+    bones.observe(root, {
+      attributeFilter: ["style"],
+      childList: true,
+      subtree: true,
+    });
 
     for (const bone of root.children) {
       fitBone(bone);
@@ -154,7 +181,10 @@ const installSkeletonCorners = () => {
       return;
     }
 
-    for (const element of [node, ...node.querySelectorAll("[skullet-layer], [skullet-rect]")]) {
+    for (const element of [
+      node,
+      ...node.querySelectorAll("[skullet-layer], [skullet-rect]"),
+    ]) {
       if (element.hasAttribute("skullet-layer")) {
         watch(element);
       } else {
@@ -187,7 +217,13 @@ const MeasuredSkeletonRoot = <T,>(props: MeasuredProps<T>) => {
     <MeasuredSkeleton
       {...props}
       className={cn("min-w-0", className)}
-      error={error instanceof Error ? <SkeletonError error={error} label={label} /> : error}
+      error={
+        error instanceof Error ? (
+          <SkeletonError error={error} label={label} />
+        ) : (
+          error
+        )
+      }
     />
   );
 };
@@ -204,7 +240,9 @@ const Skeleton = <T,>(props: SkeletonProps<T>) => {
 const SkeletonSuspense = ({ className, ...props }: SkeletonSuspenseProps) => {
   useSkeletonCorners();
 
-  return <MeasuredSkeletonSuspense className={cn("min-w-0", className)} {...props} />;
+  return (
+    <MeasuredSkeletonSuspense className={cn("min-w-0", className)} {...props} />
+  );
 };
 
 type SkeletonReveal = "smart" | "together" | "sequence" | "sweep";
@@ -233,14 +271,19 @@ const useServerRendered = () =>
   React.useSyncExternalStore(
     subscribeNever,
     () => false,
-    () => true,
+    () => true
   );
 
 /**
  * Configures every `Skeleton` inside. Mount once at the app root, per request when rendering on
  * the server, so the measuring scripts are sent once a page and carry the request's nonce.
  */
-const SkeletonProvider = ({ children, nonce, reveal = "smart", debug }: SkeletonProviderProps) => {
+const SkeletonProvider = ({
+  children,
+  nonce,
+  reveal = "smart",
+  debug,
+}: SkeletonProviderProps) => {
   const serverRendered = useServerRendered();
 
   React.useEffect(installSkeletonCorners, []);
@@ -263,4 +306,6 @@ const SkeletonProvider = ({ children, nonce, reveal = "smart", debug }: Skeleton
 
 export { Skeleton, SkeletonProvider, SkeletonSuspense };
 
-export type { SkeletonProps, SkeletonProviderProps, SkeletonReveal, SkeletonSuspenseProps };
+export type { SkeletonProps, SkeletonProviderProps, SkeletonReveal };
+
+export type { SkeletonSuspenseProps } from "skullet/react";

@@ -1,11 +1,12 @@
-import * as React from "react";
 import { Select as SelectPrimitive } from "@base-ui/react/select";
+import * as React from "react";
+
 import { skeletonBlock } from "@effect-directory/ui/lib/skeleton-hints";
 import { cn } from "@effect-directory/ui/lib/erbium-utils";
 import { Icon } from "@effect-directory/ui/components/icon";
-import { RotatingChevron } from "@effect-directory/ui/components/stateful-icon";
 import { ScrollArea } from "@effect-directory/ui/components/scroll-area";
 import { Separator } from "@effect-directory/ui/components/separator";
+import { RotatingChevron } from "@effect-directory/ui/components/stateful-icon";
 
 const Select = SelectPrimitive.Root;
 
@@ -38,8 +39,8 @@ const SelectTrigger = ({
     {...skeletonBlock}
     data-size={size}
     className={cn(
-      "group/select-trigger group/disclosure touch-target flex control-size w-fit items-center justify-between rounded-lg border surface-control text-control-sm whitespace-nowrap transition-[color,background-color,box-shadow] duration-150 outline-none select-none aria-invalid:border-error aria-invalid:ring-[1.5px] aria-invalid:ring-invalid-halo data-placeholder:text-muted-foreground data-[size=sm]:control-size-sm data-[size=sm]:rounded-[min(var(--radius-md),10px)] *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 motion-reduce:transition-none dark:aria-invalid:border-invalid data-disabled:cursor-not-allowed data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon",
-      className,
+      "group/select-trigger group/disclosure touch-target flex control-size w-fit items-center justify-between rounded-lg border surface-control text-control-sm whitespace-nowrap transition-button duration-150 outline-none select-none data-placeholder:text-muted-foreground data-[size=sm]:control-size-sm data-[size=sm]:rounded-button-xs *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-tight motion-reduce:transition-none data-disabled:cursor-not-allowed data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon",
+      className
     )}
     {...props}
   >
@@ -60,7 +61,7 @@ const SelectScrollUpButton = ({
     data-slot="select-scroll-up-button"
     className={cn(
       "top-0 z-10 flex w-full cursor-default items-center justify-center bg-surface-overlay py-1 [&_svg:not([class*='size-'])]:size-control-icon",
-      className,
+      className
     )}
     {...props}
   >
@@ -76,7 +77,7 @@ const SelectScrollDownButton = ({
     data-slot="select-scroll-down-button"
     className={cn(
       "bottom-0 z-10 flex w-full cursor-default items-center justify-center bg-surface-overlay py-1 [&_svg:not([class*='size-'])]:size-control-icon",
-      className,
+      className
     )}
     {...props}
   >
@@ -114,7 +115,7 @@ const SelectContent = ({
         data-align-trigger={alignItemWithTrigger}
         className={cn(
           "relative isolate z-50 flex max-h-(--available-height) max-w-(--available-width) min-w-36 origin-(--transform-origin) flex-col overflow-hidden rounded-lg surface-overlay text-popover-foreground duration-100 data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-start-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
-          className,
+          className
         )}
         {...props}
       >
@@ -136,20 +137,30 @@ const SelectContent = ({
   </SelectPrimitive.Portal>
 );
 
-const SelectLabel = ({ className, ...props }: SelectPrimitive.GroupLabel.Props) => (
+const SelectLabel = ({
+  className,
+  ...props
+}: SelectPrimitive.GroupLabel.Props) => (
   <SelectPrimitive.GroupLabel
     data-slot="select-label"
-    className={cn("px-2 py-1.5 text-control-sm text-muted-foreground", className)}
+    className={cn(
+      "px-2 py-1.5 text-control-sm text-muted-foreground",
+      className
+    )}
     {...props}
   />
 );
 
-const SelectItem = ({ className, children, ...props }: SelectPrimitive.Item.Props) => (
+const SelectItem = ({
+  className,
+  children,
+  ...props
+}: SelectPrimitive.Item.Props) => (
   <SelectPrimitive.Item
     data-slot="select-item"
     className={cn(
       "relative flex row-size w-full cursor-default items-center rounded-md pe-8 text-control-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=error]:focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-related",
-      className,
+      className
     )}
     {...props}
   >
@@ -166,7 +177,10 @@ const SelectItem = ({ className, children, ...props }: SelectPrimitive.Item.Prop
   </SelectPrimitive.Item>
 );
 
-const SelectSeparator = ({ className, ...props }: SelectPrimitive.Separator.Props) => (
+const SelectSeparator = ({
+  className,
+  ...props
+}: SelectPrimitive.Separator.Props) => (
   <SelectPrimitive.Separator
     data-slot="select-separator"
     className={cn("pointer-events-none -mx-1 my-1", className)}

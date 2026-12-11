@@ -2,6 +2,7 @@
 @import "shadcn/tailwind.css";
 @import "./avatar.css";
 @import "./attachment.css";
+@import "./editor.css";
 @import "./streaming-response.css";
 
 @source "../";
@@ -50,38 +51,41 @@ html[data-theme-changing] *::after {
   }
 }
 
-@utility rounded-avatar {
-  @apply rounded-[35%];
+@theme {
+  --control-ring-width: 1.5px;
+  --ring-width-control: var(--control-ring-width);
 }
 
-@utility transition-sidebar-size {
-  @apply transition-[width,height,padding];
+@theme inline {
+  --radius-avatar: 35%;
+  --radius-button-xs: min(var(--radius-md), 10px);
+  --radius-button-sm: min(var(--radius-md), 12px);
+  --shadow-sidebar-outline: 0 0 0 1px var(--sidebar-border);
+  --shadow-sidebar-outline-hover: 0 0 0 1px var(--sidebar-accent);
+  --transition-property-sidebar-size: width, height, padding;
+  --transition-property-field: color, box-shadow;
+  --transition-property-step: padding;
+  --transition-property-button: color, background-color, box-shadow;
 }
 
-@utility shadow-sidebar-outline {
-  @apply shadow-[0_0_0_1px_var(--sidebar-border)];
+/* Match the bootstrapped palette while the theme icon is waiting for hydration. */
+.dark [data-theme-icon-pending] > [data-state="light"] {
+  opacity: 0;
+  scale: 0.5;
 }
 
-@utility shadow-sidebar-outline-hover {
-  @apply shadow-[0_0_0_1px_var(--sidebar-accent)];
+.dark [data-theme-icon-pending] > [data-state="dark"] {
+  opacity: 1;
+  scale: 1;
 }
 
-@utility transition-field {
-  @apply transition-[color,box-shadow];
+:root:active-view-transition-type(erbium-theme)::view-transition {
+  pointer-events: none;
 }
 
-@utility transition-button {
-  @apply transition-[color,background-color,box-shadow];
-}
-
-@utility ring-control {
-  @apply ring-[1.5px];
-}
-
-@utility rounded-button-xs {
-  @apply rounded-[min(var(--radius-md),10px)];
-}
-
-@utility rounded-button-sm {
-  @apply rounded-[min(var(--radius-md),12px)];
+:root:active-view-transition-type(erbium-theme)::view-transition-group(root),
+:root:active-view-transition-type(erbium-theme)::view-transition-old(root),
+:root:active-view-transition-type(erbium-theme)::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }

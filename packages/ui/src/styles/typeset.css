@@ -27,10 +27,21 @@
       --color-muted-foreground,
       color-mix(in oklab, currentColor 60%, transparent)
     );
-    --typeset-rule: var(--color-border, color-mix(in oklab, currentColor 20%, transparent));
+    --typeset-rule: var(
+      --color-border,
+      color-mix(in oklab, currentColor 20%, transparent)
+    );
   }
 
-  .typeset *:not(:where(.not-typeset, [data-not-typeset], .not-typeset *, [data-not-typeset] *)) {
+  .typeset
+    *:not(
+      :where(
+        .not-typeset,
+        [data-not-typeset],
+        .not-typeset *,
+        [data-not-typeset] *
+      )
+    ) {
     /* Paragraphs. */
     &:where(p) {
       margin-block: var(--typeset-flow) 0;
@@ -86,17 +97,7 @@
 
     /* Links. */
     &:where(a) {
-      color: inherit;
-      font-weight: 500;
-      text-decoration-color: color-mix(in oklab, currentcolor 30%, transparent);
-      text-decoration-line: underline;
-      text-decoration-thickness: from-font;
-      text-underline-offset: 0.2em;
-      text-underline-position: from-font;
-    }
-
-    &:where(a:hover) {
-      text-decoration-color: currentcolor;
+      @apply inline-link;
     }
 
     &:where(a:focus-visible) {
@@ -278,7 +279,10 @@
     &:where(:not(pre) > code) {
       padding: 0.125em 0.3em;
       border-radius: min(calc(var(--radius, 0.5em) * 0.6), 0.35em);
-      background-color: var(--color-muted, color-mix(in oklab, currentColor 8%, transparent));
+      background-color: var(
+        --color-muted,
+        color-mix(in oklab, currentColor 8%, transparent)
+      );
 
       @apply text-inline-code;
     }
@@ -287,7 +291,10 @@
     &:where(pre) {
       padding: 0.75em 1em;
       border-radius: var(--radius, 0.5em);
-      background-color: var(--color-muted, color-mix(in oklab, currentColor 8%, transparent));
+      background-color: var(
+        --color-muted,
+        color-mix(in oklab, currentColor 8%, transparent)
+      );
       direction: ltr;
       font-family: var(--font-mono);
       margin-block: var(--typeset-flow) 0;
@@ -462,12 +469,22 @@
   /* First child adds no space above. Last so it wins ties. */
   .typeset
     > :where(:first-child):not(
-      :where(.not-typeset, [data-not-typeset], .not-typeset *, [data-not-typeset] *)
+      :where(
+        .not-typeset,
+        [data-not-typeset],
+        .not-typeset *,
+        [data-not-typeset] *
+      )
     ),
   .typeset
     > :where(:first-child)
     > :where(:first-child):not(
-      :where(.not-typeset, [data-not-typeset], .not-typeset *, [data-not-typeset] *)
+      :where(
+        .not-typeset,
+        [data-not-typeset],
+        .not-typeset *,
+        [data-not-typeset] *
+      )
     ),
   .typeset
     :where(
@@ -478,7 +495,14 @@
       dd > :first-child,
       figure > :first-child,
       figure > picture > img
-    ):not(:where(.not-typeset, [data-not-typeset], .not-typeset *, [data-not-typeset] *)) {
+    ):not(
+      :where(
+        .not-typeset,
+        [data-not-typeset],
+        .not-typeset *,
+        [data-not-typeset] *
+      )
+    ) {
     margin-block-start: 0;
   }
 }

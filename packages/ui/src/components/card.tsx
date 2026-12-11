@@ -1,4 +1,5 @@
 import * as React from "react";
+
 import { cn } from "@effect-directory/ui/lib/erbium-utils";
 
 const Card = ({
@@ -11,7 +12,7 @@ const Card = ({
     data-size={size}
     className={cn(
       "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-xl surface-panel py-(--card-spacing) text-caption text-card-foreground [--card-spacing:var(--panel-padding)] has-data-[slot=card-footer]:pb-0 has-[>:is(img,[data-slot=card-media]):first-child]:pt-0 has-[>:is(img,[data-slot=card-media]):last-child]:pb-0 data-[size=sm]:[--card-spacing:var(--panel-padding-compact)]",
-      className,
+      className
     )}
     {...props}
   />
@@ -25,7 +26,7 @@ const CardMedia = ({ className, ...props }: React.ComponentProps<"div">) => (
     className={cn(
       "image-hairline overflow-hidden",
       "[[data-slot=card]>&]:after:[box-shadow:inset_0_0.5px_var(--image-hairline),inset_0_-0.5px_var(--image-hairline)] [[data-slot=card]>&:first-child]:after:[box-shadow:inset_0_-0.5px_var(--image-hairline)] [[data-slot=card]>&:last-child]:after:[box-shadow:inset_0_0.5px_var(--image-hairline)] [[data-slot=card]>&:only-child]:after:content-none",
-      className,
+      className
     )}
     {...props}
   />
@@ -35,8 +36,8 @@ const CardHeader = ({ className, ...props }: React.ComponentProps<"div">) => (
   <div
     data-slot="card-header"
     className={cn(
-      "group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-xl px-(--card-spacing) has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto]",
-      className,
+      "group/card-header @container/card-header grid auto-rows-min items-start gap-tight rounded-t-xl px-(--card-spacing) has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto]",
+      className
     )}
     {...props}
   />
@@ -47,16 +48,19 @@ const CardTitle = ({ className, ...props }: React.ComponentProps<"div">) => (
     data-slot="card-title"
     className={cn(
       "text-subtitle group-data-[size=sm]/card:text-caption group-data-[size=sm]/card:font-semibold",
-      className,
+      className
     )}
     {...props}
   />
 );
 
-const CardDescription = ({ className, ...props }: React.ComponentProps<"div">) => (
+const CardDescription = ({
+  className,
+  ...props
+}: React.ComponentProps<"div">) => (
   <div
     data-slot="card-description"
-    className={cn("text-caption text-muted-foreground", className)}
+    className={cn("inline-links text-caption text-muted-foreground", className)}
     {...props}
   />
 );
@@ -64,7 +68,10 @@ const CardDescription = ({ className, ...props }: React.ComponentProps<"div">) =
 const CardAction = ({ className, ...props }: React.ComponentProps<"div">) => (
   <div
     data-slot="card-action"
-    className={cn("col-start-2 row-span-2 row-start-1 self-start justify-self-end", className)}
+    className={cn(
+      "col-start-2 row-span-2 row-start-1 self-start justify-self-end",
+      className
+    )}
     {...props}
   />
 );
@@ -77,12 +84,16 @@ const CardContent = ({ className, ...props }: React.ComponentProps<"div">) => (
   />
 );
 
-const CardFooter = ({ className, children, ...props }: React.ComponentProps<"div">) => (
+const CardFooter = ({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"div">) => (
   <div
     data-slot="card-footer"
     className={cn(
       "relative mt-auto flex items-center surface-footer p-(--card-spacing)",
-      className,
+      className
     )}
     {...props}
   >

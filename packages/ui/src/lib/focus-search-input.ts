@@ -1,6 +1,9 @@
 export const focusSearchInput = (
   container: HTMLElement,
-  event: Pick<PointerEvent, "button" | "target" | "defaultPrevented" | "preventDefault">,
+  event: Pick<
+    PointerEvent,
+    "button" | "target" | "defaultPrevented" | "preventDefault"
+  >
 ) => {
   if (event.button !== 0 || event.defaultPrevented) {
     return;

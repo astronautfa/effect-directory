@@ -90,6 +90,7 @@ export declare const iconNames: readonly [
   "graphql",
   "heart",
   "help-circle",
+  "highlighter",
   "home-01",
   "image-01",
   "image-duo",
@@ -158,6 +159,7 @@ export declare const iconNames: readonly [
   "smile",
   "sparkles",
   "star",
+  "strikethrough",
   "sun-01",
   "sun-03",
   "svelte",
@@ -310,6 +312,7 @@ export declare const iconGroups: {
     "go-forward-10-sec",
     "heart",
     "help-circle",
+    "highlighter",
     "home-01",
     "image-01",
     "image-plus",
@@ -360,6 +363,7 @@ export declare const iconGroups: {
     "smile",
     "sparkles",
     "star",
+    "strikethrough",
     "sun-01",
     "sun-03",
     "table",
@@ -385,5 +389,8 @@ export type IconGroup = keyof typeof iconGroups;
 export type IconName = (typeof iconNames)[number];
 export type IconSymbolId = `erbium-icon-${IconName}`;
 export declare const iconDefinitions: {
-  readonly [Name in IconName]: { readonly id: `erbium-icon-${Name}`; readonly viewBox: string };
+  readonly [Name in IconName]: {
+    readonly id: `erbium-icon-${Name}`;
+    readonly viewBox: string;
+  };
 };

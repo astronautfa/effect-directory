@@ -1,16 +1,28 @@
-import * as React from "react";
 import { DayButton, DayPicker } from "@daypicker/react";
-import type { ChevronProps, ClassNames, DropdownProps, RootProps } from "@daypicker/react";
-import { buttonVariants } from "../lib/classes/button";
-import { cn } from "../lib/erbium-utils";
-import { Icon } from "./icon";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./select";
+import type {
+  ChevronProps,
+  ClassNames,
+  DropdownProps,
+  RootProps,
+} from "@daypicker/react";
+import * as React from "react";
+
+import { buttonVariants } from "@effect-directory/ui/lib/classes/button";
+import { cn } from "@effect-directory/ui/lib/erbium-utils";
+import { Icon } from "@effect-directory/ui/components/icon";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@effect-directory/ui/components/select";
 
 /* Navigation and day buttons share the ghost button surface, so hover, press,
    focus, and disabled states match every other flat control. */
 const navButtonClassName = cn(
   buttonVariants({ size: null, variant: "ghost" }),
-  "size-(--cell-size) rounded-(--cell-radius) p-0 aria-disabled:pointer-events-none aria-disabled:opacity-50",
+  "size-(--cell-size) rounded-(--cell-radius) p-0 aria-disabled:pointer-events-none aria-disabled:opacity-50"
 );
 
 /* Day buttons take a library button variant from their state: ghost by
@@ -22,10 +34,12 @@ const dayButtonClassName = cn(
   "in-data-disabled:line-through",
   "in-[.range-end:not(.range-start)]:rounded-s-none in-[.range-middle]:rounded-none in-[.range-start:not(.range-end)]:rounded-e-none",
   // Today is a dot under the number in the button's text colour.
-  "in-data-today:after:pointer-events-none in-data-today:after:absolute in-data-today:after:inset-x-0 in-data-today:after:bottom-1 in-data-today:after:mx-auto in-data-today:after:size-0.75 in-data-today:after:rounded-full in-data-today:after:bg-current",
+  "in-data-today:after:pointer-events-none in-data-today:after:absolute in-data-today:after:inset-x-0 in-data-today:after:bottom-1 in-data-today:after:mx-auto in-data-today:after:size-0.75 in-data-today:after:rounded-full in-data-today:after:bg-current"
 );
 
-const dayButtonVariant = (modifiers: React.ComponentProps<typeof DayButton>["modifiers"]) => {
+const dayButtonVariant = (
+  modifiers: React.ComponentProps<typeof DayButton>["modifiers"]
+) => {
   if (modifiers.range_middle) {
     return "secondary";
   }
@@ -45,7 +59,7 @@ const CalendarDayButton = ({
     className={cn(
       buttonVariants({ size: null, variant: dayButtonVariant(modifiers) }),
       dayButtonClassName,
-      className,
+      className
     )}
     {...props}
   />
@@ -55,12 +69,13 @@ const CalendarDayButton = ({
 const calendarClassNames = {
   button_next: navButtonClassName,
   button_previous: navButtonClassName,
-  caption_label: "flex h-full items-center gap-1 font-medium select-none",
+  caption_label: "flex h-full items-center gap-tight font-medium select-none",
   day: "p-0 py-px text-center",
-  dropdowns: "flex items-center justify-center gap-1.5",
+  dropdowns: "flex items-center justify-center gap-tight",
   hidden: "invisible",
   month: "flex w-full flex-col gap-related",
-  month_caption: "relative z-20 mx-(--cell-size) flex h-(--cell-size) items-center justify-center",
+  month_caption:
+    "relative z-20 mx-(--cell-size) flex h-(--cell-size) items-center justify-center",
   month_grid: "w-full border-collapse",
   months: "relative flex flex-col gap-group sm:flex-row",
   nav: "absolute inset-x-0 top-0 z-10 flex items-center justify-between",
@@ -70,7 +85,8 @@ const calendarClassNames = {
   week_number:
     "size-(--cell-size) p-0 text-center text-control-sm font-normal text-muted-foreground select-none",
   week_number_header: "size-(--cell-size) p-0 select-none",
-  weekday: "size-(--cell-size) p-0 text-control-sm font-normal text-muted-foreground select-none",
+  weekday:
+    "size-(--cell-size) p-0 text-control-sm font-normal text-muted-foreground select-none",
 } satisfies Partial<ClassNames>;
 
 /** Adds user classes to the defaults instead of replacing them, keeping range markers. */
@@ -88,7 +104,12 @@ const CalendarRoot = ({ className, rootRef, ...props }: RootProps) => (
   <div data-slot="calendar" ref={rootRef} className={className} {...props} />
 );
 
-const CalendarChevron = ({ className, orientation, size: _size, ...props }: ChevronProps) => {
+const CalendarChevron = ({
+  className,
+  orientation,
+  size: _size,
+  ...props
+}: ChevronProps) => {
   if (orientation === "left" || orientation === "right") {
     return (
       <Icon
@@ -99,12 +120,16 @@ const CalendarChevron = ({ className, orientation, size: _size, ...props }: Chev
     );
   }
 
-  return <Icon name="chevron-down" className={cn("size-4", className)} {...props} />;
+  return (
+    <Icon name="chevron-down" className={cn("size-4", className)} {...props} />
+  );
 };
 
 /** Where the month and year menus portal. DayPicker renders them, so they read it from here. */
 const CalendarContainerContext =
-  React.createContext<React.ComponentProps<typeof SelectContent>["container"]>(undefined);
+  React.createContext<React.ComponentProps<typeof SelectContent>["container"]>(
+    undefined
+  );
 
 /** Month and year navigation through the library Select.
  *
@@ -129,6 +154,7 @@ const CalendarDropdown = ({
 
   return (
     <>
+      {/* oxlint-disable-next-line erbium-controls/use-component -- DayPicker's dropdown handlers read a native select's change event; the visible control is Select */}
       <select
         ref={nativeRef}
         hidden
@@ -159,12 +185,20 @@ const CalendarDropdown = ({
           native.dispatchEvent(new Event("change", { bubbles: true }));
         }}
       >
-        <SelectTrigger size="sm" aria-label={ariaLabel} className="gap-1 font-medium">
+        <SelectTrigger
+          size="sm"
+          aria-label={ariaLabel}
+          className="gap-tight font-medium"
+        >
           <SelectValue />
         </SelectTrigger>
         <SelectContent className="max-h-72" container={container}>
           {(options ?? []).map((option) => (
-            <SelectItem key={option.value} value={String(option.value)} disabled={option.disabled}>
+            <SelectItem
+              key={option.value}
+              value={String(option.value)}
+              disabled={option.disabled}
+            >
               {option.label}
             </SelectItem>
           ))}
@@ -193,13 +227,14 @@ const Calendar = ({
         "w-fit rounded-xl surface-panel p-2 text-control-sm tabular-nums [--cell-radius:var(--radius-md)] [--cell-size:var(--control-height)] pointer-coarse:[--cell-size:2.75rem]",
         // Inside a card or popover the container already supplies the surface.
         "in-data-[slot=card]:rounded-none in-data-[slot=card]:bg-transparent in-data-[slot=card]:shadow-none in-data-[slot=popover-content]:rounded-none in-data-[slot=popover-content]:bg-transparent in-data-[slot=popover-content]:p-0 in-data-[slot=popover-content]:shadow-none",
-        className,
+        className
       )}
       formatters={{
         // Format through the calendar's date library so non-Gregorian calendars
         // and locales name their own months.
         formatMonthDropdown: (month, dateLib) =>
-          dateLib?.format(month, "LLL") ?? month.toLocaleString(undefined, { month: "short" }),
+          dateLib?.format(month, "LLL") ??
+          month.toLocaleString(undefined, { month: "short" }),
         ...formatters,
       }}
       classNames={mergeClassNames(classNames)}

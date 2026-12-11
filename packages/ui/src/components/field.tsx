@@ -1,13 +1,14 @@
-import { createContext, useContext, useMemo, useState } from "react";
 import { Field as FieldPrimitive } from "@base-ui/react/field";
 import { Fieldset as FieldsetPrimitive } from "@base-ui/react/fieldset";
 import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
-import { animateHeight } from "../lib/animate-height";
-import { choiceCardClassName } from "../lib/classes/field";
-import { cn } from "../lib/erbium-utils";
-import { Separator } from "./separator";
+import { createContext, useContext, useMemo, useState } from "react";
+
+import { choiceCardClassName } from "@effect-directory/ui/lib/classes/field";
+import { animateHeight } from "@effect-directory/ui/lib/animate-layout";
+import { cn } from "@effect-directory/ui/lib/erbium-utils";
+import { Separator } from "@effect-directory/ui/components/separator";
 
 type FieldRootProps = FieldPrimitive.Root.Props & {
   /** Marks the field label or legend as required. */
@@ -32,15 +33,20 @@ const RequiredMark = () => (
  * checkbox group. Like `Field`, it eases to its new height when the group's
  * error or other content changes it.
  */
-const FieldSet = ({ className, ref, required = false, ...props }: FieldRootProps) => (
+const FieldSet = ({
+  className,
+  ref,
+  required = false,
+  ...props
+}: FieldRootProps) => (
   <FieldRequiredContext.Provider value={required}>
     <FieldPrimitive.Root
       ref={useMergedRefs(ref, animateHeight)}
       render={<FieldsetPrimitive.Root />}
       data-slot="field-set"
       className={cn(
-        "flex flex-col gap-group has-[>[data-slot=checkbox-group]]:gap-3 has-[>[data-slot=radio-group]]:gap-3",
-        className,
+        "flex flex-col gap-group has-[>[data-slot=checkbox-group]]:gap-related has-[>[data-slot=radio-group]]:gap-related",
+        className
       )}
       {...props}
     />
@@ -61,7 +67,7 @@ const FieldLegend = ({
       data-variant={variant}
       className={cn(
         "mb-1.5 font-medium data-[variant=label]:text-control data-[variant=legend]:text-body",
-        className,
+        className
       )}
       {...props}
     >
@@ -81,7 +87,7 @@ const FieldGroup = ({ className, ...props }: React.ComponentProps<"div">) => (
     data-slot="field-group"
     className={cn(
       "group/field-group @container/field-group flex w-full flex-col gap-group data-[slot=checkbox-group]:gap-related *:data-[slot=field-group]:gap-group",
-      className,
+      className
     )}
     {...props}
   />
@@ -102,28 +108,31 @@ const FieldGroup = ({ className, ...props }: React.ComponentProps<"div">) => (
  * radio) tint it, focus and validity color the rim. The label stretches over
  * the card, so the whole card toggles its control.
  */
-const fieldVariants = cva("group/field flex w-full gap-related data-invalid:text-error", {
-  defaultVariants: {
-    orientation: "vertical",
-    variant: "default",
-  },
-  variants: {
-    orientation: {
-      horizontal:
-        "flex-row items-center has-[>[data-slot=field-content]]:items-start *:data-[slot=field-label]:flex-auto choice-row:items-start choice-row:*:data-choice:choice-first-line",
-      // Wide enough: the label in the first column, the control, description and error in the second.
-      responsive:
-        "flex-col *:w-full @md/field-group:grid @md/field-group:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @md/field-group:*:col-start-2 @md/field-group:*:data-[slot=field-label]:col-start-1 @md/field-group:*:data-[slot=field-label]:row-start-1 [&>.sr-only]:w-auto",
-      // A one-time code sits centred, so the text around it centres with it.
-      vertical:
-        "flex-col *:w-full has-[>[data-slot=otp-field]]:items-center has-[>[data-slot=otp-field]]:text-center has-[>[data-slot=otp-field]]:*:data-[slot=field-description]:text-center has-[>[data-slot=otp-field]]:*:data-[slot=field-label]:w-fit [&>.sr-only]:w-auto",
+const fieldVariants = cva(
+  "group/field flex w-full gap-related data-invalid:text-error",
+  {
+    defaultVariants: {
+      orientation: "vertical",
+      variant: "default",
     },
-    variant: {
-      card: choiceCardClassName,
-      default: "",
+    variants: {
+      orientation: {
+        horizontal:
+          "flex-row items-center has-[>[data-slot=field-content]]:items-start *:data-[slot=field-label]:flex-auto choice-row:items-start choice-row:*:data-choice:choice-first-line",
+        // Wide enough: the label in the first column, the control, description and error in the second.
+        responsive:
+          "flex-col *:w-full @md/field-group:grid @md/field-group:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @md/field-group:*:col-start-2 @md/field-group:*:data-[slot=field-label]:col-start-1 @md/field-group:*:data-[slot=field-label]:row-start-1 [&>.sr-only]:w-auto",
+        // A one-time code sits centred, so the text around it centres with it.
+        vertical:
+          "flex-col *:w-full has-[>[data-slot=otp-field]]:items-center has-[>[data-slot=otp-field]]:text-center has-[>[data-slot=otp-field]]:*:data-[slot=field-description]:text-center has-[>[data-slot=otp-field]]:*:data-[slot=field-label]:w-fit [&>.sr-only]:w-auto",
+      },
+      variant: {
+        card: choiceCardClassName,
+        default: "",
+      },
     },
-  },
-});
+  }
+);
 
 /**
  * Base UI `Field.Root`: wires the label, description, error and control, and
@@ -155,12 +164,19 @@ const Field = ({
 const FieldContent = ({ className, ...props }: React.ComponentProps<"div">) => (
   <div
     data-slot="field-content"
-    className={cn("group/field-content flex flex-1 flex-col gap-0.5", className)}
+    className={cn(
+      "group/field-content flex flex-1 flex-col gap-joined",
+      className
+    )}
     {...props}
   />
 );
 
-const FieldLabel = ({ children, className, ...props }: FieldPrimitive.Label.Props) => {
+const FieldLabel = ({
+  children,
+  className,
+  ...props
+}: FieldPrimitive.Label.Props) => {
   const required = useFieldRequired();
 
   return (
@@ -168,7 +184,7 @@ const FieldLabel = ({ children, className, ...props }: FieldPrimitive.Label.Prop
       data-slot="field-label"
       className={cn(
         "group/field-label peer/field-label flex w-fit gap-related text-control select-none group-data-[variant=card]/field:w-full group-data-[variant=card]/field:after:absolute group-data-[variant=card]/field:after:inset-0 data-disabled:pointer-events-none data-disabled:opacity-50",
-        className,
+        className
       )}
       {...props}
     >
@@ -183,7 +199,10 @@ const FieldLabel = ({ children, className, ...props }: FieldPrimitive.Label.Prop
  * hidden marker keeps its place, so the error takes it over at once instead of
  * fading in.
  */
-const FieldDescription = ({ className, ...props }: FieldPrimitive.Description.Props) => (
+const FieldDescription = ({
+  className,
+  ...props
+}: FieldPrimitive.Description.Props) => (
   <FieldPrimitive.Validity>
     {({ validity }) =>
       validity.valid === false ? (
@@ -194,8 +213,8 @@ const FieldDescription = ({ className, ...props }: FieldPrimitive.Description.Pr
           className={cn(
             "text-start text-caption font-normal text-muted-foreground group-has-data-horizontal/field:text-balance [[data-variant=legend]+&]:-mt-1.5",
             "last:mt-0 nth-last-2:-mt-1",
-            "[&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-link",
-            className,
+            "inline-links",
+            className
           )}
           {...props}
         />
@@ -211,7 +230,8 @@ const FieldSeparator = ({
 }: React.ComponentProps<"div"> & {
   children?: React.ReactNode;
 }) => {
-  const hasContent = children !== undefined && children !== null && children !== false;
+  const hasContent =
+    children !== undefined && children !== null && children !== false;
 
   return (
     <div
@@ -219,12 +239,14 @@ const FieldSeparator = ({
       data-content={hasContent}
       className={cn(
         "relative -my-2 flex h-5 items-center text-caption group-data-[variant=outline]/field-group:-mb-2",
-        className,
+        className
       )}
       {...props}
     >
       <Separator className="text-muted-foreground">
-        {hasContent ? <span data-slot="field-separator-content">{children}</span> : null}
+        {hasContent ? (
+          <span data-slot="field-separator-content">{children}</span>
+        ) : null}
       </Separator>
     </div>
   );
@@ -241,10 +263,16 @@ type FieldErrorProps = FieldPrimitive.Error.Props & {
   errors?: readonly string[];
 };
 
-const FieldError = ({ className, children, errors, match, ...props }: FieldErrorProps) => {
+const FieldError = ({
+  className,
+  children,
+  errors,
+  match,
+  ...props
+}: FieldErrorProps) => {
   const messages = useMemo(
     () => [...new Set((errors ?? []).filter((message) => message.length > 0))],
-    [errors],
+    [errors]
   );
 
   const key = messages.join("\n");
@@ -262,7 +290,7 @@ const FieldError = ({ className, children, errors, match, ...props }: FieldError
   if (errors) {
     content =
       shown.length > 1 ? (
-        <ul className="ms-4 flex list-disc flex-col gap-1">
+        <ul className="ms-4 flex list-disc flex-col gap-tight">
           {shown.map((message) => (
             <li key={message}>{message}</li>
           ))}
@@ -280,7 +308,7 @@ const FieldError = ({ className, children, errors, match, ...props }: FieldError
       className={cn(
         // `Field` eases the height; the message fades in, unless it takes a description's place.
         "text-caption font-normal text-error transition-opacity duration-200 ease-out data-ending-style:hidden data-starting-style:opacity-0 motion-reduce:transition-none [[data-replaced]~&]:transition-none [[data-replaced]~&]:data-starting-style:opacity-100",
-        className,
+        className
       )}
       {...props}
     >
@@ -314,7 +342,9 @@ const FieldItem = ({
 const FieldControl = ({ required, ...props }: FieldPrimitive.Control.Props) => {
   const fieldRequired = useFieldRequired();
 
-  return <FieldPrimitive.Control required={required ?? fieldRequired} {...props} />;
+  return (
+    <FieldPrimitive.Control required={required ?? fieldRequired} {...props} />
+  );
 };
 
 const FieldValidity = FieldPrimitive.Validity;

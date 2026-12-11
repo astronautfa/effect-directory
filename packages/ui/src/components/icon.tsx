@@ -1,6 +1,7 @@
 import { iconDefinitions } from "@erbium/icons";
 import type { IconName } from "@erbium/icons";
 import * as React from "react";
+
 import { iconClassName } from "@effect-directory/ui/lib/classes/icon";
 import { cn } from "@effect-directory/ui/lib/erbium-utils";
 
@@ -18,13 +19,18 @@ interface IconSpriteProviderProps {
  * Use it when the app serves `@erbium/icons/sprite.svg` from its own origin.
  */
 const IconSpriteProvider = ({ children, href }: IconSpriteProviderProps) => (
-  <IconSpriteContext.Provider value={href}>{children}</IconSpriteContext.Provider>
+  <IconSpriteContext.Provider value={href}>
+    {children}
+  </IconSpriteContext.Provider>
 );
 
 /** The sprite `<use>` points at: empty for the inline `IconSprite`. */
 const useIconSpriteHref = () => React.useContext(IconSpriteContext);
 
-type IconProps = Omit<React.ComponentProps<"svg">, "children" | "dangerouslySetInnerHTML"> & {
+type IconProps = Omit<
+  React.ComponentProps<"svg">,
+  "children" | "dangerouslySetInnerHTML"
+> & {
   name: IconName;
 };
 

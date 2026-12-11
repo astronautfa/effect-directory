@@ -14,6 +14,10 @@ coverage
 .env.*
 !.env.example
 
+# Erbium's in-progress operation. Commit lock.json and bases/: updates merge against them.
+.erbium/operation
+.erbium/pending.json
+
 # Editors
 .vscode/*
 !.vscode/settings.json

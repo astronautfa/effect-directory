@@ -6,7 +6,7 @@ import {
   CopyButtonLabelCopied,
   CopyButtonLabelError,
   CopyButtonLabelIdle,
-} from "@effect-directory/ui/components/blocks/copy-button";
+} from "@effect-directory/ui/blocks/copy-button";
 import { Icon } from "@effect-directory/ui/components/icon";
 import { TargetLink } from "@effect-directory/ui/components/link";
 import { buttonVariants } from "@effect-directory/ui/lib/classes/button";

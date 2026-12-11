@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import {
   checkboxCheckClassName,
   checkboxStateIconClassName,
@@ -5,11 +7,13 @@ import {
   statefulIconItemClassName,
   statefulIconStateClassNames,
 } from "@effect-directory/ui/lib/classes/stateful-icon";
-import { Icon } from "@effect-directory/ui/components/icon";
-import type { ReactNode } from "react";
 import { cn } from "@effect-directory/ui/lib/erbium-utils";
+import { Icon } from "@effect-directory/ui/components/icon";
 
-type StatefulIconProps<State extends string> = Omit<React.ComponentProps<"span">, "children"> & {
+type StatefulIconProps<State extends string> = Omit<
+  React.ComponentProps<"span">,
+  "children"
+> & {
   /** The key of the icon or content to show. */
   state: State;
   /** Content to render for each state, such as Hugeicons or a Spinner. */
@@ -40,7 +44,7 @@ const StatefulIcon = <State extends string>({
         <span
           className={cn(
             statefulIconItemClassName,
-            statefulIconStateClassNames[active ? "active" : "inactive"],
+            statefulIconStateClassNames[active ? "active" : "inactive"]
           )}
           data-active={active}
           data-state={key}
@@ -60,7 +64,10 @@ type RotatingChevronProps = Omit<React.ComponentProps<typeof Icon>, "name"> & {
 
 // Both turn half way while the trigger, marked `group/disclosure`, has `aria-expanded="true"`.
 const chevrons = {
-  down: { name: "chevron-down", rotation: "group-aria-expanded/disclosure:rotate-180" },
+  down: {
+    name: "chevron-down",
+    rotation: "group-aria-expanded/disclosure:rotate-180",
+  },
   "inline-end": {
     name: "chevron-right",
     rotation:
@@ -72,14 +79,18 @@ const chevrons = {
  * Chevron that turns while its disclosure trigger is open. The triggers in this library already
  * carry `group/disclosure`; add it to a custom trigger that sets `aria-expanded`.
  */
-const RotatingChevron = ({ direction = "down", className, ...props }: RotatingChevronProps) => (
+const RotatingChevron = ({
+  direction = "down",
+  className,
+  ...props
+}: RotatingChevronProps) => (
   <Icon
     name={chevrons[direction].name}
     aria-hidden="true"
     className={cn(
       "shrink-0 transition-[rotate] duration-ui ease-ui-move motion-reduce:transition-none",
       chevrons[direction].rotation,
-      className,
+      className
     )}
     data-slot="rotating-chevron"
     {...props}
@@ -103,6 +114,20 @@ const CheckboxStateIcon = ({ className }: { className?: string }) => (
   </span>
 );
 
-export { CheckboxStateIcon, RotatingChevron, StatefulIcon };
+const themeIcons = {
+  light: <Icon name="sun-03" />,
+  dark: <Icon name="moon-02" />,
+};
+
+const ThemeIcon = ({ dark }: { dark: boolean | null }) => (
+  <StatefulIcon
+    state={dark === true ? "dark" : "light"}
+    icons={themeIcons}
+    data-theme-motion=""
+    data-theme-icon-pending={dark === null ? "" : undefined}
+  />
+);
+
+export { CheckboxStateIcon, RotatingChevron, StatefulIcon, ThemeIcon };
 
 export type { RotatingChevronProps, StatefulIconProps };

@@ -1,10 +1,11 @@
-import * as React from "react";
-import { Icon } from "./icon";
 import { NumberField as NumberFieldPrimitive } from "@base-ui/react/number-field";
 import { useReducedMotion } from "motion/react";
-import { FieldLabel } from "./field";
-import { TextMorph } from "./text-morph";
-import { cn } from "../lib/erbium-utils";
+import * as React from "react";
+
+import { cn } from "@effect-directory/ui/lib/erbium-utils";
+import { FieldLabel } from "@effect-directory/ui/components/field";
+import { Icon } from "@effect-directory/ui/components/icon";
+import { TextMorph } from "@effect-directory/ui/components/text-morph";
 
 /** Reasons that mean the person typed the text, so it must show as typed. */
 const typedReasons = new Set<NumberFieldPrimitive.Root.ChangeEventReason>([
@@ -14,7 +15,14 @@ const typedReasons = new Set<NumberFieldPrimitive.Root.ChangeEventReason>([
 ]);
 
 /** Keys Base UI turns into a new value rather than an edit of the text. */
-const stepKeys = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"]);
+const stepKeys = new Set([
+  "ArrowUp",
+  "ArrowDown",
+  "PageUp",
+  "PageDown",
+  "Home",
+  "End",
+]);
 
 interface Grouping {
   group: string;
@@ -25,7 +33,10 @@ interface Grouping {
 /** The locale's group separator and digits, and a formatter that groups whole numbers. */
 const createGrouping = (
   locale: Intl.LocalesArgument,
-  { notation, useGrouping }: Pick<Intl.NumberFormatOptions, "notation" | "useGrouping">,
+  {
+    notation,
+    useGrouping,
+  }: Pick<Intl.NumberFormatOptions, "notation" | "useGrouping">
 ): Grouping | null => {
   if (useGrouping === false || notation !== undefined) {
     return null;
@@ -36,13 +47,17 @@ const createGrouping = (
     useGrouping: useGrouping ?? true,
   });
 
-  const group = formatter.formatToParts(1_234_567).find((part) => part.type === "group")?.value;
+  const group = formatter
+    .formatToParts(1_234_567)
+    .find((part) => part.type === "group")?.value;
 
   if (group === undefined || group === "") {
     return null;
   }
 
-  const digits = Array.from({ length: 10 }, (_, digit) => formatter.format(digit));
+  const digits = Array.from({ length: 10 }, (_, digit) =>
+    formatter.format(digit)
+  );
 
   return { digits, group, format: (value) => formatter.format(value) };
 };
@@ -96,7 +111,8 @@ const regroup = (text: string, caret: number, grouping: Grouping) => {
     return null;
   }
 
-  const next = text.slice(0, start) + grouping.format(BigInt(digits)) + text.slice(end);
+  const next =
+    text.slice(0, start) + grouping.format(BigInt(digits)) + text.slice(end);
 
   if (next === text) {
     return null;
@@ -126,7 +142,9 @@ interface NumberFieldContextValue {
   grouping: Grouping | null;
 }
 
-const NumberFieldContext = React.createContext<NumberFieldContextValue | null>(null);
+const NumberFieldContext = React.createContext<NumberFieldContextValue | null>(
+  null
+);
 
 const useNumberFieldContext = (part: string) => {
   const context = React.useContext(NumberFieldContext);
@@ -164,13 +182,16 @@ const NumberField = ({
   const useGrouping = format?.useGrouping;
 
   const grouping = React.useMemo(
-    () => (groupWhileTyping ? createGrouping(locale, { notation, useGrouping }) : null),
-    [groupWhileTyping, locale, notation, useGrouping],
+    () =>
+      groupWhileTyping
+        ? createGrouping(locale, { notation, useGrouping })
+        : null,
+    [groupWhileTyping, locale, notation, useGrouping]
   );
 
   const context = React.useMemo(
     () => ({ animated, fieldId, grouping, setTyping, typing }),
-    [fieldId, typing, animated, grouping],
+    [fieldId, typing, animated, grouping]
   );
 
   return (
@@ -181,7 +202,7 @@ const NumberField = ({
         data-size={size}
         className={cn(
           "group/number-field flex w-full min-w-0 flex-col items-start gap-related",
-          className,
+          className
         )}
         format={format}
         locale={locale}
@@ -195,19 +216,22 @@ const NumberField = ({
   );
 };
 
-const NumberFieldGroup = ({ className, ...props }: NumberFieldPrimitive.Group.Props) => (
+const NumberFieldGroup = ({
+  className,
+  ...props
+}: NumberFieldPrimitive.Group.Props) => (
   <NumberFieldPrimitive.Group
     data-slot="number-field-group"
     className={cn(
-      "relative flex min-h-control w-full min-w-0 items-stretch rounded-lg border surface-field text-field text-foreground tabular-nums transition-button duration-150 group-data-[size=lg]/number-field:min-h-control-lg group-data-[size=sm]/number-field:min-h-control-sm has-aria-invalid:border-error has-aria-invalid:ring-(length:--control-ring-width) has-aria-invalid:ring-invalid-halo motion-reduce:transition-none dark:has-aria-invalid:border-invalid data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-      className,
+      "relative flex min-h-control w-full min-w-0 items-stretch rounded-lg surface-field text-field text-foreground tabular-nums transition-button duration-150 group-data-[size=lg]/number-field:min-h-control-lg group-data-[size=sm]/number-field:min-h-control-sm has-aria-invalid:surface-invalid motion-reduce:transition-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+      className
     )}
     {...props}
   />
 );
 
 const stepperClass =
-  "relative flex shrink-0 cursor-pointer items-center justify-center px-2 text-muted-foreground transition-colors duration-150 outline-none group-data-[size=sm]/number-field:px-1.5 hover:bg-foreground/5 hover:text-foreground focus-visible:bg-foreground/5 data-disabled:pointer-events-none data-disabled:opacity-50 motion-reduce:transition-none touch-target";
+  "relative flex shrink-0 cursor-pointer items-center justify-center surface-flat px-2 text-muted-foreground transition-button duration-150 outline-none group-data-[size=sm]/number-field:px-1.5 hover:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50 motion-reduce:transition-none touch-target";
 
 const NumberFieldDecrement = ({
   className,
@@ -216,7 +240,7 @@ const NumberFieldDecrement = ({
 }: NumberFieldPrimitive.Decrement.Props) => (
   <NumberFieldPrimitive.Decrement
     data-slot="number-field-decrement"
-    className={cn(stepperClass, "rounded-s-[calc(var(--radius-lg)-1px)]", className)}
+    className={cn(stepperClass, "rounded-s-lg", className)}
     {...props}
   >
     {children ?? <Icon name="minus-sign" aria-hidden />}
@@ -230,7 +254,7 @@ const NumberFieldIncrement = ({
 }: NumberFieldPrimitive.Increment.Props) => (
   <NumberFieldPrimitive.Increment
     data-slot="number-field-increment"
-    className={cn(stepperClass, "rounded-e-[calc(var(--radius-lg)-1px)]", className)}
+    className={cn(stepperClass, "rounded-e-lg", className)}
     {...props}
   >
     {children ?? <Icon name="plus-sign" aria-hidden />}
@@ -240,7 +264,10 @@ const NumberFieldIncrement = ({
 const layerClass =
   "pointer-events-none absolute inset-0 content-center overflow-hidden px-2.5 whitespace-pre group-data-[size=sm]/number-field:px-2";
 
-type NumberFieldInputProps = Omit<NumberFieldPrimitive.Input.Props, "className" | "render"> & {
+type NumberFieldInputProps = Omit<
+  NumberFieldPrimitive.Input.Props,
+  "className" | "render"
+> & {
   /** Styles the text box. Alignment and font reach both the input and its morph. */
   className?: string;
 };
@@ -280,14 +307,18 @@ const NumberFieldInputLayers = ({
   // Decided while rendering, so the plain layer never paints a new value first.
   if (value !== shownValue) {
     setShownValue(value);
-    setMorphingValue(animated && reducedMotion !== true && !typing ? value : null);
+    setMorphingValue(
+      animated && reducedMotion !== true && !typing ? value : null
+    );
   }
 
   React.useEffect(() => {
     // In case the morph never reports back, e.g. text torph left unanimated. Each value gets
     // its own timer, which clears only that value; at rest it is a no-op.
     const timeout = window.setTimeout(() => {
-      setMorphingValue((current) => (current === morphingValue ? null : current));
+      setMorphingValue((current) =>
+        current === morphingValue ? null : current
+      );
     }, 1000);
 
     return () => {
@@ -301,7 +332,10 @@ const NumberFieldInputLayers = ({
       data-typing={typing || undefined}
       data-morphing={morphing || undefined}
       data-composing={composing || undefined}
-      className={cn("group/number-field-input relative flex min-w-0 grow text-center", className)}
+      className={cn(
+        "group/number-field-input relative flex min-w-0 grow text-center",
+        className
+      )}
     >
       <span
         ref={textRef}
@@ -309,7 +343,7 @@ const NumberFieldInputLayers = ({
         data-slot="number-field-text"
         className={cn(
           layerClass,
-          "group-data-composing/number-field-input:invisible group-data-morphing/number-field-input:invisible",
+          "group-data-composing/number-field-input:invisible group-data-morphing/number-field-input:invisible"
         )}
       >
         {value}
@@ -320,7 +354,7 @@ const NumberFieldInputLayers = ({
         data-slot="number-field-display"
         className={cn(
           layerClass,
-          "invisible group-data-composing/number-field-input:invisible group-data-morphing/number-field-input:visible",
+          "invisible group-data-composing/number-field-input:invisible group-data-morphing/number-field-input:visible"
         )}
       >
         <TextMorph
@@ -337,7 +371,7 @@ const NumberFieldInputLayers = ({
         className={cn(
           // Composition text isn't in Base UI's value yet, so it shows natively.
           "relative size-full min-w-0 bg-transparent px-2.5 [text-align:inherit] text-transparent caret-foreground outline-none group-data-composing/number-field-input:text-foreground group-data-[size=sm]/number-field:px-2 selection:bg-ring/25 placeholder:text-muted-foreground",
-          inputProps.className,
+          inputProps.className
         )}
       />
     </span>
@@ -355,7 +389,9 @@ const NumberFieldInput = ({
   onScroll,
   ...props
 }: NumberFieldInputProps) => {
-  const { typing, setTyping, animated, grouping } = useNumberFieldContext("NumberFieldInput");
+  const { typing, setTyping, animated, grouping } =
+    useNumberFieldContext("NumberFieldInput");
+
   const [composing, setComposing] = React.useState(false);
   const textRef = React.useRef<HTMLSpanElement>(null);
   const morphRef = React.useRef<HTMLSpanElement>(null);
@@ -367,7 +403,9 @@ const NumberFieldInput = ({
         // Runs before Base UI's own handler, which then reads the regrouped text.
         const input = event.currentTarget;
         const { nativeEvent } = event;
-        const isComposing = nativeEvent instanceof InputEvent && nativeEvent.isComposing;
+
+        const isComposing =
+          nativeEvent instanceof InputEvent && nativeEvent.isComposing;
 
         const next =
           grouping && !isComposing && input.selectionStart !== null

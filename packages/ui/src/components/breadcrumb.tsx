@@ -1,45 +1,61 @@
-import * as React from "react";
-import { Menu } from "@base-ui/react/menu";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import type { AnyRouter, RegisteredRouter } from "@tanstack/react-router";
+import * as React from "react";
+
 import { cn } from "@effect-directory/ui/lib/erbium-utils";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuList,
-  DropdownMenuTrigger,
-} from "@effect-directory/ui/components/dropdown-menu";
 import { Icon } from "@effect-directory/ui/components/icon";
 import { linkFromTarget, linkTarget } from "@effect-directory/ui/components/link";
-import type { AnyLinkTargetProps, HrefTargetProps, LinkTargetProps, NoTargetProps } from "@effect-directory/ui/components/link";
+import type {
+  AnyLinkTargetProps,
+  HrefTargetProps,
+  LinkTargetProps,
+  NoTargetProps,
+} from "@effect-directory/ui/components/link";
+import { Menu, MenuContent, MenuLinkItem, MenuList, MenuTrigger } from "@effect-directory/ui/components/menu";
 
-const BreadcrumbNav = ({ className, ...props }: React.ComponentProps<"nav">) => (
-  <nav aria-label="Breadcrumb" data-slot="breadcrumb" className={cn(className)} {...props} />
+const BreadcrumbNav = ({
+  className,
+  ...props
+}: React.ComponentProps<"nav">) => (
+  <nav
+    aria-label="Breadcrumb"
+    data-slot="breadcrumb"
+    className={cn(className)}
+    {...props}
+  />
 );
 
-const BreadcrumbList = ({ className, ...props }: React.ComponentProps<"ol">) => (
+const BreadcrumbList = ({
+  className,
+  ...props
+}: React.ComponentProps<"ol">) => (
   <ol
     data-slot="breadcrumb-list"
     className={cn(
-      "flex flex-wrap items-center gap-1.5 text-caption wrap-break-word text-muted-foreground",
-      className,
+      "flex flex-wrap items-center gap-tight text-caption wrap-break-word text-muted-foreground",
+      className
     )}
     {...props}
   />
 );
 
-const BreadcrumbItem = ({ className, ...props }: React.ComponentProps<"li">) => (
+const BreadcrumbItem = ({
+  className,
+  ...props
+}: React.ComponentProps<"li">) => (
   <li
     data-slot="breadcrumb-item"
-    className={cn("inline-flex items-center gap-1", className)}
+    className={cn("inline-flex items-center gap-tight", className)}
     {...props}
   />
 );
 
 const breadcrumbLinkClassName = "transition-colors hover:text-foreground";
 
-type BreadcrumbLinkProps = (useRender.ComponentProps<"a"> & NoTargetProps) | HrefTargetProps;
+type BreadcrumbLinkProps =
+  | (useRender.ComponentProps<"a"> & NoTargetProps)
+  | HrefTargetProps;
 
 /**
  * A parent page. It takes Router's link options: `to` names a route, which preloads ahead of
@@ -54,7 +70,9 @@ function BreadcrumbLink<
   const TTo extends string | undefined = undefined,
   const TMaskFrom extends string = TFrom,
   const TMaskTo extends string = "",
->(props: LinkTargetProps<TRouter, TFrom, TTo, TMaskFrom, TMaskTo>): React.ReactElement;
+>(
+  props: LinkTargetProps<TRouter, TFrom, TTo, TMaskFrom, TMaskTo>
+): React.ReactElement;
 
 function BreadcrumbLink({
   className,
@@ -69,7 +87,7 @@ function BreadcrumbLink({
       {
         className: cn(breadcrumbLinkClassName, className),
       },
-      props,
+      props
     ),
     render: linkTarget({ href, render, to }),
     state: {
@@ -78,7 +96,10 @@ function BreadcrumbLink({
   });
 }
 
-const BreadcrumbPage = ({ className, ...props }: React.ComponentProps<"span">) => (
+const BreadcrumbPage = ({
+  className,
+  ...props
+}: React.ComponentProps<"span">) => (
   <span
     data-slot="breadcrumb-page"
     aria-current="page"
@@ -87,7 +108,11 @@ const BreadcrumbPage = ({ className, ...props }: React.ComponentProps<"span">) =
   />
 );
 
-const BreadcrumbSeparator = ({ children, className, ...props }: React.ComponentProps<"li">) => (
+const BreadcrumbSeparator = ({
+  children,
+  className,
+  ...props
+}: React.ComponentProps<"li">) => (
   <li
     data-slot="breadcrumb-separator"
     role="presentation"
@@ -99,12 +124,18 @@ const BreadcrumbSeparator = ({ children, className, ...props }: React.ComponentP
   </li>
 );
 
-const BreadcrumbEllipsis = ({ className, ...props }: React.ComponentProps<"span">) => (
+const BreadcrumbEllipsis = ({
+  className,
+  ...props
+}: React.ComponentProps<"span">) => (
   <span
     data-slot="breadcrumb-ellipsis"
     role="presentation"
     aria-hidden="true"
-    className={cn("flex size-5 items-center justify-center [&>svg]:size-4", className)}
+    className={cn(
+      "flex size-5 items-center justify-center [&>svg]:size-4",
+      className
+    )}
     {...props}
   >
     <Icon name="more-horizontal" />
@@ -126,11 +157,14 @@ const destinationKey = ({ id, to, href, label }: BreadcrumbDestination) =>
   id ?? to ?? href ?? label;
 
 // Splits a destination into its label and the link options its `Link` takes.
-const destinationLink = ({ id: _id, label: _label, ...target }: BreadcrumbDestination) =>
-  linkFromTarget(target);
+const destinationLink = ({
+  id: _id,
+  label: _label,
+  ...target
+}: BreadcrumbDestination) => linkFromTarget(target);
 
 const overflowTriggerClassName =
-  "inline-flex size-7 shrink-0 items-center justify-center rounded-md hover:bg-accent hover:text-accent-foreground data-popup-open:bg-accent focus-visible:outline-2 focus-visible:outline-ring";
+  "inline-flex size-7 shrink-0 items-center justify-center rounded-md hover:bg-accent hover:text-accent-foreground data-popup-open:bg-accent-pressed";
 
 const OverflowMenu = ({
   items,
@@ -139,28 +173,29 @@ const OverflowMenu = ({
 }: {
   items: readonly BreadcrumbDestination[];
   label?: string;
-  container?: React.ComponentProps<typeof DropdownMenuContent>["container"];
+  container?: React.ComponentProps<typeof MenuContent>["container"];
 }) => (
   <BreadcrumbItem className="shrink-0">
-    <DropdownMenu modal={false}>
-      <DropdownMenuTrigger aria-label={label} className={overflowTriggerClassName}>
+    <Menu modal={false}>
+      <MenuTrigger aria-label={label} className={overflowTriggerClassName}>
         <BreadcrumbEllipsis />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" container={container}>
-        <DropdownMenuList>
+      </MenuTrigger>
+      <MenuContent align="start" container={container}>
+        <MenuList>
           {items.map((item) => (
-            <Menu.LinkItem
+            <MenuLinkItem
               key={destinationKey(item)}
               render={destinationLink(item)}
-              className="flex row-size items-center rounded-md text-control-sm wrap-anywhere whitespace-normal outline-none data-highlighted:bg-accent data-highlighted:text-accent-foreground"
+              // Crumbs can be long, so they wrap instead of truncating.
+              className="wrap-anywhere whitespace-normal"
               closeOnClick
             >
               {item.label}
-            </Menu.LinkItem>
+            </MenuLinkItem>
           ))}
-        </DropdownMenuList>
-      </DropdownMenuContent>
-    </DropdownMenu>
+        </MenuList>
+      </MenuContent>
+    </Menu>
   </BreadcrumbItem>
 );
 
@@ -174,10 +209,14 @@ const findHiddenRange = (
   currentWidth: number,
   stepWidth: number,
   overflowWidth: number,
-  availableWidth: number,
+  availableWidth: number
 ): HiddenRange => {
   const count = widths.length;
-  const fullWidth = widths.reduce((total, width) => total + width + stepWidth, currentWidth);
+
+  const fullWidth = widths.reduce(
+    (total, width) => total + width + stepWidth,
+    currentWidth
+  );
 
   if (fullWidth <= availableWidth || count === 0) {
     return { end: 0, start: 0 };
@@ -209,7 +248,10 @@ const findHiddenRange = (
   return { end, start };
 };
 
-type BreadcrumbTrailProps = Omit<React.ComponentProps<typeof BreadcrumbNav>, "children"> & {
+type BreadcrumbTrailProps = Omit<
+  React.ComponentProps<typeof BreadcrumbNav>,
+  "children"
+> & {
   /** Ancestors in path order, excluding the current page. */
   items: readonly BreadcrumbDestination[];
   currentPage: string;
@@ -217,7 +259,7 @@ type BreadcrumbTrailProps = Omit<React.ComponentProps<typeof BreadcrumbNav>, "ch
   /** Accessible name of the overflow menu button. */
   overflowLabel?: string;
   /** Where the overflow menu portals. Defaults to the body. */
-  container?: React.ComponentProps<typeof DropdownMenuContent>["container"];
+  container?: React.ComponentProps<typeof MenuContent>["container"];
 };
 
 const BreadcrumbTrail = ({
@@ -243,22 +285,33 @@ const BreadcrumbTrail = ({
       const elements = [...measure.children];
 
       const resize = () => {
-        const widths = elements.map((element) => element.getBoundingClientRect().width);
-        const [current = 0, separatorWidth = 0, overflow = 0] = widths.slice(items.length);
+        const widths = elements.map(
+          (element) => element.getBoundingClientRect().width
+        );
+
+        const [current = 0, separatorWidth = 0, overflow = 0] = widths.slice(
+          items.length
+        );
+
         const available = list.getBoundingClientRect().width;
         const occupied = widths.reduce((total, width) => total + width, 0);
-        const gap = (measure.getBoundingClientRect().width - occupied) / (widths.length - 1);
+
+        const gap =
+          (measure.getBoundingClientRect().width - occupied) /
+          (widths.length - 1);
 
         const next = findHiddenRange(
           widths.slice(0, items.length),
           current,
           separatorWidth + gap * 2,
           overflow,
-          available,
+          available
         );
 
         setHidden((previous) =>
-          previous?.start === next.start && previous.end === next.end ? previous : next,
+          previous?.start === next.start && previous.end === next.end
+            ? previous
+            : next
         );
       };
 
@@ -280,14 +333,26 @@ const BreadcrumbTrail = ({
   const hiddenItems = hidden ? items.slice(hidden.start, hidden.end) : [];
 
   return (
-    <BreadcrumbNav className={cn("relative w-full min-w-0", className)} {...props}>
-      <BreadcrumbList ref={listRef} className={hidden && "flex-nowrap whitespace-nowrap"}>
+    <BreadcrumbNav
+      className={cn("relative w-full min-w-0", className)}
+      {...props}
+    >
+      <BreadcrumbList
+        ref={listRef}
+        className={hidden && "flex-nowrap whitespace-nowrap"}
+      >
         {items.map((item, index) => {
           if (hidden && index >= hidden.start && index < hidden.end) {
             return index === hidden.start ? (
               <React.Fragment key="overflow">
-                <OverflowMenu items={hiddenItems} label={overflowLabel} container={container} />
-                <BreadcrumbSeparator className="shrink-0">{separator}</BreadcrumbSeparator>
+                <OverflowMenu
+                  items={hiddenItems}
+                  label={overflowLabel}
+                  container={container}
+                />
+                <BreadcrumbSeparator className="shrink-0">
+                  {separator}
+                </BreadcrumbSeparator>
               </React.Fragment>
             ) : null;
           }
@@ -295,9 +360,13 @@ const BreadcrumbTrail = ({
           return (
             <React.Fragment key={destinationKey(item)}>
               <BreadcrumbItem className={hidden && "shrink-0"}>
-                <BreadcrumbLink render={destinationLink(item)}>{item.label}</BreadcrumbLink>
+                <BreadcrumbLink render={destinationLink(item)}>
+                  {item.label}
+                </BreadcrumbLink>
               </BreadcrumbItem>
-              <BreadcrumbSeparator className="shrink-0">{separator}</BreadcrumbSeparator>
+              <BreadcrumbSeparator className="shrink-0">
+                {separator}
+              </BreadcrumbSeparator>
             </React.Fragment>
           );
         })}
@@ -314,7 +383,10 @@ const BreadcrumbTrail = ({
         inert
         className="pointer-events-none invisible absolute inset-0 overflow-clip"
       >
-        <BreadcrumbList ref={measureRef} className="w-max flex-nowrap whitespace-nowrap">
+        <BreadcrumbList
+          ref={measureRef}
+          className="w-max flex-nowrap whitespace-nowrap"
+        >
           {items.map((item) => (
             <BreadcrumbItem key={destinationKey(item)}>
               <span className={breadcrumbLinkClassName}>{item.label}</span>
@@ -344,7 +416,11 @@ type BreadcrumbProps =
     });
 
 const Breadcrumb = (props: BreadcrumbProps) =>
-  props.items === undefined ? <BreadcrumbNav {...props} /> : <BreadcrumbTrail {...props} />;
+  props.items === undefined ? (
+    <BreadcrumbNav {...props} />
+  ) : (
+    <BreadcrumbTrail {...props} />
+  );
 
 export {
   Breadcrumb,

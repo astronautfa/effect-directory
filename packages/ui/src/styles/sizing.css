@@ -9,9 +9,12 @@
     --control-height: 1.75rem;
     --control-height-large: 2rem;
     --choice-size: 0.875rem;
+    --space-joined: 0.125rem;
+    --space-tight: 0.25rem;
     --space-related: 0.5rem;
     --space-group: 1rem;
     --space-section: 1.5rem;
+    --space-page: 3rem;
     --panel-padding: 1rem;
     --panel-padding-compact: 0.75rem;
   }
@@ -121,20 +124,83 @@
   min-width: var(--control-height-large);
 }
 
-@utility gap-control-gap {
-  gap: 0.25rem;
+/* The gap scale. Every gap, gap-x and gap-y in components and compositions
+   names one of these steps (or 0); erbium-sizing/use-space rejects the rest.
+   joined: parts of one control (toolbar items, label over description).
+   tight: icon beside text, title over description.
+   related: items in one cluster. group: separate groups.
+   section: separate sections. page: stacked demos and page regions. */
+
+@utility gap-joined {
+  gap: var(--space-joined);
+}
+
+@utility gap-x-joined {
+  column-gap: var(--space-joined);
+}
+
+@utility gap-y-joined {
+  row-gap: var(--space-joined);
+}
+
+@utility gap-tight {
+  gap: var(--space-tight);
+}
+
+@utility gap-x-tight {
+  column-gap: var(--space-tight);
+}
+
+@utility gap-y-tight {
+  row-gap: var(--space-tight);
 }
 
 @utility gap-related {
   gap: var(--space-related);
 }
 
+@utility gap-x-related {
+  column-gap: var(--space-related);
+}
+
+@utility gap-y-related {
+  row-gap: var(--space-related);
+}
+
 @utility gap-group {
   gap: var(--space-group);
 }
 
+@utility gap-x-group {
+  column-gap: var(--space-group);
+}
+
+@utility gap-y-group {
+  row-gap: var(--space-group);
+}
+
 @utility gap-section {
   gap: var(--space-section);
+}
+
+@utility gap-x-section {
+  column-gap: var(--space-section);
+}
+
+@utility gap-y-section {
+  row-gap: var(--space-section);
+}
+
+@utility gap-page {
+  gap: var(--space-page);
+}
+
+@utility gap-x-page {
+  column-gap: var(--space-page);
+}
+
+@utility gap-y-page {
+  row-gap: var(--space-page);
 }
 
 @utility p-panel {
@@ -157,8 +223,38 @@
   padding-block: var(--space-related);
 }
 
-@utility py-control-gap {
-  padding-block: 0.25rem;
+@utility py-tight {
+  padding-block: var(--space-tight);
+}
+
+/* Nested corners. A part inset N px inside a rounded-lg parent (its padding
+   plus border) takes rounded-inset-N, so its corner stays concentric with the
+   parent's: radius-lg minus the inset. The -s- and -e- forms round one side,
+   for parts that sit against the parent's start or end edge. */
+@utility rounded-inset-* {
+  border-radius: max(0px, calc(var(--radius-lg) - --value(integer) * 1px));
+}
+
+@utility rounded-s-inset-* {
+  border-end-start-radius: max(
+    0px,
+    calc(var(--radius-lg) - --value(integer) * 1px)
+  );
+  border-start-start-radius: max(
+    0px,
+    calc(var(--radius-lg) - --value(integer) * 1px)
+  );
+}
+
+@utility rounded-e-inset-* {
+  border-end-end-radius: max(
+    0px,
+    calc(var(--radius-lg) - --value(integer) * 1px)
+  );
+  border-start-end-radius: max(
+    0px,
+    calc(var(--radius-lg) - --value(integer) * 1px)
+  );
 }
 
 @utility h-row {
@@ -256,8 +352,9 @@
   height: 0.75rem;
 }
 
-/* Search headers separate editable text from the results below it. */
-@utility search-input-row {
+/* A row holding an input with no field of its own, flush on its popup's surface: search headers in
+   menus and comboboxes, and prompts in popovers. Its input takes searchInputClassName. */
+@utility embedded-input-row {
   & > input {
     padding-block: 0;
   }
