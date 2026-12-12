@@ -52,6 +52,25 @@ const createCopyToClipboard = () => {
       clearTimeout(timer);
       update({ ...state, isPending: true });
 
+      const finish = (
+        result: Pick<CopyToClipboardState, "error" | "status">
+      ) => {
+        if (timeout !== 0) {
+          timer = setTimeout(() => {
+            if (generation === operation) {
+              update({ ...idleState, revision: state.revision });
+            }
+          }, timeout);
+        }
+
+        update({
+          ...result,
+          isCopied: result.status === "copied",
+          isPending: false,
+          revision: state.revision + 1,
+        });
+      };
+
       try {
         // Missing on the server and in insecure contexts, whatever the DOM types say.
         const host: { navigator?: { clipboard?: Partial<Clipboard> } } =
@@ -72,22 +91,7 @@ const createCopyToClipboard = () => {
         await navigator.clipboard.writeText(text);
       } catch (error) {
         if (operation === generation) {
-          update({
-            error,
-            isCopied: false,
-            isPending: false,
-            revision: state.revision + 1,
-            status: "error",
-          });
-
-          if (timeout !== 0) {
-            timer = setTimeout(() => {
-              if (generation === operation) {
-                update({ ...idleState, revision: state.revision });
-              }
-            }, timeout);
-          }
-
+          finish({ error, status: "error" });
           onError?.(error);
         }
 
@@ -98,22 +102,7 @@ const createCopyToClipboard = () => {
         return true;
       }
 
-      update({
-        error: null,
-        isCopied: true,
-        isPending: false,
-        revision: state.revision + 1,
-        status: "copied",
-      });
-
-      if (timeout !== 0) {
-        timer = setTimeout(() => {
-          if (generation === operation) {
-            update({ ...idleState, revision: state.revision });
-          }
-        }, timeout);
-      }
-
+      finish({ error: null, status: "copied" });
       onCopy?.();
 
       return true;

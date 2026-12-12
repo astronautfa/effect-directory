@@ -9,6 +9,7 @@ import type { AnyRouter, RegisteredRouter } from "@tanstack/react-router";
 import { cva } from "class-variance-authority";
 import * as React from "react";
 
+import { useEventListener } from "@effect-directory/ui/hooks/use-event-listener";
 import { useIsMobile } from "@effect-directory/ui/hooks/use-is-mobile";
 import { animateItems } from "@effect-directory/ui/lib/animate-layout";
 import { ModalHotkeysScope } from "@effect-directory/ui/lib/modal-hotkeys-scope";
@@ -1141,28 +1142,19 @@ const isRowMenuOpen = (trigger: Element | undefined) => {
 const useClosePreviewOnScroll = (
   nav: React.RefObject<HTMLElement | null>,
   handle: SidebarPreviewHandle,
-  lastScroll: React.RefObject<number>
+  lastScrollRef: React.RefObject<number>
 ) => {
-  React.useEffect(() => {
-    const listening = new AbortController();
-
-    const close = () => {
-      lastScroll.current = performance.now();
+  useEventListener(
+    () => nav.current?.closest<HTMLElement>(NAV_VIEWPORT_SELECTOR),
+    "scroll",
+    () => {
+      lastScrollRef.current = performance.now();
 
       if (handle.isOpen) {
         handle.close();
       }
-    };
-
-    // oxlint-disable-next-line github/prefer-observers -- no observer reports that a scroller moved; the card must close on its first scroll.
-    nav.current
-      ?.closest<HTMLElement>(NAV_VIEWPORT_SELECTOR)
-      ?.addEventListener("scroll", close, { signal: listening.signal });
-
-    return () => {
-      listening.abort();
-    };
-  }, [handle, lastScroll, nav]);
+    }
+  );
 };
 
 /**

@@ -13,14 +13,10 @@ import type {
   TableOfContentsTitleProps,
   TableOfContentsTriggerProps,
 } from "@erbium-ui/react/table-of-contents";
-import {
-  useMotionValue,
-  useMotionValueEvent,
-  useReducedMotion,
-  useSpring,
-} from "motion/react";
+import { useMotionValue, useMotionValueEvent, useSpring } from "motion/react";
 import * as React from "react";
 
+import { useReducedMotion } from "@effect-directory/ui/hooks/use-reduced-motion";
 import { cn } from "@effect-directory/ui/lib/erbium-utils";
 import {
   createTooltipHandle,
@@ -133,7 +129,7 @@ const useRailWave = () => {
   const springStrength = useSpring(strength, STRENGTH_SPRING);
 
   // Reduced motion keeps the shape of the wave and drops its movement in time.
-  const reducedMotion = useReducedMotion() === true;
+  const reducedMotion = useReducedMotion();
   const shownPointer = reducedMotion ? pointer : springPointer;
   const shownStrength = reducedMotion ? strength : springStrength;
 

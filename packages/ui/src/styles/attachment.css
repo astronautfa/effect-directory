@@ -1,54 +1,13 @@
 /*
- * Attachment remove badge.
+ * Attachment.
  *
- * AttachmentRemove straddles the card's top-end corner. Like the avatar
- * badge, the card is notched around it with a composited mask cutout, not a
- * background-coloured ring, so attachments can sit on any surface. The mask
- * keeps three layers: the badge itself (added back, since it is a child of
- * the masked card), the whole card minus the notch, and the notch. The card
- * layer reaches past the border box so the panel shadow and focus outline
- * are not clipped.
- *
- * Where the pointer can hover, the badge and its notch appear on hover or
- * focus; elsewhere they always show. --attachment-reveal is registered so the
- * card can transition it, and the notch and the badge both derive from it. Do
- * not transition the badge's own opacity or scale: that moves it to its own
- * compositor layer under the card's mask, and a strip of its top edge drops
- * out until the transition ends.
+ * The remove badge and its notch come from styles/notch.css. These rules fit
+ * the card's title and media around them.
  */
 
-@property --attachment-reveal {
-  inherits: true;
-  initial-value: 1;
-  syntax: "<number>";
-}
-
 @layer components {
-  /* In a group the badge sits between its notch and the next card. With these
-     sizes it clears both by the same 2px, rims included. */
   [data-slot="attachment"] {
-    --attachment-remove-size: 1.125rem;
-    --attachment-remove-offset: 0.25rem;
-    --attachment-remove-gap: 0.1875rem;
-  }
-
-  [data-slot="attachment"]:has(> [data-slot="attachment-remove"]) {
-    --attachment-notch: calc(
-      (var(--attachment-remove-size) / 2 + var(--attachment-remove-gap)) *
-        var(--attachment-reveal)
-    );
-    --attachment-notch-center: calc(
-      var(--attachment-remove-size) / 2 - var(--attachment-remove-offset)
-    );
-    --attachment-notch-radius: calc(
-      var(--attachment-remove-size) / 2 + var(--attachment-remove-gap) + 1px
-    );
-    --attachment-notch-edge: calc(
-      var(--attachment-notch-center) + var(--attachment-notch-radius)
-    );
-    --attachment-notch-end: calc(
-      var(--attachment-notch-edge) + var(--attachment-notch-center)
-    );
+    --notch-surface-radius: var(--attachment-radius);
   }
 
   /* A title that reaches the corner stops short of the notch, shown or not, so
@@ -57,267 +16,24 @@
       > [data-slot="attachment-remove"]
     ):not(:has(> [data-slot="attachment-actions"]))
     [data-slot="attachment-title"] {
-    padding-inline-end: max(
-      0px,
-      var(--attachment-notch-end) - var(--attachment-px)
-    );
+    padding-inline-end: max(0px, var(--notch-end) - var(--attachment-px));
   }
 
-  [data-slot="attachment"] > [data-slot="attachment-remove"] {
-    opacity: var(--attachment-reveal);
-    scale: calc(0.6 + 0.4 * var(--attachment-reveal));
-  }
-
-  @media (hover: hover) {
-    [data-slot="attachment"]:has(> [data-slot="attachment-remove"]):not(
-        :hover,
-        :focus-within
-      ) {
-      --attachment-reveal: 0;
-    }
-  }
-
-  @supports (mask-composite: subtract) and
-    (not (border-shape: shape(from 0 0, line to 1px 1px))) {
-    [data-slot="attachment"]:has(> [data-slot="attachment-remove"]) {
-      --attachment-cut-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 2'%3E%3Ccircle cx='1' cy='1' r='1'/%3E%3C/svg%3E");
-      --attachment-cut-edge: calc(
-        var(--attachment-remove-size) / 2 - var(--attachment-remove-offset) -
-          var(--attachment-notch)
-      );
-      --attachment-keep-edge: calc(var(--attachment-remove-offset) * -1 - 1px);
-      --attachment-keep-size: calc(var(--attachment-remove-size) + 2px);
-      --attachment-bleed: 2rem;
-
-      mask-clip: no-clip;
-      mask-composite: add, subtract;
-      mask-image:
-        var(--attachment-cut-image), linear-gradient(#000, #000),
-        var(--attachment-cut-image);
-      mask-position:
-        right var(--attachment-keep-edge) top var(--attachment-keep-edge),
-        left calc(var(--attachment-bleed) * -1) top
-          calc(var(--attachment-bleed) * -1),
-        right var(--attachment-cut-edge) top var(--attachment-cut-edge);
-      mask-repeat: no-repeat;
-      mask-size:
-        var(--attachment-keep-size) var(--attachment-keep-size),
-        calc(100% + var(--attachment-bleed) * 2)
-          calc(100% + var(--attachment-bleed) * 2),
-        calc(var(--attachment-notch) * 2) calc(var(--attachment-notch) * 2);
-    }
-
-    [data-slot="attachment"]:has(> [data-slot="attachment-remove"]):dir(rtl) {
-      mask-position:
-        left var(--attachment-keep-edge) top var(--attachment-keep-edge),
-        left calc(var(--attachment-bleed) * -1) top
-          calc(var(--attachment-bleed) * -1),
-        left var(--attachment-cut-edge) top var(--attachment-cut-edge);
-    }
-  }
-
-  /*
-   * Where border-shape is supported, the card's own outline goes around the
-   * notch, so the rim, shadow, and focus ring follow it. The notch is three
-   * quarter circles: one around the badge, and one on each side that rounds it
-   * into the card's edge. Their radius is the distance from the edge to the
-   * badge's centre, which is what makes all three exact quarters. At rest the
-   * same three curves draw the plain corner, so the two shapes interpolate.
-   *
-   * border-shape replaces border-radius and corner-shape, so the shape draws
-   * every corner, as a squircle to match the other cards (0.08 is the handle
-   * length that fits one). The mask above is the fallback and must not be
-   * combined with it: the browser clips masks to the shape, whatever mask-clip
-   * says, which hides the rim and the badge. Media that reaches the notch is
-   * cut on its own below. The rim is drawn 1px outside the shape, so the notch
-   * radius leaves room for it.
-   *
-   * x runs inward from the inline-end edge, which keeps one path for both
-   * directions.
-   */
   @supports (border-shape: shape(from 0 0, line to 1px 1px)) {
-    [data-slot="attachment"]:has(> [data-slot="attachment-remove"]) {
-      --attachment-start: 0%;
-      --attachment-end: 100%;
-      --attachment-inward: -1;
-      --attachment-corner:
-        curve to
-          calc(
-            var(--attachment-end) + var(--attachment-inward) *
-              var(--attachment-notch-edge)
-          )
-          var(--attachment-notch-center) with
-          calc(
-            var(--attachment-end) + var(--attachment-inward) *
-              (
-                var(--attachment-notch-end) - 0.5523 *
-                  var(--attachment-notch-center)
-              )
-          )
-          0 /
-          calc(
-            var(--attachment-end) + var(--attachment-inward) *
-              var(--attachment-notch-edge)
-          )
-          calc(0.4477 * var(--attachment-notch-center)),
-        curve to
-          calc(
-            var(--attachment-end) + var(--attachment-inward) *
-              var(--attachment-notch-center)
-          )
-          var(--attachment-notch-edge) with
-          calc(
-            var(--attachment-end) + var(--attachment-inward) *
-              var(--attachment-notch-edge)
-          )
-          calc(
-            var(--attachment-notch-center) + 0.5523 *
-              var(--attachment-notch-radius)
-          ) /
-          calc(
-            var(--attachment-end) + var(--attachment-inward) *
-              (
-                var(--attachment-notch-center) + 0.5523 *
-                  var(--attachment-notch-radius)
-              )
-          )
-          var(--attachment-notch-edge),
-        curve to var(--attachment-end) var(--attachment-notch-end) with
-          calc(
-            var(--attachment-end) + var(--attachment-inward) * 0.4477 *
-              var(--attachment-notch-center)
-          )
-          var(--attachment-notch-edge) / var(--attachment-end)
-          calc(
-            var(--attachment-notch-end) - 0.5523 *
-              var(--attachment-notch-center)
-          );
-
-      /* Chromium rounds a background to whole pixels but not the shape, so a card
-         at a fractional position shows a gap between its fill and its rim. Inset
-         shadows are not rounded: this ring repaints the fill, face then tint, up
-         to the rim. */
-      --surface-recess:
-        0 0 0 1px var(--surface-tint), inset 0 0 0 1px var(--surface-face);
-
-      border-shape: shape(
-          from
-            calc(
-              var(--attachment-end) + var(--attachment-inward) *
-                var(--attachment-notch-end)
-            )
-            0,
-          var(--attachment-corner),
-          line to var(--attachment-end) calc(100% - var(--attachment-radius)),
-          curve to
-            calc(
-              var(--attachment-end) + var(--attachment-inward) *
-                var(--attachment-radius)
-            )
-            100% with var(--attachment-end)
-            calc(100% - 0.08 * var(--attachment-radius)) /
-            calc(
-              var(--attachment-end) + var(--attachment-inward) * 0.08 *
-                var(--attachment-radius)
-            )
-            100%,
-          line to
-            calc(
-              var(--attachment-start) - var(--attachment-inward) *
-                var(--attachment-radius)
-            )
-            100%,
-          curve to var(--attachment-start) calc(100% - var(--attachment-radius))
-            with
-            calc(
-              var(--attachment-start) - var(--attachment-inward) * 0.08 *
-                var(--attachment-radius)
-            )
-            100% / var(--attachment-start)
-            calc(100% - 0.08 * var(--attachment-radius)),
-          line to var(--attachment-start) var(--attachment-radius),
-          curve to
-            calc(
-              var(--attachment-start) - var(--attachment-inward) *
-                var(--attachment-radius)
-            )
-            0 with var(--attachment-start)
-            calc(0.08 * var(--attachment-radius)) /
-            calc(
-              var(--attachment-start) - var(--attachment-inward) * 0.08 *
-                var(--attachment-radius)
-            )
-            0,
-          close
-        )
-        border-box;
-    }
-
-    [data-slot="attachment"]:has(> [data-slot="attachment-remove"]):dir(rtl) {
-      --attachment-start: 100%;
-      --attachment-end: 0%;
-      --attachment-inward: 1;
-    }
-
-    @media (hover: hover) {
-      [data-slot="attachment"]:has(> [data-slot="attachment-remove"]):not(
-          :hover,
-          :focus-within
-        ) {
-        --attachment-corner:
-          curve to
-            calc(
-              var(--attachment-end) + var(--attachment-inward) *
-                var(--attachment-radius)
-            )
-            0 with
-            calc(
-              var(--attachment-end) + var(--attachment-inward) *
-                var(--attachment-notch-end)
-            )
-            0 /
-            calc(
-              var(--attachment-end) + var(--attachment-inward) * 1.354 *
-                var(--attachment-radius)
-            )
-            0,
-          curve to var(--attachment-end) var(--attachment-radius) with
-            calc(
-              var(--attachment-end) + var(--attachment-inward) * 0.08 *
-                var(--attachment-radius)
-            )
-            0 / var(--attachment-end) calc(0.08 * var(--attachment-radius)),
-          curve to var(--attachment-end) var(--attachment-notch-end) with
-            var(--attachment-end) calc(1.354 * var(--attachment-radius)) /
-            var(--attachment-end) var(--attachment-notch-end);
-      }
-    }
-
-    /* The badge is drawn as a shape too, so it is not rounded to whole pixels
-       either and stays centred in the notch. */
-    [data-slot="attachment"] > [data-slot="attachment-remove"] {
-      --surface-recess:
-        0 0 0 1px var(--surface-tint), inset 0 0 0 1px var(--surface-face);
-
-      border-shape: circle(50%) border-box;
-    }
-
     /* Inset media is cut by the same circle, placed from its own corner. */
     [data-slot="attachment"][data-orientation="vertical"]:has(
         > [data-slot="attachment-remove"]
       )
       [data-slot="attachment-media"]:not([data-variant="image"]) {
-      --attachment-media-cut: calc(
-        var(--attachment-notch-radius) * var(--attachment-reveal)
-      );
+      --attachment-media-cut: calc(var(--notch-radius) * var(--notch-reveal));
 
       mask-image: radial-gradient(
         circle at
           calc(
-            var(--attachment-end) + var(--attachment-inward) *
-              (var(--attachment-notch-center) - var(--attachment-px))
+            var(--notch-side-end) + var(--notch-inward) *
+              (var(--notch-center) - var(--attachment-px))
           )
-          calc(var(--attachment-notch-center) - var(--attachment-py)),
+          calc(var(--notch-center) - var(--attachment-py)),
         transparent var(--attachment-media-cut),
         #000 calc(var(--attachment-media-cut) + 0.5px)
       );
@@ -331,22 +47,15 @@
       [data-slot="attachment-media"][data-variant="image"] {
       clip-path: shape(
         from
-          calc(
-            var(--attachment-end) + var(--attachment-inward) *
-              var(--attachment-notch-end)
-          )
-          0,
-        var(--attachment-corner),
-        line to var(--attachment-end) 100%,
-        line to var(--attachment-start) 100%,
-        line to var(--attachment-start) 0,
+          calc(var(--notch-side-end) + var(--notch-inward) * var(--notch-end)) 0,
+        var(--notch-corner),
+        line to var(--notch-side-end) 100%,
+        line to var(--notch-side-start) 100%,
+        line to var(--notch-side-start) 0,
         close
       );
-      transition: clip-path 150ms var(--default-transition-timing-function);
-
-      @media (prefers-reduced-motion: reduce) {
-        transition: none;
-      }
+      transition: clip-path var(--notch-duration)
+        var(--default-transition-timing-function);
     }
   }
 }

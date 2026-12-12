@@ -1,0 +1,293 @@
+/*
+ * Notched close badge.
+ *
+ * A round close button straddles a raised surface's top-end corner, and the
+ * surface is notched around it. Like the avatar badge, the notch is a real
+ * cutout, not a background-coloured ring, so the surface can sit on anything.
+ *
+ * Mark the parts with data-notch:
+ *   surface   the raised box. It must not clip its overflow.
+ *   badge     its direct child, styled by classes/notch.ts. Without one, the
+ *             surface keeps its plain corners.
+ *   content   an optional direct child that clips what it holds, for surfaces
+ *             whose content can paint into the corner.
+ *
+ * Set --notch-surface-radius to the surface's own radius, at most
+ * --notch-end, and transition border-shape and --notch-reveal. The badge
+ * takes the control face, which sits above a panel; on a lighter surface,
+ * such as an overlay or a modal, set --notch-badge-face to --surface-top so
+ * the badge still stands above it in the dark theme.
+ *
+ * Where the pointer can hover, the badge and its notch appear on hover or
+ * focus; elsewhere they always show. A surface that has to hold them back
+ * sets --notch-corner to --notch-corner-rest and --notch-reveal to 0.
+ * --notch-reveal is registered so the surface can transition it,
+ * and the notch and the badge both derive from it. Do not transition the
+ * badge's own opacity or scale: that moves it to its own compositor layer
+ * under the surface's mask, and a strip of its top edge drops out until the
+ * transition ends.
+ */
+
+@property --notch-reveal {
+  inherits: true;
+  initial-value: 1;
+  syntax: "<number>";
+}
+
+@layer components {
+  /* In a row of attachments the badge sits between its notch and the next
+     card. With these sizes it clears both by the same 2px, rims included. */
+  [data-notch="surface"] {
+    --notch-badge-size: 1.125rem;
+    --notch-badge-offset: 0.25rem;
+    --notch-badge-gap: 0.1875rem;
+    --notch-duration: 150ms;
+    --notch-reveal: 1;
+    --notch-surface-radius: var(--radius-xl);
+    --notch-badge-face: var(--surface-control);
+
+    @media (prefers-reduced-motion: reduce) {
+      --notch-duration: 0ms;
+    }
+  }
+
+  [data-notch="surface"]:has(> [data-notch="badge"]) {
+    --notch-depth: calc(
+      (var(--notch-badge-size) / 2 + var(--notch-badge-gap)) *
+        var(--notch-reveal)
+    );
+    --notch-center: calc(
+      var(--notch-badge-size) / 2 - var(--notch-badge-offset)
+    );
+    --notch-radius: calc(
+      var(--notch-badge-size) / 2 + var(--notch-badge-gap) + 1px
+    );
+    --notch-edge: calc(var(--notch-center) + var(--notch-radius));
+    --notch-end: calc(var(--notch-edge) + var(--notch-center));
+  }
+
+  [data-notch="surface"] > [data-notch="badge"] {
+    opacity: var(--notch-reveal);
+    scale: calc(0.6 + 0.4 * var(--notch-reveal));
+  }
+
+  /* The mask keeps three layers: the badge itself (added back, since it is a
+     child of the masked surface), the whole surface minus the notch, and the
+     notch. The surface layer reaches past the border box so the drop shadow
+     and focus outline are not clipped. */
+  @supports (mask-composite: subtract) and
+    (not (border-shape: shape(from 0 0, line to 1px 1px))) {
+    [data-notch="surface"]:has(> [data-notch="badge"]) {
+      --notch-cut-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 2'%3E%3Ccircle cx='1' cy='1' r='1'/%3E%3C/svg%3E");
+      --notch-cut-edge: calc(
+        var(--notch-badge-size) / 2 - var(--notch-badge-offset) -
+          var(--notch-depth)
+      );
+      --notch-keep-edge: calc(var(--notch-badge-offset) * -1 - 1px);
+      --notch-keep-size: calc(var(--notch-badge-size) + 2px);
+      --notch-bleed: 6rem;
+
+      mask-clip: no-clip;
+      mask-composite: add, subtract;
+      mask-image:
+        var(--notch-cut-image), linear-gradient(#000, #000),
+        var(--notch-cut-image);
+      mask-position:
+        right var(--notch-keep-edge) top var(--notch-keep-edge),
+        left calc(var(--notch-bleed) * -1) top calc(var(--notch-bleed) * -1),
+        right var(--notch-cut-edge) top var(--notch-cut-edge);
+      mask-repeat: no-repeat;
+      mask-size:
+        var(--notch-keep-size) var(--notch-keep-size),
+        calc(100% + var(--notch-bleed) * 2) calc(100% + var(--notch-bleed) * 2),
+        calc(var(--notch-depth) * 2) calc(var(--notch-depth) * 2);
+    }
+
+    [data-notch="surface"]:has(> [data-notch="badge"]):dir(rtl) {
+      mask-position:
+        left var(--notch-keep-edge) top var(--notch-keep-edge),
+        left calc(var(--notch-bleed) * -1) top calc(var(--notch-bleed) * -1),
+        left var(--notch-cut-edge) top var(--notch-cut-edge);
+    }
+  }
+
+  /*
+   * Where border-shape is supported, the surface's own outline goes around the
+   * notch, so the rim, shadow, and focus ring follow it. The notch is three
+   * quarter circles: one around the badge, and one on each side that rounds it
+   * into the surface's edge. Their radius is the distance from the edge to the
+   * badge's centre, which is what makes all three exact quarters. At rest the
+   * same three curves draw the plain corner, so the two shapes interpolate.
+   *
+   * border-shape replaces border-radius and corner-shape, so the shape draws
+   * every corner, as a squircle to match the other surfaces (0.08 is the handle
+   * length that fits one). The mask above is the fallback and must not be
+   * combined with it: the browser clips masks to the shape, whatever mask-clip
+   * says, which hides the rim and the badge. Content that reaches the notch is
+   * cut on its own below. The rim is drawn 1px outside the shape, so the notch
+   * radius leaves room for it.
+   *
+   * x runs inward from the inline-end edge, which keeps one path for both
+   * directions.
+   */
+  @supports (border-shape: shape(from 0 0, line to 1px 1px)) {
+    [data-notch="surface"]:has(> [data-notch="badge"]) {
+      --notch-side-start: 0%;
+      --notch-side-end: 100%;
+      --notch-inward: -1;
+      --notch-corner-open:
+        curve to
+          calc(var(--notch-side-end) + var(--notch-inward) * var(--notch-edge))
+          var(--notch-center) with
+          calc(
+            var(--notch-side-end) + var(--notch-inward) *
+              (var(--notch-end) - 0.5523 * var(--notch-center))
+          )
+          0 /
+          calc(var(--notch-side-end) + var(--notch-inward) * var(--notch-edge))
+          calc(0.4477 * var(--notch-center)),
+        curve to
+          calc(
+            var(--notch-side-end) + var(--notch-inward) * var(--notch-center)
+          )
+          var(--notch-edge) with
+          calc(var(--notch-side-end) + var(--notch-inward) * var(--notch-edge))
+          calc(var(--notch-center) + 0.5523 * var(--notch-radius)) /
+          calc(
+            var(--notch-side-end) + var(--notch-inward) *
+              (var(--notch-center) + 0.5523 * var(--notch-radius))
+          )
+          var(--notch-edge),
+        curve to var(--notch-side-end) var(--notch-end) with
+          calc(
+            var(--notch-side-end) + var(--notch-inward) * 0.4477 *
+              var(--notch-center)
+          )
+          var(--notch-edge) / var(--notch-side-end)
+          calc(var(--notch-end) - 0.5523 * var(--notch-center));
+      --notch-corner-rest:
+        curve to
+          calc(
+            var(--notch-side-end) + var(--notch-inward) *
+              var(--notch-surface-radius)
+          )
+          0 with
+          calc(var(--notch-side-end) + var(--notch-inward) * var(--notch-end))
+          0 /
+          calc(
+            var(--notch-side-end) + var(--notch-inward) * 1.354 *
+              var(--notch-surface-radius)
+          )
+          0,
+        curve to var(--notch-side-end) var(--notch-surface-radius) with
+          calc(
+            var(--notch-side-end) + var(--notch-inward) * 0.08 *
+              var(--notch-surface-radius)
+          )
+          0 / var(--notch-side-end) calc(0.08 * var(--notch-surface-radius)),
+        curve to var(--notch-side-end) var(--notch-end) with
+          var(--notch-side-end) calc(1.354 * var(--notch-surface-radius)) /
+          var(--notch-side-end) var(--notch-end);
+      --notch-corner: var(--notch-corner-open);
+
+      /* Chromium rounds a background to whole pixels but not the shape, so a surface
+         at a fractional position shows a gap between its fill and its rim. Inset
+         shadows are not rounded: this ring repaints the fill, face then tint, up
+         to the rim. */
+      --surface-recess:
+        0 0 0 1px var(--surface-tint), inset 0 0 0 1px var(--surface-face);
+
+      border-shape: shape(
+          from
+            calc(var(--notch-side-end) + var(--notch-inward) * var(--notch-end))
+            0,
+          var(--notch-corner),
+          line to var(--notch-side-end) calc(100% - var(--notch-surface-radius)),
+          curve to
+            calc(
+              var(--notch-side-end) + var(--notch-inward) *
+                var(--notch-surface-radius)
+            )
+            100% with var(--notch-side-end)
+            calc(100% - 0.08 * var(--notch-surface-radius)) /
+            calc(
+              var(--notch-side-end) + var(--notch-inward) * 0.08 *
+                var(--notch-surface-radius)
+            )
+            100%,
+          line to
+            calc(
+              var(--notch-side-start) - var(--notch-inward) *
+                var(--notch-surface-radius)
+            )
+            100%,
+          curve to var(--notch-side-start)
+            calc(100% - var(--notch-surface-radius)) with
+            calc(
+              var(--notch-side-start) - var(--notch-inward) * 0.08 *
+                var(--notch-surface-radius)
+            )
+            100% / var(--notch-side-start)
+            calc(100% - 0.08 * var(--notch-surface-radius)),
+          line to var(--notch-side-start) var(--notch-surface-radius),
+          curve to
+            calc(
+              var(--notch-side-start) - var(--notch-inward) *
+                var(--notch-surface-radius)
+            )
+            0 with var(--notch-side-start)
+            calc(0.08 * var(--notch-surface-radius)) /
+            calc(
+              var(--notch-side-start) - var(--notch-inward) * 0.08 *
+                var(--notch-surface-radius)
+            )
+            0,
+          close
+        )
+        border-box;
+    }
+
+    [data-notch="surface"]:has(> [data-notch="badge"]):dir(rtl) {
+      --notch-side-start: 100%;
+      --notch-side-end: 0%;
+      --notch-inward: 1;
+    }
+
+    /* The badge is drawn as a shape too, so it is not rounded to whole pixels
+       either and stays centred in the notch. */
+    [data-notch="surface"] > [data-notch="badge"] {
+      --surface-recess:
+        0 0 0 1px var(--surface-tint), inset 0 0 0 1px var(--surface-face);
+
+      border-shape: circle(50%) border-box;
+    }
+
+    /* Clipped content takes the same corner. Its own radius still rounds the
+       others. */
+    [data-notch="surface"]:has(> [data-notch="badge"])
+      > [data-notch="content"] {
+      clip-path: shape(
+        from
+          calc(var(--notch-side-end) + var(--notch-inward) * var(--notch-end)) 0,
+        var(--notch-corner),
+        line to var(--notch-side-end) 100%,
+        line to var(--notch-side-start) 100%,
+        line to var(--notch-side-start) 0,
+        close
+      );
+      transition: clip-path var(--notch-duration)
+        var(--default-transition-timing-function);
+    }
+  }
+
+  /* At rest: the badge is hidden and the corner is plain. */
+  @media (hover: hover) {
+    [data-notch="surface"]:has(> [data-notch="badge"]):not(
+        :hover,
+        :focus-within
+      ) {
+      --notch-corner: var(--notch-corner-rest);
+      --notch-reveal: 0;
+    }
+  }
+}

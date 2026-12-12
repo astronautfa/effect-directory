@@ -93,7 +93,7 @@
         "@base-ui/react": "^1.9.0",
         "@base-ui/utils": "0.5.0",
         "@daypicker/react": "^10.0.2",
-        "@erbium-ui/react": "^0.5.0",
+        "@erbium-ui/react": "^0.6.0",
         "@erbium/icons": "workspace:*",
         "@foresightjs/react": "5.0.0",
         "@tanstack/react-hotkeys": "^0.37.0",
@@ -301,7 +301,7 @@
 
     "@erbium-ui/cli": ["@erbium-ui/cli@0.2.0", "", { "dependencies": { "@effect/platform-node": "4.2.1", "effect": "4.2.1", "get-tsconfig": "5.0.0-beta.7" }, "bin": { "erbium": "dist/index.js" } }, "sha512-tVWsCQEwuYMtSbtuF0g9XGt+TGVKBF81tBdZJkaB4JagnwjOvpDAsgY1bSNuUVmv7NZcS5YJ0D+nK/5wwkYhAQ=="],
 
-    "@erbium-ui/react": ["@erbium-ui/react@0.5.0", "", { "dependencies": { "embla-carousel": "^8.6.0", "uqr": "^0.1.3" }, "peerDependencies": { "@base-ui/react": "^1.9.0", "@tanstack/react-hotkeys": "^0.37.0", "@tiptap/core": "~3.35.2", "@tiptap/extension-drag-handle": "~3.35.2", "@tiptap/extension-drag-handle-react": "~3.35.2", "@tiptap/extension-highlight": "~3.35.2", "@tiptap/extension-list": "~3.35.2", "@tiptap/pm": "~3.35.2", "@tiptap/react": "~3.35.2", "@tiptap/starter-kit": "~3.35.2", "@tiptap/suggestion": "~3.35.2", "@types/react": ">=19", "@videojs/react": "~10.9.0", "react": ">=19.2", "react-dom": ">=19" }, "optionalPeers": ["@tanstack/react-hotkeys", "@tiptap/core", "@tiptap/extension-drag-handle", "@tiptap/extension-drag-handle-react", "@tiptap/extension-highlight", "@tiptap/extension-list", "@tiptap/pm", "@tiptap/react", "@tiptap/starter-kit", "@tiptap/suggestion", "@types/react", "@videojs/react"] }, "sha512-8R3xYukyYpVJd9WPuOXzKUXaXTMr0ok9VDql03Rcm0N4KMlW8GkT4195M/KKD7EtAgHJrp21JPxhi0YiSqxkSA=="],
+    "@erbium-ui/react": ["@erbium-ui/react@0.6.0", "", { "dependencies": { "embla-carousel": "^8.6.0", "uqr": "^0.1.3" }, "peerDependencies": { "@base-ui/react": "^1.9.0", "@tanstack/react-hotkeys": "^0.37.0", "@tiptap/core": "~3.35.2", "@tiptap/extension-drag-handle": "~3.35.2", "@tiptap/extension-drag-handle-react": "~3.35.2", "@tiptap/extension-highlight": "~3.35.2", "@tiptap/extension-list": "~3.35.2", "@tiptap/pm": "~3.35.2", "@tiptap/react": "~3.35.2", "@tiptap/starter-kit": "~3.35.2", "@tiptap/suggestion": "~3.35.2", "@types/react": ">=19", "@videojs/react": "~10.9.0", "react": ">=19.2", "react-dom": ">=19" }, "optionalPeers": ["@tanstack/react-hotkeys", "@tiptap/core", "@tiptap/extension-drag-handle", "@tiptap/extension-drag-handle-react", "@tiptap/extension-highlight", "@tiptap/extension-list", "@tiptap/pm", "@tiptap/react", "@tiptap/starter-kit", "@tiptap/suggestion", "@types/react", "@videojs/react"] }, "sha512-MSDeGm0U5LstyAh2PdIBfBrWRtxYLvZAe0iE0jkHkwDWc6N3TS4kZExF7KlFYg8dTirIjXhv67uePNKW70+/WQ=="],
 
     "@erbium/icons": ["@erbium/icons@workspace:packages/icons"],
 

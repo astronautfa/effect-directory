@@ -1,7 +1,8 @@
 import { NumberField as NumberFieldPrimitive } from "@base-ui/react/number-field";
-import { useReducedMotion } from "motion/react";
+import { useTimeout } from "@base-ui/utils/useTimeout";
 import * as React from "react";
 
+import { useReducedMotion } from "@effect-directory/ui/hooks/use-reduced-motion";
 import { cn } from "@effect-directory/ui/lib/erbium-utils";
 import { FieldLabel } from "@effect-directory/ui/components/field";
 import { Icon } from "@effect-directory/ui/components/icon";
@@ -302,29 +303,28 @@ const NumberFieldInputLayers = ({
   const [shownValue, setShownValue] = React.useState(value);
   // The value being animated, or null at rest. Each new value restarts the fallback timer.
   const [morphingValue, setMorphingValue] = React.useState<string | null>(null);
-  const morphing = morphingValue !== null;
+  const morphing = !reducedMotion && morphingValue !== null;
 
   // Decided while rendering, so the plain layer never paints a new value first.
   if (value !== shownValue) {
     setShownValue(value);
-    setMorphingValue(
-      animated && reducedMotion !== true && !typing ? value : null
-    );
+    setMorphingValue(animated && !reducedMotion && !typing ? value : null);
   }
 
-  React.useEffect(() => {
-    // In case the morph never reports back, e.g. text torph left unanimated. Each value gets
-    // its own timer, which clears only that value; at rest it is a no-op.
-    const timeout = window.setTimeout(() => {
-      setMorphingValue((current) =>
-        current === morphingValue ? null : current
-      );
-    }, 1000);
+  const fallback = useTimeout();
 
-    return () => {
-      window.clearTimeout(timeout);
-    };
-  }, [morphingValue]);
+  React.useEffect(() => {
+    // A skipped animation may never report completion.
+    if (morphingValue !== null) {
+      fallback.start(1000, () => {
+        setMorphingValue((current) =>
+          current === morphingValue ? null : current
+        );
+      });
+    }
+
+    return fallback.clear;
+  }, [fallback, morphingValue]);
 
   return (
     <span

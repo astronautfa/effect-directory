@@ -70,10 +70,7 @@ const TextMorph = ({
     willChange,
   });
 
-  const cursorRef = React.useRef(cursorIndex);
-  React.useLayoutEffect(() => {
-    cursorRef.current = cursorIndex;
-  }, [cursorIndex]);
+  const getCursorIndex = React.useEffectEvent(() => cursorIndex);
 
   // torph replaces this text node after mount, so React must never write to it again.
   // oxlint-disable-next-line react/hook-use-state -- the first value is kept on purpose and never set: later values reach the DOM through `update`.
@@ -88,7 +85,7 @@ const TextMorph = ({
   );
 
   React.useEffect(() => {
-    update(children, cursorRef.current);
+    update(children, getCursorIndex());
   }, [children, update]);
 
   return (

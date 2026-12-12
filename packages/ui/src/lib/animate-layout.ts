@@ -1,3 +1,30 @@
+import { prefersReducedMotion } from "@erbium-ui/react/reduced-motion";
+
+/*
+ * Animates content that changes in place, with the motion tokens, so every list and form in the
+ * design system moves the same way. Two ref callbacks share one engine:
+ *
+ * - `animateHeight` eases an element's size when anything inside it changes it, clipping what has
+ *   not been revealed yet: a field growing an error, a form changing step.
+ * - `animateItems` animates the element's own children as they come and go. An added child fades
+ *   in where it lands, a removed one fades out where it was, the others slide to their new places,
+ *   and the element's size eases with them. `animateLayout({ items: "pop" })` scales children in
+ *   and out instead, for chips and attachments.
+ *
+ * Use them as refs, `ref={animateItems}`, or merge them with other refs. Only changes made after
+ * the element mounts animate, so a page never animates in as it loads. Children added together
+ * enter one after another. A change a key made lands at once, since keys repeat all day. Under
+ * reduced motion nothing moves and added children only fade in. Nothing animates in a hidden tab
+ * or inside a region marked `aria-busy`, where a skeleton owns the reveal. An element nested in
+ * another animated one animates itself; the outer one leaves it be.
+ *
+ * Positions are kept relative to the element, so scrolling or layout moving it as a whole never
+ * makes them stale and nothing needs polling. A removed child is put back where it was, out of
+ * flow, inert and hidden from assistive tech, only while it leaves; the technique comes from
+ * FormKit's AutoAnimate (MIT). Lists of table rows and virtualized lists position their children
+ * themselves, so leave those unanimated.
+ */
+
 type Enter = "fade" | "pop";
 
 interface AnimateLayoutOptions {
@@ -73,9 +100,6 @@ const enterHold = 0.5;
 // Children added together enter one after another, each a little sooner after the last, and all
 // within 150ms: 0, 30, 54, 73, 88ms and on.
 const staggerOf = (index: number) => 150 * (1 - 0.8 ** index);
-
-const isReduced = () =>
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // What the person did last, so a change a key made lands at once. A key repeated all day, such
 // as Enter adding a chip or Backspace removing one, should never wait on an animation.
@@ -387,9 +411,13 @@ class Layout {
       return;
     }
 
+    const reducedMotion = prefersReducedMotion(
+      this.element.ownerDocument.defaultView
+    );
+
     const instant =
       isStill(this.element) ||
-      (this.items === undefined ? isReduced() : isFromKeyboard());
+      (this.items === undefined ? reducedMotion : isFromKeyboard());
 
     if (!this.measured || instant) {
       this.finishAll();
@@ -398,7 +426,7 @@ class Layout {
     }
 
     // Under reduced motion nothing moves; added children still fade in, so the change is seen.
-    if (this.items !== undefined && isReduced()) {
+    if (this.items !== undefined && reducedMotion) {
       this.fadeIn(own);
 
       return;

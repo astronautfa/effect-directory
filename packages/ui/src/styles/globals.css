@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "shadcn/tailwind.css";
 @import "./avatar.css";
+@import "./notch.css";
 @import "./attachment.css";
 @import "./editor.css";
 @import "./streaming-response.css";

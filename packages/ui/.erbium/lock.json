@@ -2,16 +2,16 @@
   "version": 1,
   "items": {
     "@erbium/styles": {
-      "revision": "d06fddb4706e5621e0b43ddc807944d8125b59f06a92e93e8ab345fbcf3b51a9",
       "files": {
-        "src/styles/attachment.css": "49e518881170702a704ee6fb8a2eb4ba464c46a46c0c6bf0e40fde58c6d15f76",
+        "src/styles/attachment.css": "4c6d0f30633ec4f0d4cb6689d8ac87640f23151d132bb73215f417d6af68f8cb",
         "src/styles/avatar.css": "c0a5f21332d5aeaf4e2c4917775f7cd53afb5ac299d25bb7952017cdd280539b",
         "src/styles/base.css": "e5219cb1b06f9e014094cafd656d1f77cab24ba7a80189df162cedab67c3c8e8",
         "src/styles/chart.css": "d221115e74cb8f5928462715646b2aace32c33b78324c1d633f096854b0e6030",
         "src/styles/editor.css": "f4536626cb12c0244e03f0e1913afef898b8816297fae72aa7be8cf3fcb97fd7",
         "src/styles/effects.css": "00f07748faba26a5c3627a7e23533eb6e7e76eb986a4acdbf57a13e6c750821d",
         "src/styles/fonts.css": "8646077195f62b072cfc7e51fdd69601ee3d8212f6446e2a5c19f1a4deb540b4",
-        "src/styles/globals.css": "e2ae582b759b30675bcf2fc354b64281f5656edbfeb828221bbf8d4a0fe0eb01",
+        "src/styles/globals.css": "0c029952b4c19ad96cd22e187531e6734658eb6230caa3be84c2480298670843",
+        "src/styles/notch.css": "5e4cad04f20406a340f03bc913e60a6531fffb578bcee718941adabd43c85d28",
         "src/styles/scrollbar.css": "4a7af6d1017d28a33f26aed7d59185cca102736209d0031f00f0eb6f88ed7760",
         "src/styles/sizing.css": "f5d8b70faacb99b9f9b06d9eaff14398440c26500f5a5ef0fd2b9cf573f034ec",
         "src/styles/streaming-response.css": "a41ea333f86ff89db1e11610ae94476d4fd88597a80253cc2a9c40d15dbdf093",
@@ -24,6 +24,7 @@
         "src/assets/fonts/Vazirmatn-OFL.txt": "17e355067c8284f47743a1ee3b1ef7ff684ff0601eda357f9353b10b3016ab31",
         "src/assets/fonts/PaperMono-OFL.txt": "ae8bcaf5a046be7e096b5710a8532cdaa5a299462e182752b805dcfa44370e4c"
       },
+      "revision": "11f674b7677d71a0b46acc16d4f9c7e5483807ac7b075e3434c696e4f0dc8d0c",
       "dependencies": [
         "easing-gradients",
         "shadcn",
@@ -129,10 +130,10 @@
       ]
     },
     "@erbium/use-predicted-intent": {
+      "revision": "815d4339622f4ae9bb803948299ad792e9bfa2ecaed6dcf29facdd02ea376aaf",
       "files": {
         "src/hooks/use-predicted-intent.ts": "56d2273cfb74addd4c9cf627fe88953ad5db968fc01be436e7c6802e4853b9dc"
       },
-      "revision": "815d4339622f4ae9bb803948299ad792e9bfa2ecaed6dcf29facdd02ea376aaf",
       "dependencies": [
         "@foresightjs/react@^5.0.0"
       ],
@@ -337,10 +338,10 @@
       "registryDependencies": []
     },
     "@erbium/dialog": {
-      "revision": "dc2fd08344c8095e5e4c82ac7ed228208590a912043d160a5bba47e94d2bff01",
       "files": {
         "src/components/dialog.tsx": "e5db19bd4d2c11c0d5a69aa99260a6bcf0ff3516fc3807c3045aef80c9f889ea"
       },
+      "revision": "dc2fd08344c8095e5e4c82ac7ed228208590a912043d160a5bba47e94d2bff01",
       "dependencies": [
         "@base-ui/react"
       ],
@@ -465,9 +466,9 @@
       ]
     },
     "@erbium/copy-to-clipboard": {
-      "revision": "fb2b6eb0ed175f448b9fe219c2a73e44fbb2ee0b9fff4771fff178cd0a284745",
+      "revision": "bf9b36551d285ebf835cd83776688ba46e41c625bcaf0311175c9a125b4a7a62",
       "files": {
-        "src/lib/copy-to-clipboard.ts": "29377a3cac707433489cd658e811a61ff8ac34d019cb226c7875b37aeb30b479"
+        "src/lib/copy-to-clipboard.ts": "f0f8e67fbda32a21bba643a52a513f6ed5864a8c2a583649826cfa2b58331ed0"
       },
       "dependencies": [],
       "devDependencies": [],
@@ -573,9 +574,9 @@
       "registryDependencies": []
     },
     "@erbium/sidebar": {
-      "revision": "dfdc181b6728c0cb3e7c9674046e8884db0e682a741dd89cc4c5605dc12acba5",
+      "revision": "2cf2b8c2450d0122458042623513c33bf5af6f801f1269741d93435ac14a85ed",
       "files": {
-        "src/components/sidebar.tsx": "1017cf4ee39dbc0dd14a627620b316ea24e3075f7dd1e05c8286ac31f90c93b4"
+        "src/components/sidebar.tsx": "496f2d4f648bbefbf6ca8054086631431582727e46a98b4e3cb06047fa0d0998"
       },
       "dependencies": [
         "@base-ui/react",
@@ -602,6 +603,7 @@
         "@erbium/sheet",
         "@erbium/tooltip",
         "@erbium/truncate",
+        "@erbium/use-event-listener",
         "@erbium/use-is-mobile",
         "@erbium/utils"
       ]
@@ -725,18 +727,19 @@
       "registryDependencies": []
     },
     "@erbium/table-of-contents": {
-      "revision": "a4e62a4a25c32dc877a90d18ca8b40125fbae4e812d883a52a1418c3e03dd97e",
+      "revision": "349fd2daa0542ab0058a1549821bfa55bfa23b31d2421ec7830b6f1421b48100",
       "files": {
-        "src/components/table-of-contents.tsx": "8eb5a4d2807470d178f3e0fe266ec42643d910ba0de59c1b0e9159127cca8d96"
+        "src/components/table-of-contents.tsx": "b090fef19962b0720929e9a718ef6045b71ee09ef149e75e2596dfff1c5f50a6"
       },
       "dependencies": [
         "@base-ui/react",
-        "@erbium-ui/react@^0.4.0",
+        "@erbium-ui/react@^0.6.0",
         "motion"
       ],
       "devDependencies": [],
       "registryDependencies": [
         "@erbium/tooltip",
+        "@erbium/use-reduced-motion",
         "@erbium/utils"
       ]
     },
@@ -763,11 +766,13 @@
       ]
     },
     "@erbium/animate-layout": {
-      "revision": "2dd5da8dd5b0af19e1302f3e3a669223289372ac06315d3df6b894d23fdb4136",
+      "revision": "cd7d0a95ead24ac5505f3f0c1d463df3c305d493b96a1aa3ccce4b3b11b10f2e",
       "files": {
-        "src/lib/animate-layout.ts": "99cdb1f95c6476ae6eb5f9c5328191a3ff41570efa60621a3d3090830be6d963"
+        "src/lib/animate-layout.ts": "58eab987d51e1a9cf4a8d1cd6dd9d9c5d2173ed56b2f0d25c819091771142e3a"
       },
-      "dependencies": [],
+      "dependencies": [
+        "@erbium-ui/react@^0.6.0"
+      ],
       "devDependencies": [],
       "registryDependencies": []
     },
@@ -864,12 +869,12 @@
       "registryDependencies": []
     },
     "@erbium/truncate": {
-      "revision": "8bf16c726fffecfcac3ca3ff179669d3df66ef5efc8d36d46d794aa7f54cfe23",
+      "revision": "9f074a5f4db50eb75699730b07beaa41b23688e7f12e3f88b4556276b72342f8",
       "files": {
         "src/components/truncate.tsx": "e40848520b6370d07a3a9f043e8257b87473c23af907e63a6b15268a4b905bb1"
       },
       "dependencies": [
-        "@erbium-ui/react@^0.4.0"
+        "@erbium-ui/react@^0.6.0"
       ],
       "devDependencies": [],
       "registryDependencies": [
@@ -910,13 +915,13 @@
       ]
     },
     "@erbium/cascader": {
-      "revision": "792cdab5f00998e8991731fc6f83788ac4d3bde9632ff562681e4a0564d0bb33",
+      "revision": "06479bf6b630b51249a18fb1ca0bb4cb30f41f5edd1810bf426a6f30e676f6f6",
       "files": {
         "src/components/cascader.tsx": "57019b2a3ae6c62e02488e6a99c8eedd05f9eceb6d3ee4aa479c24605497a338"
       },
       "dependencies": [
         "@base-ui/react",
-        "@erbium-ui/react@^0.4.0"
+        "@erbium-ui/react@^0.6.0"
       ],
       "devDependencies": [],
       "registryDependencies": [
@@ -932,12 +937,12 @@
       ]
     },
     "@erbium/filter-rules": {
-      "revision": "afbdf6f1f5acda6c69c232e66608d01540d152cbbda4519d48bf156ddd73b928",
+      "revision": "ead7ecd6ec86b67e6291aa262160090ce9e4a3e745ec72ab53cb244600296ece",
       "files": {
         "src/lib/filter-rules.ts": "f25942be5feed71cd9e543534d800aedbd61bb451a493dbd1d6bf4a256dfd941"
       },
       "dependencies": [
-        "@erbium-ui/react@^0.4.0",
+        "@erbium-ui/react@^0.6.0",
         "@erbium/icons"
       ],
       "devDependencies": [],
@@ -971,9 +976,9 @@
       ]
     },
     "@erbium/text-morph": {
-      "revision": "2f535300acb39d064eb2c214235bc8408f485dcfea4abccebc9770bc5cf4f953",
+      "revision": "41e7dc6bc82e2b76489fbc13f6a598960ed39ac3d66c742cdb470a276d04c1ad",
       "files": {
-        "src/components/text-morph.tsx": "c77cf205fdb4411aefede1c429ff065b85d0b598553d459941e1971ee0a188c4"
+        "src/components/text-morph.tsx": "5f70843004c14512dafcc1a371d80791e3c3a17f8a5bc53034b99ba6acb2f239"
       },
       "dependencies": [
         "torph"
@@ -984,19 +989,20 @@
       ]
     },
     "@erbium/number-field": {
-      "revision": "88b2f4b8da2127770a7328b45dea6eaa4a225c2861561c55a651b327ad7f9732",
+      "revision": "0e64e29efbbe5743d8384a80fa44f15743bac6628ce61ce10d0cfeef79f5a794",
       "files": {
-        "src/components/number-field.tsx": "082cd76ca29f0079ff2cb18860f6ad1a2cc7bf186288ed5ad9ed391a9c0b5f62"
+        "src/components/number-field.tsx": "ee54ed297f5c437f79a0fe0c272e18a9901072c70797d6a79d7d52f8c338de2d"
       },
       "dependencies": [
         "@base-ui/react",
-        "motion"
+        "@base-ui/utils"
       ],
       "devDependencies": [],
       "registryDependencies": [
         "@erbium/field",
         "@erbium/icon",
         "@erbium/text-morph",
+        "@erbium/use-reduced-motion",
         "@erbium/utils"
       ]
     },
@@ -1024,13 +1030,13 @@
       ]
     },
     "@erbium/filters": {
-      "revision": "019fe8a30b159989a113eaec38302c6b37033069b118b0a939d1d02913eeef48",
+      "revision": "f4a507060a35a026e11e4a0b46ab4f3909edc703941661402c7d6f174e83e805",
       "files": {
         "src/blocks/filters.tsx": "af14f4695c19d791f94f7d179945b8429af102d7eb80848ad5ce494e67d4b383"
       },
       "dependencies": [
         "@base-ui/utils",
-        "@erbium-ui/react@^0.4.0",
+        "@erbium-ui/react@^0.6.0",
         "@erbium/icons"
       ],
       "devDependencies": [],
@@ -1054,12 +1060,12 @@
       ]
     },
     "@erbium/use-filters": {
-      "revision": "a1438bba13097873f8850f1f00e7167357f5dde87c7f4f368db9266ce1cfbdee",
+      "revision": "aa37a6d2d6e2cda7986e5fa428709548c68080a71e46c7d6dfb7135c3c566b8b",
       "files": {
         "src/hooks/use-filters.ts": "69e3fb2a7e6e1f2565e3eb97efc94dfbc4826b53cc807bd8708b9977fcc72ec8"
       },
       "dependencies": [
-        "@erbium-ui/react@^0.4.0"
+        "@erbium-ui/react@^0.6.0"
       ],
       "devDependencies": [],
       "registryDependencies": [
@@ -1067,12 +1073,43 @@
       ]
     },
     "@erbium/filter-search": {
-      "revision": "3d769321f1a1ee2119070d652d0db999afbcf9a0802e71cbd88244d5a5b5b42c",
+      "revision": "b674f4840d0b084d3dfad73ed88e739ae730cbbdb14c1a1c7546386abbd045c9",
       "files": {
         "src/lib/filter-search.ts": "516713bdf884135c916916083e385d6a878781cffb4b3c2c7a20f25734ddeb6d"
       },
       "dependencies": [
-        "@erbium-ui/react@^0.4.0"
+        "@erbium-ui/react@^0.6.0"
+      ],
+      "devDependencies": [],
+      "registryDependencies": []
+    },
+    "@erbium/notch-classes": {
+      "revision": "337f22d79db0be29d4e628e59375174c17d9739fae6038ec70fa63a09a747dd6",
+      "files": {
+        "src/lib/classes/notch.ts": "30af9775eeabeb6355d32aa6b5d869a507e42e35101c8b997427be6831ab7d67"
+      },
+      "dependencies": [],
+      "devDependencies": [],
+      "registryDependencies": []
+    },
+    "@erbium/use-event-listener": {
+      "revision": "bfc9fb3ecff6ae1bfa5c4402f69955bf910d1e13e672cfb945e81181681f3be8",
+      "files": {
+        "src/hooks/use-event-listener.ts": "f2cf7e1b572173e2c4c66123e3165e27b13c93b9629515c5da14eeb39e2cef0c"
+      },
+      "dependencies": [
+        "@base-ui/utils"
+      ],
+      "devDependencies": [],
+      "registryDependencies": []
+    },
+    "@erbium/use-reduced-motion": {
+      "revision": "8ebd50cf599467c2d174551ad5e5d15b39e732ad8f56e86370af1680a5899863",
+      "files": {
+        "src/hooks/use-reduced-motion.ts": "e5385a527e30d0e9ea12c69ac2beea91beae46cf5a3f45aa40fe75607426882c"
+      },
+      "dependencies": [
+        "@erbium-ui/react@^0.6.0"
       ],
       "devDependencies": [],
       "registryDependencies": []
