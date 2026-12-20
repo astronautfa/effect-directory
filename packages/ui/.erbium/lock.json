@@ -9,7 +9,7 @@
         "src/styles/chart.css": "d221115e74cb8f5928462715646b2aace32c33b78324c1d633f096854b0e6030",
         "src/styles/editor.css": "f4536626cb12c0244e03f0e1913afef898b8816297fae72aa7be8cf3fcb97fd7",
         "src/styles/effects.css": "00f07748faba26a5c3627a7e23533eb6e7e76eb986a4acdbf57a13e6c750821d",
-        "src/styles/fonts.css": "8646077195f62b072cfc7e51fdd69601ee3d8212f6446e2a5c19f1a4deb540b4",
+        "src/styles/fonts.css": "fdf287a4a29a60bc67619c1e4c41ab935c900c2744ccce7e64a2f3b5cf338e5e",
         "src/styles/globals.css": "0c029952b4c19ad96cd22e187531e6734658eb6230caa3be84c2480298670843",
         "src/styles/notch.css": "5e4cad04f20406a340f03bc913e60a6531fffb578bcee718941adabd43c85d28",
         "src/styles/scrollbar.css": "4a7af6d1017d28a33f26aed7d59185cca102736209d0031f00f0eb6f88ed7760",
@@ -26,6 +26,7 @@
       },
       "revision": "11f674b7677d71a0b46acc16d4f9c7e5483807ac7b075e3434c696e4f0dc8d0c",
       "dependencies": [
+        "@erbium-ui/fonts@^0.1.0",
         "easing-gradients",
         "shadcn",
         "shadow-plugin",

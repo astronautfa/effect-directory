@@ -1,0 +1,2 @@
+/* Self-hosted font faces and licenses live in @erbium-ui/fonts. */
+@import "@erbium-ui/fonts/fonts.css";
