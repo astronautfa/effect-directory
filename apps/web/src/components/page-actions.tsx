@@ -1,12 +1,5 @@
 /** The ways to take a page elsewhere: as Markdown, or to edit it. */
-import {
-  CopyButton,
-  CopyButtonIcon,
-  CopyButtonLabel,
-  CopyButtonLabelCopied,
-  CopyButtonLabelError,
-  CopyButtonLabelIdle,
-} from "@effect-directory/ui/blocks/copy-button";
+import { CopyButton } from "@effect-directory/ui/blocks/copy-button";
 import { Icon } from "@effect-directory/ui/components/icon";
 import { TargetLink } from "@effect-directory/ui/components/link";
 import { buttonVariants } from "@effect-directory/ui/lib/classes/button";
@@ -35,13 +28,14 @@ export const CopyMarkdown = ({ href }: { readonly href: string }) => {
   }, [href]);
 
   return (
-    <CopyButton size="sm" value={markdown} variant="ghost">
-      <CopyButtonIcon />
-      <CopyButtonLabel>
-        <CopyButtonLabelIdle>Copy page</CopyButtonLabelIdle>
-        <CopyButtonLabelCopied>Copied</CopyButtonLabelCopied>
-        <CopyButtonLabelError>Failed</CopyButtonLabelError>
-      </CopyButtonLabel>
+    <CopyButton
+      errorLabel="Failed"
+      size="sm"
+      successLabel="Copied"
+      value={markdown}
+      variant="ghost"
+    >
+      Copy page
     </CopyButton>
   );
 };
