@@ -139,7 +139,8 @@ const fieldVariants = cva(
  * exposes `name`, `invalid`, `dirty`, `touched` and `disabled`. Set `required`
  * to mark the field label. Inside TanStack Form, `field.Field` binds the
  * name and validation state to the surrounding `form.AppField`. The field eases
- * to its new height when an error or other content changes it.
+ * to its new height when an error or other content changes it; a control that
+ * resizes itself, such as a textarea or a composer, does so at once.
  */
 const Field = ({
   className,

@@ -5,16 +5,19 @@ import { prefersReducedMotion } from "@erbium-ui/react/reduced-motion";
  * design system moves the same way. Two ref callbacks share one engine:
  *
  * - `animateHeight` eases an element's size when anything inside it changes it, clipping what has
- *   not been revealed yet: a field growing an error, a form changing step.
+ *   not been revealed yet: a field growing an error, a form changing step. A control inside it that
+ *   changes size itself, such as a textarea taking another line, lands at once.
  * - `animateItems` animates the element's own children as they come and go. An added child fades
  *   in where it lands, a removed one fades out where it was, the others slide to their new places,
  *   and the element's size eases with them. `animateLayout({ items: "pop" })` scales children in
- *   and out instead, for chips and attachments.
+ *   and out instead, for chips and attachments, and `"collapse"` folds a removed child of a row
+ *   down to nothing as the others close in behind it, for tabs. An added one shows at once: a new
+ *   tab is already the selected one, and hiding it even briefly reads as a blink.
  *
  * Use them as refs, `ref={animateItems}`, or merge them with other refs. Only changes made after
  * the element mounts animate, so a page never animates in as it loads. Children added together
- * enter one after another. A change a key made lands at once, since keys repeat all day. Under
- * reduced motion nothing moves and added children only fade in. Nothing animates in a hidden tab
+ * enter one after another. A change made by typing, such as filtering a list, lands at once, since
+ * keys repeat all day; popped items also skip Enter, which adds a chip. Under reduced motion nothing moves and added children only fade in. Nothing animates in a hidden tab
  * or inside a region marked `aria-busy`, where a skeleton owns the reveal. An element nested in
  * another animated one animates itself; the outer one leaves it be.
  *
@@ -25,7 +28,7 @@ import { prefersReducedMotion } from "@erbium-ui/react/reduced-motion";
  * themselves, so leave those unanimated.
  */
 
-type Enter = "fade" | "pop";
+type Enter = "collapse" | "fade" | "pop";
 
 interface AnimateLayoutOptions {
   /** Animate the element's children as they are added, removed and moved, not only its size. */
@@ -94,28 +97,73 @@ const readMotion = () => {
 // How small an entering or leaving child gets: never from nothing, so it reads as the same thing
 // arriving. And how much of the move an entering one waits, so the children it lands among have
 // mostly made room before it shows.
-const enterScale: Record<Enter, string> = { fade: "0.98", pop: "0.95" };
+const enterScale: Record<Enter, string> = {
+  collapse: "0.98",
+  fade: "0.98",
+  pop: "0.95",
+};
+
 const enterHold = 0.5;
+
+// How far past the room it has a growing list still shows, for the rings and shadows of its children.
+// No more than the smallest gap, `--space-tight`, so it never reaches what comes after the list.
+const listSlack = 4;
 
 // Children added together enter one after another, each a little sooner after the last, and all
 // within 150ms: 0, 30, 54, 73, 88ms and on.
 const staggerOf = (index: number) => 150 * (1 - 0.8 ** index);
 
-// What the person did last, so a change a key made lands at once. A key repeated all day, such
-// as Enter adding a chip or Backspace removing one, should never wait on an animation.
-let lastInput = { at: Number.NEGATIVE_INFINITY, keyboard: false };
+// What the person did last. A key repeated all day, such as a letter filtering a list or Backspace
+// removing a chip, should never wait on an animation. A key that presses something, such as Enter
+// sending a prompt, is a click by other means.
+interface Input {
+  at: number;
+  kind: "pointer" | "press" | "typing";
+}
 
-const noteInput = (keyboard: boolean) => () => {
-  lastInput = { at: performance.now(), keyboard };
+let lastInput: Input = {
+  at: Number.NEGATIVE_INFINITY,
+  kind: "pointer",
+};
+
+const noteInput = (kind: Input["kind"]) => {
+  lastInput = { at: performance.now(), kind };
+};
+
+// A space typed in a field is text; elsewhere it presses what has focus.
+const isPress = ({ key, repeat, target }: KeyboardEvent) => {
+  if (repeat || key !== " ") {
+    return !repeat && key === "Enter";
+  }
+
+  return (
+    target instanceof Element &&
+    target.closest("input, textarea, [contenteditable]") === null
+  );
 };
 
 const listenForInput = () => {
-  document.addEventListener("keydown", noteInput(true), { capture: true });
-  document.addEventListener("pointerdown", noteInput(false), { capture: true });
+  document.addEventListener(
+    "keydown",
+    (event) => {
+      noteInput(isPress(event) ? "press" : "typing");
+    },
+    { capture: true }
+  );
+  document.addEventListener(
+    "pointerdown",
+    () => {
+      noteInput("pointer");
+    },
+    { capture: true }
+  );
 };
 
-const isFromKeyboard = () =>
-  lastInput.keyboard && performance.now() - lastInput.at < 150;
+// Enter adds chip after chip, so popped items take it as typing; rows arrive one at a time.
+const isTyped = (items: Enter) =>
+  performance.now() - lastInput.at < 150 &&
+  (lastInput.kind === "typing" ||
+    (lastInput.kind === "press" && items === "pop"));
 
 const isStill = (element: Element) =>
   document.visibilityState === "hidden" ||
@@ -144,6 +192,31 @@ const marginsOf = (element: Element): Point => {
     y: pixels(style.marginBlockEnd),
   };
 };
+
+// Controls that size themselves to what is put in them. A frame around one, with a toolbar or chips,
+// marks itself with `data-self-sizing` so it counts as a whole.
+const selfSizing = "textarea, [contenteditable], [data-self-sizing]";
+
+// The outermost self-sizing controls on show inside the element, with their sizes.
+const controlsOf = (element: Element) => {
+  const controls = new Map<Element, Size>();
+
+  for (const control of element.querySelectorAll(selfSizing)) {
+    const outer = control.parentElement?.closest(selfSizing) ?? element;
+    const size = sizeOf(control);
+
+    // One shown or hidden as a whole is the element's change, not the control's.
+    if ((outer === element || !element.contains(outer)) && size.height !== 0) {
+      controls.set(control, size);
+    }
+  }
+
+  return controls;
+};
+
+// The part of `change` that `own` accounts for: never more than it, nor against it.
+const shareOf = (change: number, own: number) =>
+  Math.min(Math.max(own, Math.min(change, 0)), Math.max(change, 0));
 
 const isChild = (node: Node): node is Child =>
   node instanceof HTMLElement || node instanceof SVGElement;
@@ -247,7 +320,9 @@ class Layout {
   measured = false;
   size: Size = { height: 0, width: 0 };
   places = new Map<Element, Place>();
-  resizing: Animation[] = [];
+  // Measured together with `size`, so the two always describe the same moment.
+  controls = new Map<Element, Size>();
+  resizing: Animation | null = null;
   readonly moving = new Map<Element, Animation>();
   readonly entering = new Map<Element, Animation>();
   readonly exits = new Set<Animation>();
@@ -292,8 +367,9 @@ class Layout {
     this.mutations.disconnect();
     this.resumeSnapping();
 
+    this.resizing?.cancel();
+
     for (const animation of [
-      ...this.resizing,
       ...this.moving.values(),
       ...this.entering.values(),
     ]) {
@@ -347,7 +423,7 @@ class Layout {
   // while nothing moves: an animation draws things away from where layout put them.
   isBusy() {
     return (
-      this.resizing.length > 0 || this.moving.size > 0 || this.entering.size > 0
+      this.resizing !== null || this.moving.size > 0 || this.entering.size > 0
     );
   }
 
@@ -360,7 +436,9 @@ class Layout {
     this.measured = true;
     this.size = sizeOf(this.element);
 
-    if (this.items !== undefined) {
+    if (this.items === undefined) {
+      this.controls = controlsOf(this.element);
+    } else {
       this.places = this.placesOf();
     }
 
@@ -417,7 +495,7 @@ class Layout {
 
     const instant =
       isStill(this.element) ||
-      (this.items === undefined ? reducedMotion : isFromKeyboard());
+      (this.items === undefined ? reducedMotion : isTyped(this.items));
 
     if (!this.measured || instant) {
       this.finishAll();
@@ -427,7 +505,11 @@ class Layout {
 
     // Under reduced motion nothing moves; added children still fade in, so the change is seen.
     if (this.items !== undefined && reducedMotion) {
-      this.fadeIn(own);
+      if (this.items === "collapse") {
+        this.finishAll();
+      } else {
+        this.fadeIn(own);
+      }
 
       return;
     }
@@ -441,12 +523,23 @@ class Layout {
     const to = sizeOf(this.element);
 
     if (this.items === undefined) {
+      const controls = controlsOf(this.element);
+
       // A field shown or hidden as a whole appears at once, like any other element.
       if (from.height !== 0 && to.height !== 0) {
-        this.resize(from, to);
+        const landed = this.landedBy(controls, to);
+
+        this.resize(
+          {
+            height: from.height + landed.height,
+            width: from.width + landed.width,
+          },
+          to
+        );
       }
 
       this.size = to;
+      this.controls = controls;
 
       return;
     }
@@ -469,6 +562,27 @@ class Layout {
     }
   }
 
+  // How much of the change in size since the last measurement the controls made themselves. Easing
+  // that would clip what sits at a control's end, such as a composer's toolbar, and move the
+  // control after the text in it.
+  landedBy(controls: Map<Element, Size>, to: Size): Size {
+    const own = { height: 0, width: 0 };
+
+    for (const [control, size] of controls) {
+      const before = this.controls.get(control);
+
+      if (before) {
+        own.height += size.height - before.height;
+        own.width += size.width - before.width;
+      }
+    }
+
+    return {
+      height: shareOf(to.height - this.size.height, own.height),
+      width: shareOf(to.width - this.size.width, own.width),
+    };
+  }
+
   fadeIn(records: MutationRecord[]) {
     this.finishAll();
 
@@ -478,7 +592,7 @@ class Layout {
       for (const node of record.addedNodes) {
         if (isChild(node) && node.parentNode === this.element) {
           this.resizes.observe(node);
-          node.animate([{ opacity: 0 }, { opacity: 1 }], {
+          node.animate([{ opacity: 0 }], {
             duration: exit,
             easing: out,
           });
@@ -487,12 +601,20 @@ class Layout {
     }
   }
 
+  // Lands everything now. The finish events come a frame later, and in a hidden tab not at all, so
+  // it measures without them; otherwise the next change would start from an old size.
   finishAll() {
-    for (const animation of [
-      ...this.resizing,
+    const animations = [
+      ...(this.resizing ? [this.resizing] : []),
       ...this.moving.values(),
       ...this.entering.values(),
-    ]) {
+    ];
+
+    this.resizing = null;
+    this.moving.clear();
+    this.entering.clear();
+
+    for (const animation of animations) {
       animation.finish();
     }
 
@@ -509,11 +631,8 @@ class Layout {
       offsets.set(child, translateOf(child));
     }
 
-    for (const animation of this.resizing) {
-      animation.cancel();
-    }
-
-    this.resizing = [];
+    this.resizing?.cancel();
+    this.resizing = null;
 
     // The margin the resize held past the element's own is what it still looked bigger by.
     const base = marginsOf(this.element);
@@ -539,8 +658,16 @@ class Layout {
     return { offsets, size };
   }
 
+  // How what stays gets to its new place. A fold starts fast, and what follows it keeps to its
+  // curve, or a gap would open between them.
+  curve() {
+    const { out, travel } = readMotion();
+
+    return this.items === "collapse" ? out : travel;
+  }
+
   resize(from: Size, to: Size) {
-    const { move, travel } = readMotion();
+    const { move } = readMotion();
     const by = { x: from.width - to.width, y: from.height - to.height };
 
     if (!differs(by.x, 0) && !differs(by.y, 0)) {
@@ -548,50 +675,56 @@ class Layout {
     }
 
     const { element } = this;
-    const timing = { duration: move, easing: travel };
+    const own = marginsOf(element);
 
     // The element takes its new size at once, so nothing inside it is squeezed or stretched. A
     // margin past its own holds its old size for what is around it, then lets go.
-    // oxlint-disable-next-line react-doctor/no-layout-property-animation -- the space around the element is what changes; a transform would not move the content around it.
-    const margin = element.animate(
-      [
-        { marginBlockEnd: `${by.y}px`, marginInlineEnd: `${by.x}px` },
-        { marginBlockEnd: "0px", marginInlineEnd: "0px" },
-      ],
-      { ...timing, composite: "add" }
-    );
+    const held: Keyframe = {
+      marginBlockEnd: `${own.y + by.y}px`,
+      marginInlineEnd: `${own.x + by.x}px`,
+    };
 
-    this.resizing = [margin];
-    this.track(margin, () => {
-      if (this.resizing.includes(margin)) {
-        this.resizing = [];
-      }
-    });
+    const released: Keyframe = {
+      marginBlockEnd: `${own.y}px`,
+      marginInlineEnd: `${own.x}px`,
+    };
 
-    // What it grew by shows as the margin lets go. The other edges stay unclipped, for focus
-    // rings, halos and shadows. A list is not clipped: its new children stay hidden until there is
-    // room, and the rest slide on the curve the space around them eases on, so a clip would only
-    // cut through them.
-    const grew = { x: Math.max(0, -by.x), y: Math.max(0, -by.y) };
+    // What it grew by shows only as the margin lets go, or it would be drawn over what comes after
+    // the element. The other edges stay unclipped, for focus rings, halos and shadows. A list's
+    // children slide within the same edge, so it clips only past them, and only at its block end.
+    const isList = this.items !== undefined;
+    const grew = { x: isList ? 0 : Math.max(0, -by.x), y: Math.max(0, -by.y) };
 
-    if (this.items === undefined && (grew.x > 0 || grew.y > 0)) {
+    if (grew.x > 0 || grew.y > 0) {
       const rtl = getComputedStyle(element).direction === "rtl";
+      const slack = isList ? listSlack : 0;
 
       const edges = (y: number, x: number) => {
         const open = "-100vmax";
-        const bottom = grew.y > 0 ? `${y}px` : open;
+        const bottom = grew.y > 0 ? `${y - slack}px` : open;
         const end = grew.x > 0 ? `${x}px` : open;
 
         return `inset(${open} ${rtl ? open : end} ${bottom} ${rtl ? end : open})`;
       };
 
-      this.resizing.push(
-        element.animate(
-          [{ clipPath: edges(grew.y, grew.x) }, { clipPath: edges(0, 0) }],
-          timing
-        )
-      );
+      held.clipPath = edges(grew.y, grew.x);
+      released.clipPath = edges(0, 0);
     }
+
+    // One animation moves both. A margin animates with layout and a clip may not, so on their own
+    // a busy frame would leave the margin behind and show what there is no room for yet.
+    // oxlint-disable-next-line react-doctor/no-layout-property-animation -- the space around the element is what changes; a transform would not move the content around it.
+    const animation = element.animate([held, released], {
+      duration: move,
+      easing: this.curve(),
+    });
+
+    this.resizing = animation;
+    this.track(animation, () => {
+      if (this.resizing === animation) {
+        this.resizing = null;
+      }
+    });
 
     return true;
   }
@@ -651,7 +784,10 @@ class Layout {
       const start = before.get(child);
 
       if (!start) {
-        if (this.enter(child, place, kind, staggerOf(entered))) {
+        if (
+          kind !== "collapse" &&
+          this.enter(child, place, kind, staggerOf(entered))
+        ) {
           entered += 1;
         }
 
@@ -688,18 +824,13 @@ class Layout {
     const scale = enterScale[kind];
     const hold = move * enterHold;
 
-    const animation = child.animate(
-      [
-        { opacity: 0, scale },
-        { opacity: 1, scale: "1" },
-      ],
-      {
-        delay: hold + stagger,
-        duration: move - hold,
-        easing: out,
-        fill: "backwards",
-      }
-    );
+    // With no end keyframe it arrives at its own opacity, which a disabled row has less of.
+    const animation = child.animate([{ opacity: 0, scale }], {
+      delay: hold + stagger,
+      duration: move - hold,
+      easing: out,
+      fill: "backwards",
+    });
 
     this.entering.set(child, animation);
     this.track(animation, () => {
@@ -710,11 +841,11 @@ class Layout {
   }
 
   slide(child: Element, by: Point) {
-    const { move, travel } = readMotion();
+    const { move } = readMotion();
 
     const animation = child.animate(
       [{ translate: `${by.x}px ${by.y}px` }, { translate: "0px 0px" }],
-      { composite: "add", duration: move, easing: travel }
+      { composite: "add", duration: move, easing: this.curve() }
     );
 
     this.moving.set(child, animation);
@@ -728,12 +859,11 @@ class Layout {
   // Puts a removed child back where it was, out of flow, while it fades out.
   leave(child: Child, place: Place, next: Node | null, kind: Enter) {
     const entry = this.entering.get(child);
-    const opacity = entry?.effect?.getComputedTiming().progress ?? 1;
-
-    entry?.cancel();
     this.entering.delete(child);
 
     if (!isOnScreen(this.onScreen(place))) {
+      entry?.cancel();
+
       return;
     }
 
@@ -764,6 +894,10 @@ class Layout {
       element.append(child);
     }
 
+    // It leaves from the opacity it was drawn at, even partway through entering.
+    const { opacity } = getComputedStyle(child);
+    entry?.cancel();
+
     // Wherever its containing block is, move it by what it is off by.
     const at = child.getBoundingClientRect();
     const target = this.onScreen(place);
@@ -771,21 +905,62 @@ class Layout {
     child.style.left = `${target.x - at.left}px`;
     child.style.top = `${target.y - at.top}px`;
 
-    const { exit, out } = readMotion();
+    const { exit, move, out } = readMotion();
 
-    const animation = child.animate(
-      [
-        { opacity, scale: "1" },
-        { opacity: 0, scale: enterScale[kind] },
-      ],
-      { duration: exit, easing: out, fill: "forwards" }
-    );
+    const animation =
+      kind === "collapse"
+        ? this.fold(child, place, opacity, move, out)
+        : child.animate(
+            [
+              { opacity, scale: "1" },
+              { opacity: 0, scale: enterScale[kind] },
+            ],
+            { duration: exit, easing: out, fill: "forwards" }
+          );
 
     this.exits.add(animation);
     animation.addEventListener("finish", () => {
       this.exits.delete(animation);
       child.remove();
     });
+  }
+
+  // Narrows a leaving child to nothing towards its start edge, blurring as it goes.
+  fold(
+    child: Child,
+    { width }: Place,
+    opacity: string,
+    duration: number,
+    easing: string
+  ) {
+    const rtl = getComputedStyle(this.element).direction === "rtl";
+
+    // A minimum width or the content would hold it open.
+    child.style.minWidth = "0px";
+    child.style.overflow = "hidden";
+    child.style.transformOrigin = rtl ? "bottom right" : "bottom left";
+
+    // Its left edge is where it is placed, so from the right it also moves over as it narrows.
+    return child.animate(
+      [
+        {
+          opacity,
+          filter: "blur(0px)",
+          scale: "1",
+          translate: "0px 0px",
+          width: `${width}px`,
+        },
+        {
+          filter: "blur(2px)",
+          opacity: 0,
+          paddingInline: "0px",
+          scale: "0.9",
+          translate: `${rtl ? width : 0}px 0px`,
+          width: "0px",
+        },
+      ],
+      { duration, easing, fill: "forwards" }
+    );
   }
 }
 

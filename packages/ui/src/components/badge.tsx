@@ -9,6 +9,31 @@ import { cn } from "@effect-directory/ui/lib/erbium-utils";
 import { Icon } from "@effect-directory/ui/components/icon";
 import { Spinner } from "@effect-directory/ui/components/spinner";
 
+const badgeTones = {
+  default: "surface-fill-primary text-primary-foreground",
+  error: "surface-tint-error-soft text-error-soft-foreground",
+  ghost: "surface-flat hover:text-foreground",
+  "ghost-error": "surface-ghost-error-soft text-error-soft-foreground",
+  "ghost-info": "surface-ghost-info-soft text-info-soft-foreground",
+  "ghost-success": "surface-ghost-success-soft text-success-soft-foreground",
+  "ghost-warning": "surface-ghost-warning-soft text-warning-soft-foreground",
+  info: "surface-tint-info-soft text-info-soft-foreground",
+  link: "text-link underline-offset-4 hover:underline",
+  outline: "surface-control text-foreground",
+  secondary: "surface-flat bg-secondary text-secondary-foreground",
+  success: "surface-tint-success-soft text-success-soft-foreground",
+  "tag-blue": "surface-tag-blue text-tag-blue",
+  "tag-cyan": "surface-tag-cyan text-tag-cyan",
+  "tag-gray": "surface-tag-gray text-tag-gray",
+  "tag-green": "surface-tag-green text-tag-green",
+  "tag-magenta": "surface-tag-magenta text-tag-magenta",
+  "tag-orange": "surface-tag-orange text-tag-orange",
+  "tag-purple": "surface-tag-purple text-tag-purple",
+  "tag-red": "surface-tag-red text-tag-red",
+  "tag-yellow": "surface-tag-yellow text-tag-yellow-foreground",
+  warning: "surface-tint-warning-soft text-warning-soft-foreground",
+};
+
 const badgeVariants = cva(
   "group/badge inline-flex min-h-badge w-fit shrink-0 items-center justify-center gap-tight overflow-hidden rounded-4xl border border-transparent px-2 py-0 text-control-sm whitespace-nowrap transition-button has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 *:data-[slot=spinner]:order-first **:data-[slot=spinner]:pointer-events-none **:data-[slot=spinner]:size-3! [&>svg]:pointer-events-none [&>svg]:size-3!",
   {
@@ -16,32 +41,7 @@ const badgeVariants = cva(
       variant: "default",
     },
     variants: {
-      variant: {
-        default: "surface-fill-primary text-primary-foreground",
-        error: "surface-tint-error-soft text-error-soft-foreground",
-        ghost: "surface-flat hover:text-foreground",
-        "ghost-error": "surface-ghost-error-soft text-error-soft-foreground",
-        "ghost-info": "surface-ghost-info-soft text-info-soft-foreground",
-        "ghost-success":
-          "surface-ghost-success-soft text-success-soft-foreground",
-        "ghost-warning":
-          "surface-ghost-warning-soft text-warning-soft-foreground",
-        info: "surface-tint-info-soft text-info-soft-foreground",
-        link: "text-link underline-offset-4 hover:underline",
-        outline: "surface-control text-foreground",
-        secondary: "surface-flat bg-secondary text-secondary-foreground",
-        success: "surface-tint-success-soft text-success-soft-foreground",
-        "tag-blue": "surface-tag-blue text-tag-blue",
-        "tag-cyan": "surface-tag-cyan text-tag-cyan",
-        "tag-gray": "surface-tag-gray text-tag-gray",
-        "tag-green": "surface-tag-green text-tag-green",
-        "tag-magenta": "surface-tag-magenta text-tag-magenta",
-        "tag-orange": "surface-tag-orange text-tag-orange",
-        "tag-purple": "surface-tag-purple text-tag-purple",
-        "tag-red": "surface-tag-red text-tag-red",
-        "tag-yellow": "surface-tag-yellow text-tag-yellow-foreground",
-        warning: "surface-tint-warning-soft text-warning-soft-foreground",
-      },
+      variant: badgeTones,
     },
   }
 );
@@ -110,4 +110,4 @@ const Badge = ({
   });
 };
 
-export { Badge, badgeVariants };
+export { Badge, badgeTones, badgeVariants };

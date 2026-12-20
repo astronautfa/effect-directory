@@ -367,7 +367,9 @@ const sidebarContainerVariants = cva(
         // The inset gap already spaces the panel from the viewport and the page, so its
         // sections add no inline padding of their own and rows line up with the page's edges.
         // The gap is padding on `sidebar-inner`, the element that clips, so a focus ring or a
-        // shadow around a full-width control has the gap to draw in.
+        // shadow around a full-width control has the gap to draw in. It paints no background
+        // there: the page's rim is a shadow just outside its box, under this panel, and the root
+        // already fills the frame with the sidebar colour.
         inset:
           "[--sidebar-section-inset:0px] group-data-[collapsible=icon]/sidebar:w-[calc(var(--control-height-large)+2*var(--sidebar-inset-gap))]",
         sidebar:
@@ -468,7 +470,7 @@ const SidebarPanel = ({
       >
         <div
           data-slot="sidebar-inner"
-          className="flex size-full flex-col overflow-hidden bg-sidebar group-data-[variant=inset]/sidebar:p-(--sidebar-inset-gap)"
+          className="flex size-full flex-col overflow-hidden bg-sidebar group-data-[variant=inset]/sidebar:bg-transparent group-data-[variant=inset]/sidebar:p-(--sidebar-inset-gap)"
         >
           {children}
         </div>
@@ -1160,7 +1162,8 @@ const useClosePreviewOnScroll = (
 /**
  * The scrolling navigation landmark between the header and the footer. It keeps the current
  * page's row in view, and its rows share one tooltip delay, so moving down the icons of a
- * collapsed panel shows each label at once. Its rows also share one preview card.
+ * collapsed panel shows each label at once. Its rows also share one preview card. Sections added
+ * or removed after it mounts animate, as rows do in a `SidebarList`.
  */
 const SidebarNav = ({
   label,
@@ -1198,7 +1201,7 @@ const SidebarNav = ({
       className="min-h-0 flex-1"
       // The scroll padding is as deep as the fade, so a row scrolled to by a navigation or by
       // keyboard focus stops clear of it. A fixed depth resolves to pixels for `revealRow`.
-      viewportClassName="overflow-x-hidden! [--scroll-fade-size:--spacing(10)] scroll-py-(--scroll-fade-size)"
+      viewportClassName="overflow-x-hidden! scroll-fade-10 scroll-py-(--scroll-fade-size)"
       viewportRender={
         <div
           data-slot="sidebar-nav-viewport"
@@ -1210,13 +1213,14 @@ const SidebarNav = ({
       scrollbar="thin"
       scrollRestorationId={scrollRestorationId}
     >
-      <TooltipProvider>
+      {/* The collapsed rail has no labels, so its tooltips open at once. */}
+      <TooltipProvider delay={0}>
         {/* The mobile sheet fills the screen, leaving a preview nowhere to show. */}
         <SidebarPreviewContext
           value={frame?.isMobile === true ? null : preview}
         >
           <nav
-            ref={nav}
+            ref={useMergedRefs(nav, animateItems)}
             data-slot="sidebar-nav"
             aria-label={label}
             className={cn("flex flex-col", className)}
@@ -1330,7 +1334,7 @@ const SidebarSectionAction = ({
     props: mergeProps<"button">(
       {
         className: cn(
-          "touch-target absolute inset-e-[calc(var(--sidebar-section-inset,var(--space-related))+--spacing(1))] top-2 flex size-6 items-center justify-center rounded-md text-muted-foreground outline-hidden focus-inset transition-opacity duration-ui ease-ui-out group-data-[collapsible=icon]/sidebar:hidden hover:bg-sidebar-accent hover:text-sidebar-accent-foreground engaged:opacity-100 hover-capable:opacity-0 hover-capable:group-hover/sidebar-section:opacity-100 hover-capable:focus-visible:opacity-100 [&>svg]:size-3.5 [&>svg]:shrink-0",
+          "touch-target absolute inset-e-[calc(var(--sidebar-section-inset,var(--space-related))+(--spacing(1)))] top-2 flex size-6 items-center justify-center rounded-md text-muted-foreground outline-hidden focus-inset transition-opacity duration-ui ease-ui-out group-data-[collapsible=icon]/sidebar:hidden hover:bg-sidebar-accent hover:text-sidebar-accent-foreground engaged:opacity-100 hover-capable:opacity-0 hover-capable:group-hover/sidebar-section:opacity-100 hover-capable:focus-visible:opacity-100 [&>svg]:size-3.5 [&>svg]:shrink-0",
           className
         ),
         type: "button",
@@ -1497,8 +1501,12 @@ const selectContextMenu = (slots: SidebarItemSlots) =>
   slots.contextMenu ?? slots.menu;
 
 const menuMode = (slot: SidebarItemMenuSlot | undefined) => {
-  if (slot === undefined || slot.disabled) {
-    return "off";
+  if (slot === undefined) {
+    return "none";
+  }
+
+  if (slot.disabled) {
+    return "disabled";
   }
 
   return slot.searchable ? "searchable" : "on";
@@ -1563,7 +1571,7 @@ const sidebarItemClassName = cn(
   "has-[[data-sidebar-primary]:active]:bg-sidebar-accent-pressed",
   "has-[[data-sidebar-primary][aria-current=page]]:bg-sidebar-accent-pressed has-[[data-sidebar-primary][aria-current=page]]:text-sidebar-primary has-[[data-sidebar-primary][aria-current=true]]:bg-sidebar-accent-pressed has-[[data-sidebar-primary][aria-current=true]]:text-sidebar-primary",
   "has-[[data-sidebar-primary]:focus-visible]:outline-2",
-  "has-[[data-sidebar-primary]:disabled]:opacity-50 has-[[data-sidebar-primary][aria-disabled=true]]:opacity-50",
+  "transition-opacity duration-ui ease-ui-out has-[[data-sidebar-primary]:disabled]:opacity-50 has-[[data-sidebar-primary][aria-disabled=true]]:opacity-50",
   // Trailing controls keep their distance from the row's end through its padding. Base UI
   // mounts focus guards beside an open menu's trigger, so `:last-child` would not hold.
   "has-data-sidebar-float:pe-1",
@@ -1630,11 +1638,13 @@ const SidebarItem = ({
   return (
     <SidebarItemContext value={context}>
       {/* Base UI treats a menu inside a context menu's trigger as the context menu's own, so
-          a row without a context menu renders none: a menu in the row works as anywhere. */}
-      {contextMenu === "off" ? (
+          a row without a context menu renders none: a menu in the row works as anywhere. A
+          disabled one stays, so turning it on keeps the row's element. */}
+      {contextMenu === "none" ? (
         <li {...rowProps}>{children}</li>
       ) : (
         <ContextMenu
+          disabled={contextMenu === "disabled"}
           searchable={contextMenu === "searchable"}
           onOpenChange={closePreview}
         >
@@ -1646,7 +1656,7 @@ const SidebarItem = ({
           </ContextMenuContent>
         </ContextMenu>
       )}
-      {menu !== "off" && (
+      {(menu === "on" || menu === "searchable") && (
         <Menu
           handle={menuHandle}
           searchable={menu === "searchable"}
@@ -1666,7 +1676,7 @@ const SidebarItem = ({
  * activates it. It never narrows below the icon panel's square, so while the panel's width animates the
  * badge and trailing controls slide under the panel's edge instead of squeezing the icon. While a trailing control floats over its end, the end fades out under it.
  */
-const sidebarPrimaryClassName = `flex min-h-control min-w-control-lg flex-1 items-center gap-tight self-stretch overflow-hidden rounded-[inherit] ${sidebarItemPadding} py-0.5 text-start outline-hidden after:absolute after:inset-0 after:rounded-[inherit] disabled:pointer-events-none aria-disabled:pointer-events-none hover-capable:sidebar-item-revealed:truncate-fade hover-capable:sidebar-item-revealed:[--truncate-fade-size:calc(var(--sidebar-item-floats)+--spacing(4))] [&>svg]:shrink-0 [&>svg:not([class*='size-'])]:size-3.5`;
+const sidebarPrimaryClassName = `flex min-h-control min-w-control-lg flex-1 items-center gap-tight self-stretch overflow-hidden rounded-[inherit] ${sidebarItemPadding} py-0.5 text-start outline-hidden after:absolute after:inset-0 after:rounded-[inherit] disabled:pointer-events-none aria-disabled:pointer-events-none hover-capable:sidebar-item-revealed:truncate-fade hover-capable:sidebar-item-revealed:[--truncate-fade-size:calc(var(--sidebar-item-floats)+(--spacing(4)))] [&>svg]:shrink-0 [&>svg:not([class*='size-'])]:size-3.5`;
 
 // Spread rather than written into a props literal, where a hyphenated key would not type.
 const primaryAttributes = { "data-sidebar-primary": "" };
@@ -1712,7 +1722,7 @@ const sidebarPrimarySizeClassName = {
   default: "",
   // An even inset around the mark, which eases to none in a collapsed icon panel, where the
   // mark fills the row's square.
-  lg: "p-1 transition-[padding] duration-panel ease-ui-out group-data-[collapsible=icon]/sidebar:p-0 motion-reduce:transition-none [&>[data-slot=avatar]]:size-8",
+  lg: "p-1 transition-step duration-panel ease-ui-out group-data-[collapsible=icon]/sidebar:p-0 motion-reduce:transition-none *:data-[slot=avatar]:size-8",
 } as const;
 
 type SidebarItemLinkProps = HrefTargetProps &
@@ -1897,7 +1907,10 @@ interface SidebarItemMenuProps extends Omit<
   label?: string;
 }
 
-/** The row's "More actions" button and the menu it opens. */
+/**
+ * The row's "More actions" button and the menu it opens. For a row whose actions aren't ready,
+ * render it `disabled` rather than leave it out, so the row keeps its element once they are.
+ */
 const SidebarItemMenu = ({
   children,
   searchable = false,
@@ -2102,8 +2115,8 @@ const SidebarView = ({
         inert={!active}
         className={cn(
           "flex min-h-0 flex-1 flex-col duration-panel ease-ui-out motion-reduce:animate-none",
-          "[[data-direction=forward]>&]:animate-in [[data-direction=forward]>&]:fade-in-0 [[data-direction=forward]>&]:slide-in-from-end-6",
-          "[[data-direction=back]>&]:animate-in [[data-direction=back]>&]:fade-in-0 [[data-direction=back]>&]:slide-in-from-start-6",
+          "[[data-direction=forward]>&]:animate-in [[data-direction=forward]>&]:slide-in-from-end-6 [[data-direction=forward]>&]:fade-in-0",
+          "[[data-direction=back]>&]:animate-in [[data-direction=back]>&]:slide-in-from-start-6 [[data-direction=back]>&]:fade-in-0",
           className
         )}
         {...props}

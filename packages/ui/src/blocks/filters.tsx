@@ -43,6 +43,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@effect-directory/ui/components/popover";
 import { Separator } from "@effect-directory/ui/components/separator";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@effect-directory/ui/components/tooltip";
+import { Truncate } from "@effect-directory/ui/components/truncate";
 import { animateLayout } from "@effect-directory/ui/lib/animate-layout";
 import type { FilterField, Filters } from "@effect-directory/ui/lib/filter-rules";
 import { cn } from "@effect-directory/ui/lib/erbium-utils";
@@ -81,7 +82,7 @@ const OptionRow = ({
 }) => (
   <>
     {icon === undefined ? null : <Icon name={icon} aria-hidden="true" />}
-    <span className="truncate">{label}</span>
+    <Truncate tooltip>{label}</Truncate>
     {count === undefined ? null : (
       <span className="ms-auto ps-4 text-muted-foreground tabular-nums">
         {count}

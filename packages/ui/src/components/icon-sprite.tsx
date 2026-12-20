@@ -5,7 +5,7 @@ const IconSprite = () => (
     data-slot="icon-sprite"
     aria-hidden="true"
     className="pointer-events-none absolute size-0 overflow-hidden"
-    // This markup is generated from the package's authored SVG assets.
+    // oxlint-disable-next-line react/no-danger -- The markup is generated from the package's authored SVG assets, never from user input.
     dangerouslySetInnerHTML={{ __html: spriteSheet }}
   />
 );

@@ -20,6 +20,7 @@ import {
   menuPositionerClassName,
 } from "@effect-directory/ui/lib/classes/menu";
 import { searchInputClassName } from "@effect-directory/ui/lib/classes/menu-search";
+import { Truncate } from "@effect-directory/ui/components/truncate";
 import { skeletonBlock } from "@effect-directory/ui/lib/skeleton-hints";
 import { cn } from "@effect-directory/ui/lib/erbium-utils";
 import { Button } from "@effect-directory/ui/components/button";
@@ -337,7 +338,7 @@ const CascaderItem = <TNode extends CascaderNode>({
           {render === undefined ? (
             <>
               {node.icon}
-              <span className="truncate">{node.label}</span>
+              <Truncate tooltip>{node.label}</Truncate>
             </>
           ) : (
             render(node)

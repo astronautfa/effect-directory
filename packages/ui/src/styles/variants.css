@@ -51,6 +51,23 @@
   }
 }
 
+/* Inside a chip whose remove button waits for the pointer, while that button shows: the chip is
+   hovered, holds keyboard focus or is marked `revealed`, such as the current page. */
+@custom-variant chip-revealed {
+  &:where(
+    /* stylelint-disable-next-line selector-class-pattern -- Tailwind's named group; its data-slot varies by caller. */
+    .group\/chip:has([data-slot="chip-remove"][data-visibility="hover"]):is(
+        :hover,
+        :focus-visible,
+        :has(:focus-visible),
+        [data-revealed]
+      )
+      *
+  ) {
+    @slot;
+  }
+}
+
 /*
  * A Field or FieldItem row that pairs a choice control (`[data-choice]`:
  * checkbox, radio, switch) with a direct `FieldLabel` or `FieldContent`. Such a

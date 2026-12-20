@@ -1,8 +1,9 @@
 /*
  * Attachment.
  *
- * The remove badge and its notch come from styles/notch.css. These rules fit
- * the card's title and media around them.
+ * An attachment with AttachmentContent is a card; with media alone it is a
+ * tile. The remove badge and its notch come from styles/notch.css. These
+ * rules fit the card's title and the tile's media around them.
  */
 
 @layer components {
@@ -12,39 +13,69 @@
 
   /* A title that reaches the corner stops short of the notch, shown or not, so
      hovering does not move it. */
-  [data-slot="attachment"][data-orientation="horizontal"]:has(
-      > [data-slot="attachment-remove"]
-    ):not(:has(> [data-slot="attachment-actions"]))
+  [data-slot="attachment"]:has(> [data-slot="attachment-remove"]):not(
+      :has(> [data-slot="attachment-actions"])
+    )
     [data-slot="attachment-title"] {
     padding-inline-end: max(0px, var(--notch-end) - var(--attachment-px));
   }
+}
 
-  @supports (border-shape: shape(from 0 0, line to 1px 1px)) {
-    /* Inset media is cut by the same circle, placed from its own corner. */
-    [data-slot="attachment"][data-orientation="vertical"]:has(
-        > [data-slot="attachment-remove"]
-      )
-      [data-slot="attachment-media"]:not([data-variant="image"]) {
-      --attachment-media-cut: calc(var(--notch-radius) * var(--notch-reveal));
+/*
+ * Tile.
+ *
+ * A square the height of a card of the same size, so tiles and cards line up
+ * in one row. Set --attachment-tile-size for a larger tile. The media, or the
+ * AttachmentTrigger that wraps it, fills the panel and takes its radius; the
+ * panel's rim draws the edge, so the image drops its own hairline. Actions sit
+ * over the media's centre. These sit in the utilities layer so they beat the
+ * card's padding, width, and radius classes.
+ */
+@layer utilities {
+  [data-slot="attachment"]:not(:has(> [data-slot="attachment-content"])) {
+    width: var(--attachment-tile-size);
+    min-width: 0;
+    padding: 0;
+    aspect-ratio: 1;
+  }
 
-      mask-image: radial-gradient(
-        circle at
-          calc(
-            var(--notch-side-end) + var(--notch-inward) *
-              (var(--notch-center) - var(--attachment-px))
-          )
-          calc(var(--notch-center) - var(--attachment-py)),
-        transparent var(--attachment-media-cut),
-        #000 calc(var(--attachment-media-cut) + 0.5px)
-      );
+  [data-slot="attachment"]:not(:has(> [data-slot="attachment-content"]))
+    > :is(
+      [data-slot="attachment-media"],
+      [data-slot="attachment-trigger"]:has(> [data-slot="attachment-media"])
+    ),
+  [data-slot="attachment"]:not(:has(> [data-slot="attachment-content"]))
+    > [data-slot="attachment-trigger"]
+    > [data-slot="attachment-media"] {
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+  }
+
+  [data-slot="attachment"]:not(:has(> [data-slot="attachment-content"]))
+    [data-slot="attachment-media"][data-variant="image"]::after {
+    content: none;
+  }
+
+  [data-slot="attachment"]:not(:has(> [data-slot="attachment-content"]))
+    > [data-slot="attachment-actions"] {
+    position: absolute;
+    justify-content: center;
+    inset: 0;
+    pointer-events: none;
+
+    & > * {
+      pointer-events: auto;
     }
+  }
 
-    /* Flush image media shares the card's top-end corner, so it takes the same
-       cut. The card's own radius still rounds its other corners. */
-    [data-slot="attachment"][data-orientation="vertical"]:has(
+  /* The media shares the tile's top-end corner, so it takes the notch's cut.
+     The tile's own radius still rounds its other corners. */
+  @supports (border-shape: shape(from 0 0, line to 1px 1px)) {
+    [data-slot="attachment"]:not(:has(> [data-slot="attachment-content"])):has(
         > [data-slot="attachment-remove"]
       )
-      [data-slot="attachment-media"][data-variant="image"] {
+      [data-slot="attachment-media"] {
       clip-path: shape(
         from
           calc(var(--notch-side-end) + var(--notch-inward) * var(--notch-end)) 0,
@@ -54,75 +85,10 @@
         line to var(--notch-side-start) 0,
         close
       );
-      transition: clip-path var(--notch-duration)
-        var(--default-transition-timing-function);
+      transition:
+        clip-path var(--notch-duration)
+          var(--default-transition-timing-function),
+        opacity 150ms var(--default-transition-timing-function);
     }
-  }
-}
-
-/*
- * Flush image media.
- *
- * Vertical image media sits flush like CardMedia. The flush box is the media,
- * or the AttachmentTrigger that wraps it: it bleeds over the root padding,
- * takes the root's top radius, and the media keeps only the hairline on the
- * edge that meets the content. With content the photo is 4:3; without, it is
- * a square that fills the whole panel, whose rim draws the edge. These sit in
- * the utilities layer so they beat the media's own width and radius classes.
- */
-@layer utilities {
-  [data-slot="attachment"][data-orientation="vertical"]
-    > :is(
-      [data-slot="attachment-media"][data-variant="image"],
-      [data-slot="attachment-trigger"]:has(
-        > [data-slot="attachment-media"][data-variant="image"]
-      )
-    ) {
-    width: calc(100% + var(--attachment-px) * 2);
-    max-width: none;
-    border-radius: inherit;
-    border-end-end-radius: 0;
-    border-end-start-radius: 0;
-    margin-inline: calc(var(--attachment-px) * -1);
-    margin-block-start: calc(var(--attachment-py) * -1);
-  }
-
-  [data-slot="attachment"][data-orientation="vertical"]
-    > [data-slot="attachment-trigger"]
-    > [data-slot="attachment-media"][data-variant="image"] {
-    width: 100%;
-    border-radius: inherit;
-  }
-
-  [data-slot="attachment"][data-orientation="vertical"]:has(
-      > [data-slot="attachment-content"]
-    )
-    [data-slot="attachment-media"][data-variant="image"] {
-    aspect-ratio: 4 / 3;
-  }
-
-  [data-slot="attachment"][data-orientation="vertical"]
-    [data-slot="attachment-media"][data-variant="image"]::after {
-    box-shadow: inset 0 -0.5px var(--image-hairline);
-  }
-
-  [data-slot="attachment"][data-orientation="vertical"]:not(
-      :has(> [data-slot="attachment-content"])
-    )
-    > :is(
-      [data-slot="attachment-media"][data-variant="image"],
-      [data-slot="attachment-trigger"]:has(
-        > [data-slot="attachment-media"][data-variant="image"]
-      )
-    ) {
-    border-radius: inherit;
-    margin-block-end: calc(var(--attachment-py) * -1);
-  }
-
-  [data-slot="attachment"][data-orientation="vertical"]:not(
-      :has(> [data-slot="attachment-content"])
-    )
-    [data-slot="attachment-media"][data-variant="image"]::after {
-    content: none;
   }
 }

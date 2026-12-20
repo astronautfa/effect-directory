@@ -13,6 +13,7 @@ import { Badge } from "@effect-directory/ui/components/badge";
 
 type KbdProps = React.ComponentProps<"kbd"> & {
   hotkey?: DisplayHotkey;
+  /** Overrides the `HotkeysProvider` setting. Symbols by default. */
   useSymbols?: boolean;
 };
 
@@ -23,7 +24,7 @@ const isShortcutText = (
 const Kbd = ({
   className,
   hotkey,
-  useSymbols = true,
+  useSymbols,
   children,
   ...props
 }: KbdProps) => {
@@ -57,15 +58,18 @@ type KbdHintProps = Pick<
     className?: string;
     /** The registered hotkey to reveal. A hotkey that nothing registers never shows. */
     hotkey: RegisterableHotkey | null | undefined;
-    /** Show only while every modifier of the hotkey is held, not any one of them. */
+    /** Show only while every modifier of the hotkey is held. Follows the provider when unset. */
     exact?: boolean;
+    /** Overrides the `HotkeysProvider` setting. Symbols by default. */
     useSymbols?: boolean;
   };
 
 /**
- * A shortcut badge outside its container, shown only while the user holds a modifier of a hotkey
- * that can fire right now. Hotkeys in a suspended scope, such as page shortcuts behind an open
- * dialog, and hotkeys without a modifier never show. The container needs `position: relative`.
+ * A shortcut badge outside its container. By default it shows a moment after the user holds a
+ * modifier of a hotkey that can fire right now, or starts its sequence, so hotkeys in a suspended
+ * scope, such as page shortcuts behind an open dialog, and single keys do not show.
+ * `HotkeysProvider` can change the delay, or show hints always or never. The container needs
+ * `position: relative`.
  *
  * The badge is anchored with Base UI's positioner rather than drawn inside the container: it
  * never covers the container's content, flips and shifts at viewport edges, and renders in a
@@ -77,12 +81,12 @@ type KbdHintProps = Pick<
 const KbdHint = ({
   className,
   hotkey,
-  exact = false,
+  exact,
   side = "top",
   align = "center",
   sideOffset = 4,
   alignOffset = 0,
-  useSymbols = true,
+  useSymbols,
   container,
 }: KbdHintProps) => {
   const visible = useHotkeyHint(hotkey, { exact });

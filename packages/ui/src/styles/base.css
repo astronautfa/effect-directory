@@ -29,6 +29,12 @@
       corner-shape: squircle;
     }
 
+    /* Ramka animates the radius on this clip. The universal selector above
+       misses pseudo-elements, so the clip would switch to round corners. */
+    :root::view-transition-group(lightbox-morph) {
+      corner-shape: squircle;
+    }
+
     .rounded-full,
     .rounded-full::before,
     .rounded-full::after {

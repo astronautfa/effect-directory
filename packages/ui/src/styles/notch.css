@@ -71,6 +71,25 @@
     scale: calc(0.6 + 0.4 * var(--notch-reveal));
   }
 
+  /* The safe zone. The notch is cut out of the surface, so the ring between it
+     and the badge belongs to neither: a pointer crossing it on the way to the
+     badge left the surface, which hid the badge and closed the notch under it.
+     This hit area fills the whole notch, so the path from the surface to the
+     badge never leaves either. It is divided by the badge's scale, so it keeps
+     its size while the badge grows and shrinks, and it is the same circle as
+     the cut, so it reaches no further than the notch. */
+  [data-notch="surface"]:has(> [data-notch="badge"])
+    > [data-notch="badge"]::before {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: calc(var(--notch-radius) * 2 / (0.6 + 0.4 * var(--notch-reveal)));
+    border-radius: 50%;
+    aspect-ratio: 1;
+    content: "";
+    translate: -50% -50%;
+  }
+
   /* The mask keeps three layers: the badge itself (added back, since it is a
      child of the masked surface), the whole surface minus the notch, and the
      notch. The surface layer reaches past the border box so the drop shadow

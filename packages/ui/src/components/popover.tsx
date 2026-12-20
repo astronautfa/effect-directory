@@ -7,7 +7,17 @@ import {
 } from "@effect-directory/ui/lib/classes/popover";
 import { cn } from "@effect-directory/ui/lib/erbium-utils";
 
-const Popover = ({ ...props }: PopoverPrimitive.Root.Props) => (
+/*
+ * Several triggers can share one popover: pass them and the popover the same `handle`, from
+ * `createPopoverHandle()`, and give each trigger a `payload`. The popover's children may then be
+ * a function of the payload of the trigger that opened it.
+ */
+type PopoverHandle<Payload = unknown> = PopoverPrimitive.Handle<Payload>;
+
+const createPopoverHandle = <Payload,>(): PopoverHandle<Payload> =>
+  PopoverPrimitive.createHandle<Payload>();
+
+const Popover = <Payload,>(props: PopoverPrimitive.Root.Props<Payload>) => (
   <PopoverPrimitive.Root data-slot="popover" {...props} />
 );
 
@@ -89,6 +99,7 @@ const PopoverDescription = ({
 );
 
 export {
+  createPopoverHandle,
   Popover,
   PopoverContent,
   PopoverDescription,
@@ -96,3 +107,5 @@ export {
   PopoverTitle,
   PopoverTrigger,
 };
+
+export type { PopoverHandle };

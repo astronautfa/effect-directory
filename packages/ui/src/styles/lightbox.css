@@ -1,0 +1,42 @@
+/*
+ * The element that moves with the lightbox: LightboxCompanion and its slot.
+ *
+ * The lightbox opens and closes with a view transition. While it runs, it
+ * strips every other view-transition-name from the page, so nothing else is
+ * lifted above it. The companion's holder carries data-lightbox-companion
+ * while it sits on the page, and the slot carries it while the lightbox is
+ * open, never both at once. It morphs from one to the other on the lightbox's
+ * own duration and easing.
+ *
+ * The name is set only while a lightbox transition runs, so the element takes
+ * no part in other view transitions. Never reuse lightbox-morph, the image's
+ * own name: a name held twice makes the browser skip the whole transition.
+ */
+:root[data-ramka-view-transition] [data-lightbox-companion] {
+  /* Outranks the lightbox's own rule that removes every other name while it runs. */
+  view-transition-name: lightbox-companion !important;
+}
+
+::view-transition-group(lightbox-companion) {
+  animation-duration: var(--lightbox-vt-duration, 360ms);
+  animation-timing-function: var(
+    --lightbox-vt-easing,
+    cubic-bezier(0.44, 0.58, 0, 1)
+  );
+}
+
+/* The two places hold the same element at the same size: move it, don't dissolve it. */
+::view-transition-old(lightbox-companion) {
+  animation: none;
+  opacity: 0;
+}
+
+::view-transition-new(lightbox-companion) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(lightbox-companion) {
+    animation: none;
+  }
+}

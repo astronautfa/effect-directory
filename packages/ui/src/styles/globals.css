@@ -3,11 +3,11 @@
 @import "./avatar.css";
 @import "./notch.css";
 @import "./attachment.css";
+@import "./border-beam.css";
 @import "./editor.css";
+@import "./lightbox.css";
+@import "./matrix.css";
 @import "./streaming-response.css";
-
-@source "../";
-
 @import "shadow-plugin";
 @import "tw-animate-css";
 @import "./fonts.css";
@@ -21,6 +21,8 @@
 @import "./typeset.css";
 @import "./base.css";
 @import "./scrollbar.css";
+
+@source "../";
 
 @plugin "easing-gradients";
 

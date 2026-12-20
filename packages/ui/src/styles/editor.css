@@ -24,6 +24,32 @@
       margin-block-start: 0;
     }
 
+    & :where([data-editor-completion]) {
+      color: var(--color-muted-foreground);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    &[data-placeholder]:has(.tiptap > p:only-child > br:only-child)::before {
+      position: absolute;
+      color: var(--color-muted-foreground);
+      content: attr(data-placeholder);
+      pointer-events: none;
+    }
+
+    /* Keep ProseMirror's editable pre/code pair on the same surface as CodeBlock. */
+    & :where(.tiptap pre:not([data-slot="editor-code-content"])) {
+      @apply rounded-xl surface-panel p-panel text-code-block tab-2 text-foreground;
+    }
+
+    & :where([data-slot="editor-code-block"]) {
+      margin-block: var(--typeset-flow) 0;
+    }
+
+    & :where([data-slot="editor-code-content"]) {
+      @apply m-0 overflow-x-auto p-panel text-code-block font-mono tab-2;
+    }
+
     /* Task items: the checkbox sits on the first line of its task, however the text wraps. */
     & :where(ul[data-type="taskList"]) {
       list-style-type: none;
@@ -65,7 +91,8 @@
     }
 
     /* The selection a selection popover's panel holds while focus is in the panel. */
-    & :where([data-selection-held]) {
+    /* stylelint-disable-next-line selector-class-pattern -- Tiptap names the node range decoration. */
+    & :where([data-selection-held], .ProseMirror-selectednoderange) {
       background-color: var(--color-selection);
       color: var(--color-selection-foreground);
     }

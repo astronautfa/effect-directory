@@ -94,16 +94,16 @@
   --surface-light-source: oklch(100% 0 none);
   --surface-dark-source: oklch(0% 0 none);
   --surface-footer-mix: var(--surface-dark-source);
-  --surface-canvas: oklch(97.613879% 0 none);
+  --surface-canvas: oklch(97.6139% 0 none);
   --surface-panel: oklch(100% 0 none);
   --surface-control: oklch(100% 0 none);
   --surface-input: oklch(100% 0 none);
   --surface-overlay: oklch(100% 0 none);
   --surface-modal: oklch(100% 0 none);
   --surface-top: oklch(100% 0 none);
-  --surface-well: oklch(34.541285% 0.01028535 114.61857deg / 5%);
-  --surface-edge: oklch(34.541285% 0.01028535 114.61857deg / 10%);
-  --surface-edge-well: oklch(34.541285% 0.01028535 114.61857deg / 8%);
+  --surface-well: oklch(34.5413% 0.0103 114.6186deg / 5%);
+  --surface-edge: oklch(34.5413% 0.0103 114.6186deg / 10%);
+  --surface-edge-well: oklch(34.5413% 0.0103 114.6186deg / 8%);
   --surface-highlight: transparent;
   --surface-highlight-strong: transparent;
   --surface-highlight-divider: color-mix(
@@ -112,9 +112,9 @@
     transparent
   );
   --surface-catchlight-lift: 0%;
-  --surface-shadow: oklch(34.541285% 0.01028535 114.61857deg / 6%);
-  --surface-shadow-strong: oklch(34.541285% 0.01028535 114.61857deg / 10%);
-  --surface-shadow-inset: oklch(34.541285% 0.01028535 114.61857deg / 10%);
+  --surface-shadow: oklch(34.5413% 0.0103 114.6186deg / 6%);
+  --surface-shadow-strong: oklch(34.5413% 0.0103 114.6186deg / 10%);
+  --surface-shadow-inset: oklch(34.5413% 0.0103 114.6186deg / 10%);
   --surface-shadow-divider: color-mix(
     in srgb,
     var(--foreground) 8%,
@@ -129,22 +129,22 @@
 
 .dark {
   --surface-footer-mix: var(--surface-light-source);
-  --surface-canvas: oklch(18.22037% 0 none);
-  --surface-panel: oklch(20.903609% 0 none);
-  --surface-control: oklch(23.503113% 0 none);
+  --surface-canvas: oklch(18.2204% 0 none);
+  --surface-panel: oklch(20.9036% 0 none);
+  --surface-control: oklch(23.5031% 0 none);
   --surface-input: color-mix(
     in srgb,
     var(--surface-control) 97.5%,
     var(--surface-light-source)
   );
-  --surface-overlay: oklch(25.196475% 0 none);
-  --surface-modal: oklch(26.861828% 0 none);
-  --surface-top: oklch(28.908005% 0 none);
+  --surface-overlay: oklch(25.1965% 0 none);
+  --surface-modal: oklch(26.8618% 0 none);
+  --surface-top: oklch(28.908% 0 none);
   --surface-well: oklch(0% 0 none / 25%);
-  --surface-edge: oklch(89.409654% 0.00970052 93.578683deg / 3%);
-  --surface-edge-well: oklch(89.409654% 0.00970052 93.578683deg / 4%);
-  --surface-highlight: oklch(89.409654% 0.00970052 93.578683deg / 6%);
-  --surface-highlight-strong: oklch(89.409654% 0.00970052 93.578683deg / 9%);
+  --surface-edge: oklch(89.4097% 0.0097 93.5787deg / 3%);
+  --surface-edge-well: oklch(89.4097% 0.0097 93.5787deg / 4%);
+  --surface-highlight: oklch(89.4097% 0.0097 93.5787deg / 6%);
+  --surface-highlight-strong: oklch(89.4097% 0.0097 93.5787deg / 9%);
   --surface-highlight-divider: var(--surface-highlight);
   --surface-catchlight-lift: 100%;
   --surface-shadow: oklch(0% 0 none / 30%);
@@ -496,9 +496,9 @@
     position: absolute;
     z-index: 20;
     border-radius: var(--image-hairline-radius, inherit);
-    corner-shape: inherit;
     box-shadow: inset 0 0 0 0.5px var(--image-hairline);
     content: "";
+    corner-shape: inherit;
     inset: var(--image-hairline-inset, 0);
     pointer-events: none;
   }
@@ -572,6 +572,7 @@
 @utility surface-tag-* {
   --surface-tag-color: --value(--color-tag-*, --color-*, [color]);
   --surface-tag-strength: var(--surface-tag-alpha);
+  /* stylelint-disable-next-line declaration-block-no-duplicate-custom-properties -- Tailwind drops this line when the colour has no strength of its own, which leaves the one above. */
   --surface-tag-strength: --value(--tag-alpha-*);
   --surface-face: color-mix(
     in oklab,

@@ -1,17 +1,19 @@
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
-import { createContext, use, useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import type { ComponentProps } from "react";
 
 import { Button } from "@effect-directory/ui/components/button";
+import type { ButtonProps, ButtonState } from "@effect-directory/ui/components/button";
 import { Icon } from "@effect-directory/ui/components/icon";
-import { Spinner } from "@effect-directory/ui/components/spinner";
-import { StatefulIcon } from "@effect-directory/ui/components/stateful-icon";
+import { MenuItem } from "@effect-directory/ui/components/menu";
+import { toast } from "@effect-directory/ui/components/toast";
 import { useCopyToClipboard } from "@effect-directory/ui/hooks/use-copy-to-clipboard";
 import type {
   CopyToClipboardOptions,
   CopyToClipboardValue,
 } from "@effect-directory/ui/hooks/use-copy-to-clipboard";
+import { createCopyToClipboard } from "@effect-directory/ui/lib/copy-to-clipboard";
 
 interface CopyButtonState {
   copied: boolean;
@@ -20,90 +22,63 @@ interface CopyButtonState {
   revision: number;
 }
 
-const CopyButtonContext = createContext<CopyButtonState | null>(null);
-
-const useCopyButtonState = () => {
-  const state = use(CopyButtonContext);
-
-  if (!state) {
-    throw new Error("Copy button content must be inside CopyButton.");
-  }
-
-  return state;
-};
-
-type CopyButtonProps = Omit<ComponentProps<"button">, "onCopy" | "value"> &
+type CopyButtonProps = Omit<
+  ComponentProps<"button">,
+  "onCopy" | "onError" | "value"
+> &
   Pick<
-    ComponentProps<typeof Button>,
-    "variant" | "size" | "loading" | "focusableWhenDisabled" | "hotkey"
+    ButtonProps,
+    | "variant"
+    | "size"
+    | "focusableWhenDisabled"
+    | "hotkey"
+    | "successLabel"
+    | "errorLabel"
   > & {
     /** Fetch content on demand while using the same pending, success and error lifecycle. */
     value: CopyToClipboardValue;
+    /** How long the result shows, in milliseconds. Zero keeps it until the next copy. @default 2000 */
     timeout?: number;
     onCopied?: () => void;
+    /** Receives a failed write. Without it, the error goes to `reportError`. */
     onError?: CopyToClipboardOptions["onError"];
-    successMessage?: string;
-    errorMessage?: string;
     render?: useRender.RenderProp<CopyButtonState>;
   };
 
-const CopyButtonIcon = ({
-  className,
-  "data-icon": placement = "inline-start",
-  ...props
-}: ComponentProps<"span"> & {
-  "data-icon"?: "inline-start" | "inline-end";
-}) => {
-  const { pending, status } = useCopyButtonState();
+const buttonStates = {
+  copied: "success",
+  error: "error",
+  idle: "idle",
+} as const satisfies Record<CopyButtonState["status"], ButtonState>;
 
-  return (
-    <span
-      aria-hidden="true"
-      className={["inline-grid shrink-0 *:col-start-1 *:row-start-1", className]
-        .filter(Boolean)
-        .join(" ")}
-      data-icon={placement}
-      {...props}
-    >
-      {/* Keep the icon mounted so the settled state can animate from the prior state. */}
-      <StatefulIcon
-        className={pending ? "invisible" : undefined}
-        state={status}
-        icons={{
-          copied: <Icon name="check" />,
-          error: <Icon name="cancel-01" />,
-          idle: <Icon name="copy" />,
-        }}
-      />
-      {pending && (
-        <Spinner
-          size="sm"
-          className="place-self-center group-[:is([data-size=lg],[data-size=icon-lg])]/button:size-control-icon-lg group-[:is([data-size=xs],[data-size=sm],[data-size=icon-xs],[data-size=icon-sm])]/button:size-control-icon-sm"
-        />
-      )}
-    </span>
-  );
-};
-
+/**
+ * Copies a value and shows the result through `Button`: a spinner while the value is fetched or
+ * written, then a check or the error icon until `timeout` passes. Clicking during a result copies
+ * again.
+ */
 const CopyButton = ({
   value,
   timeout,
   onCopied,
   onError,
-  successMessage = "Copied to clipboard.",
-  errorMessage = "Unable to copy. Please try again.",
+  successLabel = "Copied",
+  errorLabel = "Failed",
   render,
   children,
   onClick,
-  disabled,
-  loading,
-  focusableWhenDisabled,
   ...props
 }: CopyButtonProps) => {
-  const clipboard = useCopyToClipboard({ onCopy: onCopied, onError, timeout });
+  const clipboard = useCopyToClipboard({
+    onCopy: onCopied,
+    onError: onError ?? reportError,
+    timeout,
+  });
+
   const { isCopied, isPending, reset, revision, status } = clipboard;
   const iconOnly = children === null || children === undefined;
+  // A new value clears the result shown for the old one.
   const previousValue = useRef(value);
+
   useEffect(() => {
     if (previousValue.current !== value) {
       previousValue.current = value;
@@ -112,142 +87,97 @@ const CopyButton = ({
   }, [value, reset]);
 
   const state = useMemo(
-    () => ({
-      copied: isCopied,
-      pending: loading === true || isPending,
-      revision,
-      status,
-    }),
-    [isCopied, isPending, loading, revision, status]
+    () => ({ copied: isCopied, pending: isPending, revision, status }),
+    [isCopied, isPending, revision, status]
   );
 
-  const isDisabled = disabled === true || state.pending;
+  // The clipboard owns the result and its timeout; the button only shows it.
+  const phase = isPending ? "loading" : buttonStates[status];
+
   const defaultSize = iconOnly ? "icon" : "default";
 
-  const announcement = {
-    copied: successMessage,
-    error: errorMessage,
-    idle: "",
-  }[status];
-
-  const element = useRender({
+  return useRender({
     defaultTagName: "button",
     props: {
       ...mergeProps<"button">(
         {
-          "aria-busy": state.pending,
           "aria-label": iconOnly ? "Copy" : undefined,
-          children: children ?? <CopyButtonIcon />,
+          children: (
+            <>
+              <Icon name="copy" />
+              {children}
+            </>
+          ),
           onClick(event) {
-            if (!event.defaultPrevented && !isDisabled) {
+            if (!event.defaultPrevented) {
               void clipboard.copyToClipboard(value);
             }
           },
           type: "button",
         },
-        { ...props, disabled: isDisabled, onClick }
+        { ...props, onClick }
       ),
-      "data-loading": state.pending ? "" : undefined,
-      focusableWhenDisabled: focusableWhenDisabled === true || state.pending,
+      errorLabel,
       size: render ? props.size : (props.size ?? defaultSize),
+      state: phase,
+      successLabel,
       variant: render ? props.variant : (props.variant ?? "ghost"),
     },
     render: render ?? <Button />,
     state,
   });
-
-  return (
-    <CopyButtonContext value={state}>
-      {element}
-      <output className="sr-only" aria-atomic="true">
-        <span key={revision}>{announcement}</span>
-      </output>
-    </CopyButtonContext>
-  );
 };
 
-const CopyLabelState = ({
-  state,
+type CopyMenuItemProps = Omit<
+  ComponentProps<typeof MenuItem>,
+  "onError" | "value"
+> &
+  Pick<CopyButtonProps, "onCopied" | "onError" | "value"> & {
+    /** The toast title after a successful copy. @default "Copied" */
+    successLabel?: string;
+    /** The toast title after a failed copy. @default "Couldn’t copy" */
+    errorLabel?: string;
+  };
+
+/**
+ * A menu row that copies a value. The menu closes on select, so the result shows in a toast,
+ * which needs a `Toaster`. The copy runs on its own, so it finishes after the menu unmounts.
+ */
+const CopyMenuItem = ({
+  value,
+  onCopied,
+  onError,
+  successLabel = "Copied",
+  errorLabel = "Couldn’t copy",
+  onClick,
   children,
-  className,
   ...props
-}: ComponentProps<"span"> & { state: CopyButtonState["status"] }) => {
-  const active = useCopyButtonState().status === state;
-
-  return (
-    <span
-      {...props}
-      aria-hidden={!active}
-      data-active={active}
-      data-slot={`copy-button-label-${state}`}
-      className={[
-        "col-start-1 row-start-1 whitespace-nowrap opacity-0 translate-y-1 transition duration-150 data-[active=true]:translate-y-0 data-[active=true]:opacity-100 motion-reduce:transition-none",
-        className,
-      ]
-        .filter(Boolean)
-        .join(" ")}
-    >
-      {children}
-    </span>
-  );
-};
-
-const CopyButtonLabelIdle = ({
-  children = "Copy",
-  ...props
-}: ComponentProps<"span">) => (
-  <CopyLabelState {...props} state="idle">
-    {children}
-  </CopyLabelState>
-);
-
-const CopyButtonLabelCopied = ({
-  children = "Copied",
-  ...props
-}: ComponentProps<"span">) => (
-  <CopyLabelState {...props} state="copied">
-    {children}
-  </CopyLabelState>
-);
-
-const CopyButtonLabelError = ({
-  children = "Failed",
-  ...props
-}: ComponentProps<"span">) => (
-  <CopyLabelState {...props} state="error">
-    {children}
-  </CopyLabelState>
-);
-
-const CopyButtonLabel = ({
-  children,
-  className,
-  ...props
-}: ComponentProps<"span">) => (
-  <span
+}: CopyMenuItemProps) => (
+  <MenuItem
     {...props}
-    data-slot="copy-button-label"
-    className={["inline-grid items-center justify-items-center", className]
-      .filter(Boolean)
-      .join(" ")}
+    onClick={(event) => {
+      onClick?.(event);
+
+      if (!event.defaultPrevented) {
+        void createCopyToClipboard().copyToClipboard(value, {
+          onCopy() {
+            toast.add({ title: successLabel, type: "success" });
+            onCopied?.();
+          },
+          onError(error) {
+            toast.add({ title: errorLabel, type: "error" });
+            (onError ?? reportError)(error);
+          },
+          timeout: 0,
+        });
+      }
+    }}
   >
-    {children ?? (
-      <>
-        <CopyButtonLabelIdle />
-        <CopyButtonLabelCopied />
-        <CopyButtonLabelError />
-      </>
-    )}
-  </span>
+    <Icon name="copy" />
+    {children}
+  </MenuItem>
 );
 
-export {
-  CopyButton,
-  CopyButtonIcon,
-  CopyButtonLabel,
-  CopyButtonLabelIdle,
-  CopyButtonLabelCopied,
-  CopyButtonLabelError,
-};
+export { CopyButton, CopyMenuItem };
 
-export type { CopyButtonProps, CopyButtonState };
+export type { CopyButtonProps, CopyButtonState, CopyMenuItemProps };

@@ -3,6 +3,7 @@ import { useRender } from "@base-ui/react/use-render";
 import type { AnyRouter, RegisteredRouter } from "@tanstack/react-router";
 import * as React from "react";
 
+import { Truncate } from "@effect-directory/ui/components/truncate";
 import { cn } from "@effect-directory/ui/lib/erbium-utils";
 import { Icon } from "@effect-directory/ui/components/icon";
 import { linkFromTarget, linkTarget } from "@effect-directory/ui/components/link";
@@ -371,8 +372,8 @@ const BreadcrumbTrail = ({
           );
         })}
         <BreadcrumbItem className="min-w-0">
-          <BreadcrumbPage className={hidden && "truncate"} title={currentPage}>
-            {currentPage}
+          <BreadcrumbPage className={hidden && "min-w-0"}>
+            {hidden ? <Truncate tooltip>{currentPage}</Truncate> : currentPage}
           </BreadcrumbPage>
         </BreadcrumbItem>
       </BreadcrumbList>

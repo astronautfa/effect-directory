@@ -45,7 +45,7 @@ const Spinner = ({
       {/* The steady turn sits on the svg box so it can keep running while the main thread is busy. */}
       <svg
         aria-hidden="true"
-        className="size-full animate-spinner-linear motion-reduce:[animation-duration:3s]"
+        className="size-full animate-spinner-linear motion-reduce:animation-duration-[3s]"
         fill="none"
         viewBox="0 0 18 18"
         xmlns="http://www.w3.org/2000/svg"

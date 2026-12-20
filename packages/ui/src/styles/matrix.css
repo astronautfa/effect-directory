@@ -1,0 +1,467 @@
+/*
+ * Matrix motion.
+ *
+ * Every motion is one keyframe rule shared by the dots, offset by each dot's
+ * place in the cycle. `matrix.tsx` sets the rule, the cycle and the place as
+ * custom properties, so a new motion needs no CSS. Only opacity and transform
+ * animate. The glow is a gradient drawn once that fades with its dot; a shadow
+ * or a filter would repaint every frame.
+ */
+
+@layer components {
+  /* At rest, the dots show the motion's still drawing. */
+  [data-slot="matrix"] > g {
+    opacity: 0.15;
+    transform: scale(0.8);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  [data-slot="matrix"] > g[data-dot="lit"] {
+    opacity: 1;
+    transform: none;
+  }
+
+  [data-slot="matrix"] > g[data-dot="steady"] {
+    opacity: 0.5;
+    transform: scale(0.95);
+  }
+
+  /* A lap keeps its center faint, so only the light on the edge stands out. */
+  [data-slot="matrix"][data-effect="lap"] > g[data-dot="steady"] {
+    opacity: 0.15;
+    transform: scale(0.8);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-slot="matrix"]:not([data-playback="stopped"]) > g {
+      --matrix-length: var(--matrix-duration, var(--matrix-cycle));
+
+      animation: var(--matrix-effect) var(--matrix-length)
+        var(--matrix-ease, ease-in-out) infinite backwards;
+
+      /* Less one cycle, so every dot is already under way. */
+      animation-delay: calc((var(--matrix-phase) - 1) * var(--matrix-length));
+    }
+
+    [data-slot="matrix"]:is(
+        [data-effect="comet"],
+        [data-effect="fade"],
+        [data-effect="lap"],
+        [data-effect="stutter"],
+        [data-effect="trail"]
+      )
+      > g {
+      --matrix-ease: linear;
+    }
+
+    [data-slot="matrix"]:is([data-effect="bloom"], [data-effect="knock"]) > g {
+      --matrix-ease: ease-out;
+    }
+
+    [data-slot="matrix"][data-effect="stutter"] > g:not([data-dot="lit"]) {
+      --matrix-effect: matrix-stutter-off;
+    }
+
+    [data-slot="matrix"] > g[data-dot="steady"] {
+      --matrix-ease: ease-in-out;
+      --matrix-effect: matrix-steady;
+    }
+
+    [data-slot="matrix"][data-effect="lap"] > g[data-dot="steady"] {
+      --matrix-effect: matrix-faint;
+    }
+
+    /* One cycle, then each dot settles into the still drawing. */
+    [data-slot="matrix"][data-playback="once"] > g {
+      animation-delay:
+        calc(var(--matrix-phase) * var(--matrix-length)),
+        calc((var(--matrix-phase) + 1) * var(--matrix-length));
+      animation-duration: var(--matrix-length), 240ms;
+      animation-fill-mode: backwards, none;
+      animation-iteration-count: 1;
+      animation-name: var(--matrix-effect), matrix-settle;
+    }
+
+    /* These end their cycle bright, so they settle from there. */
+    [data-slot="matrix"]:is([data-effect="comet"], [data-effect="lap"])
+      > g:not([data-dot="steady"]) {
+      --matrix-end: 1;
+    }
+  }
+}
+
+@keyframes matrix-settle {
+  from {
+    opacity: var(--matrix-end, 0.15);
+    transform: scale(0.8);
+  }
+}
+
+@keyframes matrix-trail {
+  0% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+
+  35%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.75);
+  }
+}
+
+@keyframes matrix-fade {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  75%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.75);
+  }
+}
+
+@keyframes matrix-breathe {
+  0%,
+  70%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.75);
+  }
+
+  30% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+/* The edge swells as it passes and leaves a surface that thins out behind it. */
+@keyframes matrix-swell {
+  0%,
+  60%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.8);
+  }
+
+  15% {
+    opacity: 1;
+    transform: scale(1.4);
+  }
+
+  35% {
+    opacity: 0.6;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes matrix-bob {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: translateY(0.25px) scale(0.8);
+  }
+
+  50% {
+    opacity: 1;
+    transform: translateY(-0.25px) scale(1.15);
+  }
+}
+
+@keyframes matrix-knock {
+  0%,
+  45%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+
+  8% {
+    opacity: 1;
+    transform: scale(1.5);
+  }
+
+  18% {
+    opacity: 0.35;
+    transform: scale(0.9);
+  }
+
+  26% {
+    opacity: 1;
+    transform: scale(1.35);
+  }
+}
+
+@keyframes matrix-bloom {
+  0% {
+    opacity: 0.15;
+    transform: scale(0.8);
+  }
+
+  10% {
+    opacity: 1;
+    transform: scale(1.4);
+  }
+
+  22%,
+  78% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+
+  92%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.8);
+  }
+}
+
+/* Two hard flickers, then this half stays lit while the other goes dark. */
+@keyframes matrix-stutter {
+  0%,
+  9%,
+  20%,
+  29% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+
+  10%,
+  19%,
+  30%,
+  39% {
+    opacity: 0.15;
+    transform: scale(0.8);
+  }
+
+  40%,
+  80% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+
+  92%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.8);
+  }
+}
+
+@keyframes matrix-stutter-off {
+  0%,
+  9%,
+  20%,
+  29%,
+  40%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.8);
+  }
+
+  10%,
+  19%,
+  30%,
+  39% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+/* A sharp head and a tail that fades by steps. */
+@keyframes matrix-comet {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+
+  30% {
+    opacity: 0.45;
+    transform: scale(0.95);
+  }
+
+  60%,
+  78% {
+    opacity: 0.14;
+    transform: scale(0.8);
+  }
+}
+
+/* A head that lights as it arrives, with a tail a few dots long. */
+@keyframes matrix-lap {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+
+  14% {
+    opacity: 0.5;
+    transform: scale(0.95);
+  }
+
+  32%,
+  92% {
+    opacity: 0.15;
+    transform: scale(0.8);
+  }
+}
+
+/* A dot in the background that barely breathes. */
+@keyframes matrix-faint {
+  0%,
+  100% {
+    opacity: 0.12;
+    transform: scale(0.75);
+  }
+
+  50% {
+    opacity: 0.2;
+    transform: scale(0.85);
+  }
+}
+
+/* A soft band that rises and falls as it passes. */
+@keyframes matrix-pass {
+  0%,
+  60%,
+  100% {
+    opacity: 0.14;
+    transform: scale(0.8);
+  }
+
+  25% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+/* A dot lands, stays in the stack, and leaves with it. */
+@keyframes matrix-stack {
+  0%,
+  70%,
+  100% {
+    opacity: 0.12;
+    transform: scale(0.8);
+  }
+
+  6% {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+
+  16%,
+  58% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+}
+
+/* A row lands, waits, and flashes twice with the rest. */
+@keyframes matrix-drop {
+  0%,
+  90%,
+  100% {
+    opacity: 0.12;
+    transform: scale(0.8);
+  }
+
+  8% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+
+  18%,
+  50% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+
+  58%,
+  74% {
+    opacity: 0.95;
+    transform: scale(1.1);
+  }
+
+  66%,
+  82% {
+    opacity: 0.3;
+    transform: scale(0.95);
+  }
+}
+
+/* A broad lit side with a soft edge, then dark. */
+@keyframes matrix-crescent {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scale(0.95);
+  }
+
+  18%,
+  35% {
+    opacity: 0.95;
+    transform: scale(1.1);
+  }
+
+  55%,
+  85% {
+    opacity: 0.1;
+    transform: scale(0.75);
+  }
+}
+
+/* A steady dot that only breathes. */
+@keyframes matrix-steady {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.9);
+  }
+
+  50% {
+    opacity: 0.65;
+    transform: scale(1);
+  }
+}
+
+/* Each step from the center is half a pitch, so the outer dots close in by one. */
+@keyframes matrix-gather {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: translate(0, 0) scale(0.9);
+  }
+
+  45%,
+  60% {
+    opacity: 1;
+    transform: translate(
+        calc(var(--matrix-x) * -0.5px),
+        calc(var(--matrix-y) * -0.5px)
+      )
+      scale(0.8);
+  }
+}
+
+/* Each corner cluster leaves along its diagonal. The cross has no x or no y, so it stays. */
+@keyframes matrix-scatter {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: translate(0, 0) scale(0.9);
+  }
+
+  40%,
+  65% {
+    opacity: 1;
+    transform: translate(
+        calc(clamp(-1, var(--matrix-x), 1) * 0.5px),
+        calc(clamp(-1, var(--matrix-y), 1) * 0.5px)
+      )
+      scale(1.05);
+  }
+}

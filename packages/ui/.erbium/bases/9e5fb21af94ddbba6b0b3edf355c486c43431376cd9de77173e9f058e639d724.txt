@@ -1,0 +1,377 @@
+/*
+ * BorderBeam: light that travels along the rim of the surface holding it.
+ *
+ * The overlay sits on the host's visible edge: its border box plus Erbium's 1px shadow rim
+ * (the component measures the host's border once and writes --border-beam-border-*). It takes
+ * the host's radius and corner shape, so squircles, round fallbacks and resizing need no
+ * geometry. A mask keeps the light to a thin band on that edge, with a soft falloff inside
+ * it, and a drop shadow on the root spreads the same hue outside.
+ *
+ * Each trail is a streak of light that rides the host's box on a CSS motion path from the top
+ * centre. The rim mask carves the exact curve, so the path only needs gently rounded corners.
+ * The twin sweep runs two trails from opposite ends, each half way round, twice; the orbit
+ * runs one trail all the way round. Both follow Elavie's easing and timing.
+ *
+ * Settings, all optional:
+ *   --border-beam-color      hue of the light and its glow (default --ring); set it from a
+ *                            theme colour with border-beam-{color}, e.g. border-beam-success
+ *   --border-beam-width      thickness of the lit rim (default 1px)
+ *   --border-beam-length     length of a trail (default 11.25rem, at most half the host's
+ *                            longer side)
+ *   --border-beam-duration   one sweep or one lap (default 2s for sweep, 1.6s for orbit)
+ *   --border-beam-inset      where the beam's outer edge sits, from the host's padding box
+ *                            (default: the host's border plus the 1px rim, outwards)
+ */
+
+@layer components {
+  [data-slot="border-beam"] {
+    --border-beam-tone: var(--border-beam-color, var(--ring));
+    --border-beam-ease: cubic-bezier(0.8, 0, 0.2, 1);
+    --border-beam-falloff: 10%;
+    --border-beam-halo: color-mix(
+      in oklab,
+      var(--border-beam-tone) 30%,
+      transparent
+    );
+
+    position: absolute;
+    border-radius: inherit;
+    corner-shape: inherit;
+    filter: drop-shadow(0 0 0.25rem var(--border-beam-halo));
+    inset: var(
+        --border-beam-inset,
+        calc(-1 * (var(--border-beam-border-top, 0px) + 1px))
+      )
+      var(
+        --border-beam-inset,
+        calc(-1 * (var(--border-beam-border-right, 0px) + 1px))
+      )
+      var(
+        --border-beam-inset,
+        calc(-1 * (var(--border-beam-border-bottom, 0px) + 1px))
+      )
+      var(
+        --border-beam-inset,
+        calc(-1 * (var(--border-beam-border-left, 0px) + 1px))
+      );
+    opacity: 1;
+    pointer-events: none;
+    user-select: none;
+
+    /* Stopping fades the light out where it is, then removes it so nothing keeps running.
+       Playing again restores it, which restarts the trails. */
+    &[data-playback="stopped"] {
+      display: none;
+      opacity: 0;
+      transition:
+        opacity 300ms ease-out,
+        display 300ms allow-discrete;
+    }
+  }
+
+  :where(.dark) [data-slot="border-beam"] {
+    --border-beam-falloff: 12%;
+    --border-beam-halo: color-mix(
+      in oklab,
+      var(--border-beam-tone) 40%,
+      transparent
+    );
+  }
+
+  /* The lit band on the rim, plus a falloff that lights the face just inside it. The
+     falloff layers add up in the corners, where the light gathers. */
+  [data-slot="border-beam-light"] {
+    --border-beam-depth: min(0.75rem, 25%);
+
+    position: absolute;
+    border: var(--border-beam-width, 1px) solid transparent;
+    border-radius: inherit;
+    container-type: size;
+    corner-shape: inherit;
+    inset: 0;
+    mask-clip: padding-box, padding-box, padding-box, border-box;
+    mask-composite: add, add, exclude;
+    mask-image:
+      linear-gradient(
+        to bottom,
+        rgb(0 0 0 / var(--border-beam-falloff)),
+        transparent var(--border-beam-depth),
+        transparent calc(100% - var(--border-beam-depth)),
+        rgb(0 0 0 / var(--border-beam-falloff))
+      ),
+      linear-gradient(
+        to right,
+        rgb(0 0 0 / var(--border-beam-falloff)),
+        transparent var(--border-beam-depth),
+        transparent calc(100% - var(--border-beam-depth)),
+        rgb(0 0 0 / var(--border-beam-falloff))
+      ),
+      linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+    mask-origin: padding-box, padding-box, padding-box, border-box;
+  }
+
+  /* A trail, as in Elavie's composer: a block of light that lies along the motion path and
+     turns with it. Its glow fades both along the path and away from the edge, so the light
+     inside the face stays close to the rim on every side. It is never taller than the host's
+     shorter side, so on a short host it lights one edge, not both. The core mixes toward the text colour, so it reads
+     hotter in dark mode and deeper in light. The path rounds its corners, so the trail turns
+     smoothly. */
+  [data-slot="border-beam-trail"] {
+    --border-beam-turn: 0.75rem;
+    --border-beam-from: 0%;
+
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: min(var(--border-beam-length, 11.25rem), 50cqmax);
+    height: min(var(--border-beam-length, 11.25rem), 100cqmin);
+    background: radial-gradient(
+      closest-side,
+      color-mix(in oklab, var(--border-beam-tone), var(--foreground) 30%),
+      var(--border-beam-tone) 25%,
+      color-mix(in oklab, var(--border-beam-tone) 35%, transparent) 60%,
+      transparent
+    );
+    offset-anchor: center;
+    offset-distance: var(--border-beam-from);
+    offset-path: polygon(
+      50% 0,
+      calc(100% - var(--border-beam-turn)) 0,
+      calc(100% - 0.6173 * var(--border-beam-turn))
+        calc(0.0761 * var(--border-beam-turn)),
+      calc(100% - 0.2929 * var(--border-beam-turn))
+        calc(0.2929 * var(--border-beam-turn)),
+      calc(100% - 0.0761 * var(--border-beam-turn))
+        calc(0.6173 * var(--border-beam-turn)),
+      100% var(--border-beam-turn),
+      100% calc(100% - var(--border-beam-turn)),
+      calc(100% - 0.0761 * var(--border-beam-turn))
+        calc(100% - 0.6173 * var(--border-beam-turn)),
+      calc(100% - 0.2929 * var(--border-beam-turn))
+        calc(100% - 0.2929 * var(--border-beam-turn)),
+      calc(100% - 0.6173 * var(--border-beam-turn))
+        calc(100% - 0.0761 * var(--border-beam-turn)),
+      calc(100% - var(--border-beam-turn)) 100%,
+      var(--border-beam-turn) 100%,
+      calc(0.6173 * var(--border-beam-turn))
+        calc(100% - 0.0761 * var(--border-beam-turn)),
+      calc(0.2929 * var(--border-beam-turn))
+        calc(100% - 0.2929 * var(--border-beam-turn)),
+      calc(0.0761 * var(--border-beam-turn))
+        calc(100% - 0.6173 * var(--border-beam-turn)),
+      0 calc(100% - var(--border-beam-turn)),
+      0 var(--border-beam-turn),
+      calc(0.0761 * var(--border-beam-turn))
+        calc(0.6173 * var(--border-beam-turn)),
+      calc(0.2929 * var(--border-beam-turn))
+        calc(0.2929 * var(--border-beam-turn)),
+      calc(0.6173 * var(--border-beam-turn))
+        calc(0.0761 * var(--border-beam-turn)),
+      var(--border-beam-turn) 0
+    );
+    offset-rotate: auto;
+    opacity: 0;
+
+    &[data-start="bottom"] {
+      --border-beam-from: 50%;
+    }
+  }
+
+  /* The light turns with the reading direction: clockwise, or counter-clockwise in RTL. */
+  [data-slot="border-beam"]:where(:dir(rtl), [dir="rtl"] *)
+    [data-slot="border-beam-trail"] {
+    offset-path: polygon(
+      50% 0,
+      var(--border-beam-turn) 0,
+      calc(0.6173 * var(--border-beam-turn))
+        calc(0.0761 * var(--border-beam-turn)),
+      calc(0.2929 * var(--border-beam-turn))
+        calc(0.2929 * var(--border-beam-turn)),
+      calc(0.0761 * var(--border-beam-turn))
+        calc(0.6173 * var(--border-beam-turn)),
+      0 var(--border-beam-turn),
+      0 calc(100% - var(--border-beam-turn)),
+      calc(0.0761 * var(--border-beam-turn))
+        calc(100% - 0.6173 * var(--border-beam-turn)),
+      calc(0.2929 * var(--border-beam-turn))
+        calc(100% - 0.2929 * var(--border-beam-turn)),
+      calc(0.6173 * var(--border-beam-turn))
+        calc(100% - 0.0761 * var(--border-beam-turn)),
+      var(--border-beam-turn) 100%,
+      calc(100% - var(--border-beam-turn)) 100%,
+      calc(100% - 0.6173 * var(--border-beam-turn))
+        calc(100% - 0.0761 * var(--border-beam-turn)),
+      calc(100% - 0.2929 * var(--border-beam-turn))
+        calc(100% - 0.2929 * var(--border-beam-turn)),
+      calc(100% - 0.0761 * var(--border-beam-turn))
+        calc(100% - 0.6173 * var(--border-beam-turn)),
+      100% calc(100% - var(--border-beam-turn)),
+      100% var(--border-beam-turn),
+      calc(100% - 0.0761 * var(--border-beam-turn))
+        calc(0.6173 * var(--border-beam-turn)),
+      calc(100% - 0.2929 * var(--border-beam-turn))
+        calc(0.2929 * var(--border-beam-turn)),
+      calc(100% - 0.6173 * var(--border-beam-turn))
+        calc(0.0761 * var(--border-beam-turn)),
+      calc(100% - var(--border-beam-turn)) 0
+    );
+  }
+
+  /* Twin sweep, as Elavie's flourish: two trails start at opposite ends, the top and bottom
+     centres, and each sweeps half the rim, easing out of one centre and into the other. The
+     sweep plays twice; each trail then starts where the other ended, so the light circles
+     the rim once without a jump, and comes to rest. */
+  [data-slot="border-beam"][data-effect="sweep"]
+    [data-slot="border-beam-trail"] {
+    --border-beam-run: var(--border-beam-duration, 2s);
+
+    animation:
+      border-beam-half var(--border-beam-run) var(--border-beam-ease) 2 both,
+      border-beam-appear 120ms ease-out both,
+      border-beam-rest 300ms ease-out calc(var(--border-beam-run) * 2) forwards;
+  }
+
+  [data-slot="border-beam"][data-effect="sweep"][data-playback="loop"]
+    [data-slot="border-beam-trail"] {
+    animation:
+      border-beam-half var(--border-beam-run) var(--border-beam-ease) infinite,
+      border-beam-appear 120ms ease-out both;
+  }
+
+  /* Orbit, as Elavie's loading beam: one trail laps the rim, easing out of the top centre
+     and back into it. */
+  [data-slot="border-beam"][data-effect="orbit"]
+    [data-slot="border-beam-trail"] {
+    --border-beam-run: var(--border-beam-duration, 1.6s);
+
+    animation:
+      border-beam-lap var(--border-beam-run) var(--border-beam-ease) both,
+      border-beam-appear 120ms ease-out both,
+      border-beam-rest 300ms ease-out var(--border-beam-run) forwards;
+  }
+
+  [data-slot="border-beam"][data-effect="orbit"][data-playback="loop"]
+    [data-slot="border-beam-trail"] {
+    animation:
+      border-beam-lap var(--border-beam-run) var(--border-beam-ease) infinite,
+      border-beam-appear 120ms ease-out both;
+  }
+
+  /* Without motion the whole rim lights in place: steady while looping, a brief glimpse for
+     one run. Browsers without basic-shape motion paths get the same. */
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="border-beam-trail"] {
+      display: none;
+    }
+
+    [data-slot="border-beam-light"] {
+      background-color: var(--border-beam-tone);
+      opacity: 0.6;
+    }
+
+    [data-slot="border-beam"][data-playback="once"] {
+      animation: border-beam-glimpse calc(var(--border-beam-duration, 2s) * 2)
+        ease-out both;
+    }
+  }
+
+  @supports not (offset-path: polygon(0 0, 1px 0, 0 1px)) {
+    [data-slot="border-beam-trail"] {
+      display: none;
+    }
+
+    [data-slot="border-beam-light"] {
+      background-color: var(--border-beam-tone);
+      opacity: 0.6;
+    }
+
+    [data-slot="border-beam"][data-playback="once"] {
+      animation: border-beam-glimpse calc(var(--border-beam-duration, 2s) * 2)
+        ease-out both;
+    }
+  }
+
+  /* Forced colours: a steady system-highlight band on the rim, with no glow. */
+  @media (forced-colors: active) {
+    [data-slot="border-beam"] {
+      --border-beam-falloff: 0%;
+
+      filter: none;
+      forced-color-adjust: none;
+    }
+
+    [data-slot="border-beam-trail"] {
+      display: none;
+    }
+
+    [data-slot="border-beam-light"] {
+      background-color: Highlight;
+      opacity: 1;
+    }
+
+    [data-slot="border-beam"][data-playback="once"] {
+      animation: border-beam-glimpse calc(var(--border-beam-duration, 2s) * 2)
+        linear both;
+    }
+  }
+}
+
+/* The beam's hue from a theme colour: border-beam-success, border-beam-info. */
+@utility border-beam-* {
+  --border-beam-color: --value(--color-*, [color]);
+}
+
+@keyframes border-beam-half {
+  from {
+    offset-distance: var(--border-beam-from);
+  }
+
+  to {
+    offset-distance: calc(var(--border-beam-from) + 50%);
+  }
+}
+
+@keyframes border-beam-lap {
+  from {
+    offset-distance: 0%;
+  }
+
+  to {
+    offset-distance: 100%;
+  }
+}
+
+@keyframes border-beam-appear {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes border-beam-rest {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes border-beam-glimpse {
+  0% {
+    opacity: 0;
+  }
+
+  15%,
+  85% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}

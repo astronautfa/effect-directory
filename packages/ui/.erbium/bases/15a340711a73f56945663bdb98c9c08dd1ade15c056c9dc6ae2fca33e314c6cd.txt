@@ -1,0 +1,94 @@
+/*
+ * Attachment.
+ *
+ * An attachment with AttachmentContent is a card; with media alone it is a
+ * tile. The remove badge and its notch come from styles/notch.css. These
+ * rules fit the card's title and the tile's media around them.
+ */
+
+@layer components {
+  [data-slot="attachment"] {
+    --notch-surface-radius: var(--attachment-radius);
+  }
+
+  /* A title that reaches the corner stops short of the notch, shown or not, so
+     hovering does not move it. */
+  [data-slot="attachment"]:has(> [data-slot="attachment-remove"]):not(
+      :has(> [data-slot="attachment-actions"])
+    )
+    [data-slot="attachment-title"] {
+    padding-inline-end: max(0px, var(--notch-end) - var(--attachment-px));
+  }
+}
+
+/*
+ * Tile.
+ *
+ * A square the height of a card of the same size, so tiles and cards line up
+ * in one row. Set --attachment-tile-size for a larger tile. The media, or the
+ * AttachmentTrigger that wraps it, fills the panel and takes its radius; the
+ * panel's rim draws the edge, so the image drops its own hairline. Actions sit
+ * over the media's centre. These sit in the utilities layer so they beat the
+ * card's padding, width, and radius classes.
+ */
+@layer utilities {
+  [data-slot="attachment"]:not(:has(> [data-slot="attachment-content"])) {
+    width: var(--attachment-tile-size);
+    min-width: 0;
+    padding: 0;
+    aspect-ratio: 1;
+  }
+
+  [data-slot="attachment"]:not(:has(> [data-slot="attachment-content"]))
+    > :is(
+      [data-slot="attachment-media"],
+      [data-slot="attachment-trigger"]:has(> [data-slot="attachment-media"])
+    ),
+  [data-slot="attachment"]:not(:has(> [data-slot="attachment-content"]))
+    > [data-slot="attachment-trigger"]
+    > [data-slot="attachment-media"] {
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+  }
+
+  [data-slot="attachment"]:not(:has(> [data-slot="attachment-content"]))
+    [data-slot="attachment-media"][data-variant="image"]::after {
+    content: none;
+  }
+
+  [data-slot="attachment"]:not(:has(> [data-slot="attachment-content"]))
+    > [data-slot="attachment-actions"] {
+    position: absolute;
+    justify-content: center;
+    inset: 0;
+    pointer-events: none;
+
+    & > * {
+      pointer-events: auto;
+    }
+  }
+
+  /* The media shares the tile's top-end corner, so it takes the notch's cut.
+     The tile's own radius still rounds its other corners. */
+  @supports (border-shape: shape(from 0 0, line to 1px 1px)) {
+    [data-slot="attachment"]:not(:has(> [data-slot="attachment-content"])):has(
+        > [data-slot="attachment-remove"]
+      )
+      [data-slot="attachment-media"] {
+      clip-path: shape(
+        from
+          calc(var(--notch-side-end) + var(--notch-inward) * var(--notch-end)) 0,
+        var(--notch-corner),
+        line to var(--notch-side-end) 100%,
+        line to var(--notch-side-start) 100%,
+        line to var(--notch-side-start) 0,
+        close
+      );
+      transition:
+        clip-path var(--notch-duration)
+          var(--default-transition-timing-function),
+        opacity 150ms var(--default-transition-timing-function);
+    }
+  }
+}
