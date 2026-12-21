@@ -62,6 +62,11 @@
   }
 }
 
+/* viewport-fit=cover lets the page under the home indicator; keep the footer clear of it. */
+.page-frame {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
 .page-scroll {
   overscroll-behavior-y: none;
   /* Focused only so that the keyboard scrolls it. */

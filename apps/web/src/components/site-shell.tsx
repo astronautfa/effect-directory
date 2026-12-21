@@ -26,7 +26,7 @@ export const SiteShell = ({ children }: { readonly children: ReactNode }) => {
   return (
     // Around the whole frame, so the header's button and Mod+K open one palette.
     <CommandDialog>
-      <SidebarRoot className="h-svh min-h-0 flex-col overflow-hidden">
+      <SidebarRoot className="h-dvh min-h-0 flex-col overflow-hidden">
         <MobileMenu />
         <SiteHeader />
         <div
@@ -36,7 +36,7 @@ export const SiteShell = ({ children }: { readonly children: ReactNode }) => {
           tabIndex={-1}
         >
           {/* At least as tall as the area, so a short page keeps its footer low. */}
-          <div className="relative flex min-h-full flex-col">
+          <div className="page-frame relative flex min-h-full flex-col">
             <FrameLines />
             <main className="flex-1" id="content">
               {children}
