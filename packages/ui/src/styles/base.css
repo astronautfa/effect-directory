@@ -114,6 +114,37 @@
      in with the `subpixel-antialiased` utility. */
   html {
     @apply font-sans antialiased;
+
+    /* Touch: no grey tap flash over the press states the controls draw themselves, and no
+       font inflation in landscape. */
+    -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
+  }
+
+  /* No double-tap-zoom wait before a control's click fires. */
+  :where(a, button, summary, [role="button"], label, select) {
+    touch-action: manipulation;
+  }
+}
+
+/* iOS Safari zooms the page when a field under 16px takes focus and never zooms back.
+   Unlayered so it outranks the control text utilities; touch only, so desktop keeps its scale. */
+@media (pointer: coarse) {
+  :where(
+    input:not(
+      [type="checkbox"],
+      [type="radio"],
+      [type="range"],
+      [type="button"],
+      [type="submit"],
+      [type="reset"],
+      [type="file"],
+      [type="color"]
+    ),
+    textarea,
+    select
+  ) {
+    font-size: 16px;
   }
 }
 
