@@ -39,10 +39,10 @@
     "plan": "vp run --filter ./packages/infra --fail-if-no-match plan",
     "deploy": "vp run --filter ./packages/infra --fail-if-no-match deploy",
     "deploy:preview": "vp run --filter ./packages/infra --fail-if-no-match deploy:preview",
-    "ruler:apply": "ruler apply --local-only",
-    "skills": "skills",
-    "taze": "taze -r",
-    "update": "taze -r -I -w -u -l",
+    "ruler:apply": "vp exec ruler apply --local-only",
+    "skills": "vp exec skills",
+    "taze": "vp exec taze -r",
+    "update": "vp exec taze -r -I -w -u -l",
     "prepare": "vp config"
   },
   "devDependencies": {

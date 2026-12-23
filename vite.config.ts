@@ -125,7 +125,7 @@ export default defineConfig({
   test: {
     include: ["apps/**/*.test.{ts,tsx}", "packages/**/*.test.{ts,tsx}"],
     exclude: ["**/node_modules/**", "**/dist/**", "packages/ui/**"],
-    // There are no tests yet, and that should not fail `bun run ready`.
+    // There are no tests yet, and that should not fail `vp run ready`.
     passWithNoTests: true,
   },
 });

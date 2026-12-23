@@ -21,8 +21,8 @@ You need [Node.js](https://nodejs.org) 24.15 or later (the version in `.node-ver
 ```sh
 git clone https://github.com/astronautfa/effect-directory.git
 cd effect-directory
-bun install
-bun run dev
+vp install
+vp run dev
 ```
 
 The site runs at <http://localhost:3000>. No Cloudflare account or environment variables are needed for local development.
@@ -31,18 +31,18 @@ The site runs at <http://localhost:3000>. No Cloudflare account or environment v
 
 Run these from the repository root.
 
-| Command             | What it does                                  |
-| ------------------- | --------------------------------------------- |
-| `bun run dev`       | Start the development server                  |
-| `bun run build`     | Build the site and prerender its pages        |
-| `bun run preview`   | Serve the production build locally            |
-| `bun run check`     | Check formatting, lint rules and types        |
-| `bun run fix`       | Apply the automatic formatting and lint fixes |
-| `bun run typecheck` | Check types only                              |
-| `bun run test`      | Run the tests                                 |
-| `bun run ready`     | Run `check`, `test` and `build`               |
-| `bun run taze`      | Preview workspace dependency updates          |
-| `bun run update`    | Choose and apply dependency updates           |
+| Command            | What it does                                  |
+| ------------------ | --------------------------------------------- |
+| `vp run dev`       | Start the development server                  |
+| `vp run build`     | Build the site and prerender its pages        |
+| `vp run preview`   | Serve the production build locally            |
+| `vp run check`     | Check formatting, lint rules and types        |
+| `vp run fix`       | Apply the automatic formatting and lint fixes |
+| `vp run typecheck` | Check types only                              |
+| `vp run test`      | Run the tests                                 |
+| `vp run ready`     | Run `check`, `test` and `build`               |
+| `vp run taze`      | Preview workspace dependency updates          |
+| `vp run update`    | Choose and apply dependency updates           |
 
 A pre-commit hook runs `vp check --fix` on staged files.
 
@@ -96,7 +96,7 @@ The [contribution guide](packages/content/entries/pages/contribute.md) lists the
 
 ### Change the site
 
-Edit the code in `apps/web`, then run `bun run check` and `bun run build` before opening a pull request.
+Edit the code in `apps/web`, then run `vp run check` and `vp run build` before opening a pull request.
 
 ## For agents and scripts
 
@@ -114,13 +114,13 @@ A request for a page with `Accept: text/markdown` also returns Markdown.
 
 ## Deployment
 
-Maintainers deploy with Alchemy. This needs a Cloudflare profile, set up once with `bun run --cwd packages/infra profile`.
+Maintainers deploy with Alchemy. This needs a Cloudflare profile, set up once with `vp run --filter ./packages/infra profile`.
 
-| Command                  | Target                                |
-| ------------------------ | ------------------------------------- |
-| `bun run plan`           | Show the changes to production        |
-| `bun run deploy`         | Deploy to `effect.directory`          |
-| `bun run deploy:preview` | Deploy to a `workers.dev` preview URL |
+| Command                 | Target                                |
+| ----------------------- | ------------------------------------- |
+| `vp run plan`           | Show the changes to production        |
+| `vp run deploy`         | Deploy to `effect.directory`          |
+| `vp run deploy:preview` | Deploy to a `workers.dev` preview URL |
 
 ## Credits
 

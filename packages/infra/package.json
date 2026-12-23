@@ -4,12 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "profile": "alchemy profile edit",
-    "plan": "alchemy plan --stage prod",
-    "deploy": "alchemy deploy --stage prod ${WORKERS_CI:+--yes}",
-    "plan:preview": "alchemy plan --stage preview",
-    "deploy:preview": "alchemy deploy --stage preview",
-    "destroy:preview": "alchemy destroy --stage preview"
+    "profile": "vp exec alchemy profile edit",
+    "plan": "vp exec alchemy plan --stage prod",
+    "deploy": "vp exec alchemy deploy --stage prod ${WORKERS_CI:+--yes}",
+    "plan:preview": "vp exec alchemy plan --stage preview",
+    "deploy:preview": "vp exec alchemy deploy --stage preview",
+    "destroy:preview": "vp exec alchemy destroy --stage preview"
   },
   "dependencies": {
     "@alchemy.run/cloudflare": "2.0.0-beta.88",
