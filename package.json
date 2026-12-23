@@ -31,7 +31,7 @@
     "dev": "vp run --filter ./apps/web --fail-if-no-match dev",
     "build": "vp run --filter ./apps/web --fail-if-no-match build",
     "preview": "vp run --filter ./apps/web --fail-if-no-match preview",
-    "check": "effect-tsgo vp check",
+    "check": "effect-tsgo vp check --continue-on-error",
     "fix": "effect-tsgo vp check --fix",
     "typecheck": "effect-tsgo vp check --no-fmt --no-lint",
     "test": "vp test run",
