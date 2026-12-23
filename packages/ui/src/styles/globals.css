@@ -69,6 +69,9 @@ html[data-theme-changing] *::after {
   --transition-property-field: color, box-shadow;
   --transition-property-step: padding;
   --transition-property-button: color, background-color, box-shadow;
+  --transition-property-conceal: opacity, display;
+  --transition-property-slide-out:
+    scale, opacity, margin, color, background-color;
 }
 
 /* Match the bootstrapped palette while the theme icon is waiting for hydration. */

@@ -611,6 +611,11 @@ function Button(props: ButtonProps | ButtonLinkProps) {
   );
 }
 
+/*
+ * The key is 0.25rem shorter than the button above and below (0.1875rem at `xs`), and the margin
+ * leaves the same space at the button's end, with concentric corners. A fixed height, since the text's line is taller than
+ * a small key.
+ */
 /** Labels a shortcut inside a button. Without `hotkey`, it labels the hotkey of its button. */
 const ButtonShortcut = ({
   className,
@@ -622,13 +627,14 @@ const ButtonShortcut = ({
   return (
     <span
       data-slot="button-shortcut"
-      className="ms-1.5 -me-(--button-shortcut-inset) inline-flex shrink-0"
+      className="ms-1 -me-1.25 inline-flex shrink-0 group-data-[size=xs]/button:ms-0.5 group-data-[size=xs]/button:-me-1"
     >
       <Kbd
         aria-hidden
         hotkey={hotkey ?? buttonHotkey}
         className={cn(
-          "group-data-[size=xs]/button:h-4 group-data-[size=xs]/button:min-w-4 group-data-[size=xs]/button:text-control-sm",
+          "group-data-[size=sm]/button:h-4 group-data-[size=sm]/button:min-h-0 group-data-[size=sm]/button:min-w-4 group-data-[size=sm]/button:rounded-inset-6",
+          "group-data-[size=xs]/button:h-3.5 group-data-[size=xs]/button:min-h-0 group-data-[size=xs]/button:min-w-3.5 group-data-[size=xs]/button:rounded-inset-5 group-data-[size=xs]/button:px-0.75",
           className
         )}
         {...props}

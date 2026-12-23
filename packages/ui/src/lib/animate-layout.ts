@@ -12,7 +12,9 @@ import { prefersReducedMotion } from "@erbium-ui/react/reduced-motion";
  *   and the element's size eases with them. `animateLayout({ items: "pop" })` scales children in
  *   and out instead, for chips and attachments, and `"collapse"` folds a removed child of a row
  *   down to nothing as the others close in behind it, for tabs. An added one shows at once: a new
- *   tab is already the selected one, and hiding it even briefly reads as a blink.
+ *   tab is already the selected one, and hiding it even briefly reads as a blink. `"swap"` is for
+ *   content that takes another's place in one surface: the two cross over while the size eases, all
+ *   on one curve, so the surface is never empty and never ahead of what it shows.
  *
  * Use them as refs, `ref={animateItems}`, or merge them with other refs. Only changes made after
  * the element mounts animate, so a page never animates in as it loads. Children added together
@@ -28,7 +30,7 @@ import { prefersReducedMotion } from "@erbium-ui/react/reduced-motion";
  * themselves, so leave those unanimated.
  */
 
-type Enter = "collapse" | "fade" | "pop";
+type Enter = "collapse" | "fade" | "pop" | "swap";
 
 interface AnimateLayoutOptions {
   /** Animate the element's children as they are added, removed and moved, not only its size. */
@@ -58,6 +60,8 @@ interface Motion {
   move: number;
   /** Entering and leaving: starts fast, so the change answers at once. */
   out: string;
+  /** A surface changing its content: quick to answer, with a long, soft landing. */
+  swap: string;
   /** Moving on screen: accelerates and settles, like anything with mass. */
   travel: string;
 }
@@ -87,6 +91,7 @@ const readMotion = () => {
       exit: milliseconds(token("--transition-duration-ui-fast"), 120),
       move: milliseconds(token("--transition-duration-ui-slow"), 240),
       out: token("--ease-ui-out") || "cubic-bezier(0.23, 1, 0.32, 1)",
+      swap: token("--ease-ui-drawer") || "cubic-bezier(0.32, 0.72, 0, 1)",
       travel: token("--ease-ui-move") || "cubic-bezier(0.77, 0, 0.175, 1)",
     };
   }
@@ -101,9 +106,17 @@ const enterScale: Record<Enter, string> = {
   collapse: "0.98",
   fade: "0.98",
   pop: "0.95",
+  // Whole panels keep their size, so an animated element inside one measures itself right.
+  swap: "1",
 };
 
 const enterHold = 0.5;
+
+// From nothing to the child's own opacity, which a disabled row has less of. A lone keyframe is where
+// an animation ends unless it says it is the start, and the child would fade out, then pop back.
+const arriving = (from: Keyframe = {}): Keyframe[] => [
+  { ...from, offset: 0, opacity: 0 },
+];
 
 // How far past the room it has a growing list still shows, for the rings and shadows of its children.
 // No more than the smallest gap, `--space-tight`, so it never reaches what comes after the list.
@@ -160,10 +173,16 @@ const listenForInput = () => {
 };
 
 // Enter adds chip after chip, so popped items take it as typing; rows arrive one at a time.
-const isTyped = (items: Enter) =>
-  performance.now() - lastInput.at < 150 &&
-  (lastInput.kind === "typing" ||
-    (lastInput.kind === "press" && items === "pop"));
+// A swap is never what typing asked for, even when a key such as Escape answered it.
+const isTyped = (items: Enter) => {
+  const { at, kind } = lastInput;
+
+  if (items === "swap" || performance.now() - at >= 150) {
+    return false;
+  }
+
+  return kind === "typing" || (kind === "press" && items === "pop");
+};
 
 const isStill = (element: Element) =>
   document.visibilityState === "hidden" ||
@@ -183,15 +202,19 @@ const differs = (a: number, b: number) => Math.abs(a - b) >= 0.5;
 
 const pixels = (value: string) => Number(value.replace("px", "")) || 0;
 
-// The element's margins past its block end and inline end, as drawn now.
-const marginsOf = (element: Element): Point => {
+// The element's margins as drawn now, on the sides a change in size is held at.
+const marginsOf = (element: Element) => {
   const style = getComputedStyle(element);
 
   return {
-    x: pixels(style.marginInlineEnd),
-    y: pixels(style.marginBlockEnd),
+    blockEnd: pixels(style.marginBlockEnd),
+    inlineEnd: pixels(style.marginInlineEnd),
+    inlineStart: pixels(style.marginInlineStart),
   };
 };
+
+const isRtl = (element: Element) =>
+  getComputedStyle(element).direction === "rtl";
 
 // Controls that size themselves to what is put in them. A frame around one, with a toolbar or chips,
 // marks itself with `data-self-sizing` so it counts as a whole.
@@ -323,6 +346,8 @@ class Layout {
   // Measured together with `size`, so the two always describe the same moment.
   controls = new Map<Element, Size>();
   resizing: Animation | null = null;
+  // Whether the last change in width moved the left edge and left the right one where it was.
+  keepsRight = false;
   readonly moving = new Map<Element, Animation>();
   readonly entering = new Map<Element, Animation>();
   readonly exits = new Set<Animation>();
@@ -547,13 +572,25 @@ class Layout {
     const before = this.places;
     const next = this.placesOf();
 
+    const atStart = this.resizesAtStart(from, to);
+
+    // Places count from the left, so where the right edge stays put, they shift with the width.
+    this.keepsRight = atStart !== isRtl(this.element);
+    const shift = this.keepsRight ? to.width - this.size.width : 0;
+
+    const started = new Map(
+      [...before].map(
+        ([child, place]) => [child, { ...place, x: place.x + shift }] as const
+      )
+    );
+
     // A list grows from nothing, since its first item is a change to it too.
-    if (this.resize(from, to)) {
+    if (this.resize(from, to, atStart)) {
       this.restoreScroll();
     }
 
-    this.removeChildren(own, before, this.items);
-    this.moveChildren(before, next, drawn.offsets, this.items);
+    this.removeChildren(own, started, this.items);
+    this.moveChildren(started, next, drawn.offsets, this.items);
     this.places = next;
     this.size = to;
 
@@ -592,7 +629,7 @@ class Layout {
       for (const node of record.addedNodes) {
         if (isChild(node) && node.parentNode === this.element) {
           this.resizes.observe(node);
-          node.animate([{ opacity: 0 }], {
+          node.animate(arriving(), {
             duration: exit,
             easing: out,
           });
@@ -638,8 +675,13 @@ class Layout {
     const base = marginsOf(this.element);
 
     const size = {
-      height: this.size.height + held.y - base.y,
-      width: this.size.width + held.x - base.x,
+      height: this.size.height + held.blockEnd - base.blockEnd,
+      width:
+        this.size.width +
+        held.inlineEnd -
+        base.inlineEnd +
+        held.inlineStart -
+        base.inlineStart,
     };
 
     for (const animation of this.moving.values()) {
@@ -661,12 +703,52 @@ class Layout {
   // How what stays gets to its new place. A fold starts fast, and what follows it keeps to its
   // curve, or a gap would open between them.
   curve() {
-    const { out, travel } = readMotion();
+    const { out, swap, travel } = readMotion();
+
+    if (this.items === "swap") {
+      return swap;
+    }
 
     return this.items === "collapse" ? out : travel;
   }
 
-  resize(from: Size, to: Size) {
+  // Whether the element's inline end stays put and its start is what moves, as for filters after a
+  // search field that takes the rest of the row. No style tells, so this holds the old width at the
+  // start for a moment, unpainted, and sees whether the end moves.
+  resizesAtStart(from: Size, to: Size) {
+    const by = from.width - to.width;
+
+    if (!differs(by, 0)) {
+      return false;
+    }
+
+    const { element } = this;
+    const rtl = isRtl(element);
+
+    const endOf = () => {
+      const { left, right, width } = element.getBoundingClientRect();
+
+      return { end: rtl ? left : right, width };
+    };
+
+    const settled = endOf();
+    const marginInlineStart = `${marginsOf(element).inlineStart + by}px`;
+
+    const probe = element.animate(
+      [{ marginInlineStart }, { marginInlineStart }],
+      { duration: 1000 }
+    );
+
+    const held = endOf();
+    probe.cancel();
+
+    // One that stretches to fill the row would keep its end too, by changing width.
+    return (
+      !differs(held.end, settled.end) && !differs(held.width, settled.width)
+    );
+  }
+
+  resize(from: Size, to: Size, atStart = false) {
     const { move } = readMotion();
     const by = { x: from.width - to.width, y: from.height - to.height };
 
@@ -678,36 +760,49 @@ class Layout {
     const own = marginsOf(element);
 
     // The element takes its new size at once, so nothing inside it is squeezed or stretched. A
-    // margin past its own holds its old size for what is around it, then lets go.
+    // margin past its own holds its old size for what is around it, then lets go. It is on the side
+    // that moves, so what sits at the other one stays still.
+    const side = atStart ? "marginInlineStart" : "marginInlineEnd";
+    const ownInline = atStart ? own.inlineStart : own.inlineEnd;
+
     const held: Keyframe = {
-      marginBlockEnd: `${own.y + by.y}px`,
-      marginInlineEnd: `${own.x + by.x}px`,
+      marginBlockEnd: `${own.blockEnd + by.y}px`,
+      [side]: `${ownInline + by.x}px`,
     };
 
     const released: Keyframe = {
-      marginBlockEnd: `${own.y}px`,
-      marginInlineEnd: `${own.x}px`,
+      marginBlockEnd: `${own.blockEnd}px`,
+      [side]: `${ownInline}px`,
     };
 
     // What it grew by shows only as the margin lets go, or it would be drawn over what comes after
     // the element. The other edges stay unclipped, for focus rings, halos and shadows. A list's
-    // children slide within the same edge, so it clips only past them, and only at its block end.
+    // children slide within the same edge, so it clips only past them, and not at its inline end.
     const isList = this.items !== undefined;
-    const grew = { x: isList ? 0 : Math.max(0, -by.x), y: Math.max(0, -by.y) };
+    const clipsInline = atStart || !isList;
 
-    if (grew.x > 0 || grew.y > 0) {
-      const rtl = getComputedStyle(element).direction === "rtl";
-      const slack = isList ? listSlack : 0;
+    const grew = {
+      x: clipsInline ? Math.max(0, -by.x) : 0,
+      y: Math.max(0, -by.y),
+    };
+
+    // The edge of a swap is its surface's, which what leaves must not hang out of as it shrinks.
+    const isSwap = this.items === "swap";
+    const end = isSwap ? -by.y : grew.y;
+
+    if (grew.x > 0 || end !== 0) {
+      const atLeft = atStart !== isRtl(element);
+      const slack = isList && !isSwap ? listSlack : 0;
 
       const edges = (y: number, x: number) => {
         const open = "-100vmax";
-        const bottom = grew.y > 0 ? `${y - slack}px` : open;
-        const end = grew.x > 0 ? `${x}px` : open;
+        const bottom = end === 0 ? open : `${y - slack}px`;
+        const inline = grew.x > 0 ? `${x - slack}px` : open;
 
-        return `inset(${open} ${rtl ? open : end} ${bottom} ${rtl ? end : open})`;
+        return `inset(${open} ${atLeft ? open : inline} ${bottom} ${atLeft ? inline : open})`;
       };
 
-      held.clipPath = edges(grew.y, grew.x);
+      held.clipPath = edges(end, grew.x);
       released.clipPath = edges(0, 0);
     }
 
@@ -801,9 +896,11 @@ class Layout {
         y: start.y + offset.y - place.y,
       };
 
+      // What stays in a swap only waits its turn, hidden, and has no place to come from.
       const seen =
-        isOnScreen(this.onScreen(place)) ||
-        isOnScreen(this.onScreen(place, by));
+        kind !== "swap" &&
+        (isOnScreen(this.onScreen(place)) ||
+          isOnScreen(this.onScreen(place, by)));
 
       if (seen && (differs(by.x, 0) || differs(by.y, 0))) {
         this.slide(child, by);
@@ -822,13 +919,13 @@ class Layout {
 
     const { move, out } = readMotion();
     const scale = enterScale[kind];
-    const hold = move * enterHold;
+    const isSwap = kind === "swap";
+    const hold = isSwap ? 0 : move * enterHold;
 
-    // With no end keyframe it arrives at its own opacity, which a disabled row has less of.
-    const animation = child.animate([{ opacity: 0, scale }], {
-      delay: hold + stagger,
+    const animation = child.animate(arriving({ scale }), {
+      delay: isSwap ? 0 : hold + stagger,
       duration: move - hold,
-      easing: out,
+      easing: isSwap ? this.curve() : out,
       fill: "backwards",
     });
 
@@ -902,7 +999,15 @@ class Layout {
     const at = child.getBoundingClientRect();
     const target = this.onScreen(place);
 
-    child.style.left = `${target.x - at.left}px`;
+    // From the edge that stays put, so another change in width meanwhile does not carry it along.
+    if (this.keepsRight) {
+      child.style.left = "auto";
+      child.style.right = "0px";
+      child.style.right = `${child.getBoundingClientRect().left - target.x}px`;
+    } else {
+      child.style.left = `${target.x - at.left}px`;
+    }
+
     child.style.top = `${target.y - at.top}px`;
 
     const { exit, move, out } = readMotion();
@@ -915,7 +1020,11 @@ class Layout {
               { opacity, scale: "1" },
               { opacity: 0, scale: enterScale[kind] },
             ],
-            { duration: exit, easing: out, fill: "forwards" }
+            {
+              duration: kind === "swap" ? move : exit,
+              easing: kind === "swap" ? this.curve() : out,
+              fill: "forwards",
+            }
           );
 
     this.exits.add(animation);
@@ -933,14 +1042,17 @@ class Layout {
     duration: number,
     easing: string
   ) {
-    const rtl = getComputedStyle(this.element).direction === "rtl";
+    const rtl = isRtl(this.element);
 
     // A minimum width or the content would hold it open.
     child.style.minWidth = "0px";
     child.style.overflow = "hidden";
     child.style.transformOrigin = rtl ? "bottom right" : "bottom left";
 
-    // Its left edge is where it is placed, so from the right it also moves over as it narrows.
+    // It narrows towards the edge it is placed from, so towards the other one it also moves over.
+    const towards = rtl ? width : -width;
+    const over = this.keepsRight === rtl ? 0 : towards;
+
     return child.animate(
       [
         {
@@ -955,7 +1067,7 @@ class Layout {
           opacity: 0,
           paddingInline: "0px",
           scale: "0.9",
-          translate: `${rtl ? width : 0}px 0px`,
+          translate: `${over}px 0px`,
           width: "0px",
         },
       ],

@@ -85,6 +85,104 @@
       margin-block-start: 0;
     }
 
+    /* Toggles: the chevron leads the title, and the content lines up under it. */
+    & :where([data-type="details"]) {
+      display: flex;
+      align-items: flex-start;
+      margin-block: var(--typeset-flow) 0;
+
+      @apply gap-related;
+    }
+
+    & :where([data-type="details"] > button) {
+      display: grid;
+      width: 1.5em;
+      height: 1lh;
+      flex: none;
+      cursor: pointer;
+      place-items: center;
+
+      @apply rounded-sm;
+    }
+
+    & :where([data-type="details"] > button:focus-visible) {
+      @apply ring-2 ring-ring outline-none;
+    }
+
+    & :where([data-type="details"] > button)::before {
+      width: 0.4em;
+      height: 0.4em;
+      border-block-start: 1.5px solid currentcolor;
+      border-inline-end: 1.5px solid currentcolor;
+      content: "";
+      rotate: 45deg;
+      transition: rotate 150ms ease-out;
+    }
+
+    & :where([data-type="details"]:dir(rtl) > button)::before {
+      rotate: -45deg;
+    }
+
+    & :where([data-type="details"].is-open > button)::before {
+      rotate: 135deg;
+    }
+
+    & :where([data-type="details"].is-open:dir(rtl) > button)::before {
+      rotate: -135deg;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      & :where([data-type="details"] > button)::before {
+        transition: none;
+      }
+    }
+
+    & :where([data-type="details"] > div) {
+      min-width: 0;
+      flex: 1;
+    }
+
+    & :where([data-type="details"] summary) {
+      display: block;
+
+      @apply font-medium;
+    }
+
+    /* Callouts: the frame spaces the blocks, so the first one starts at its top. */
+    & :where([data-slot="editor-callout"]) {
+      margin-block: var(--typeset-flow) 0;
+    }
+
+    &
+      :where(
+        [data-slot="editor-callout-content"]
+          > [data-node-view-content-react]
+          > :first-child
+      ) {
+      margin-block-start: 0;
+    }
+
+    /* A cell holds blocks, whose spacing is the cell's. */
+    & :where(.tiptap :is(td, th) > :first-child) {
+      margin-block-start: 0;
+    }
+
+    & :where(.tiptap :is(td, th)) {
+      position: relative;
+      min-width: 6em;
+      vertical-align: top;
+    }
+
+    /* stylelint-disable-next-line selector-class-pattern -- Tiptap names the wrapper. */
+    & :where(.tableWrapper) {
+      overflow-x: auto;
+    }
+
+    /* stylelint-disable-next-line selector-class-pattern -- prosemirror-tables names this class. */
+    & :where(.selectedCell) {
+      background-color: var(--color-selection);
+    }
+
     /* Where a dragged block lands. */
     & :where(.editor-dropcursor) {
       background-color: var(--color-ring);

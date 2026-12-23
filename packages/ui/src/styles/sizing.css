@@ -9,6 +9,7 @@
     --control-height: 1.75rem;
     --control-height-large: 2rem;
     --choice-size: 0.875rem;
+    --track-thickness: 0.25rem;
     --space-joined: 0.125rem;
     --space-tight: 0.25rem;
     --space-related: 0.5rem;
@@ -340,11 +341,11 @@
 }
 
 @utility h-track {
-  height: 0.25rem;
+  height: var(--track-thickness);
 }
 
 @utility w-track {
-  width: 0.25rem;
+  width: var(--track-thickness);
 }
 
 @utility size-thumb {
