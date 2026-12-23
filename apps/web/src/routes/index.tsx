@@ -49,7 +49,7 @@ const Home = () => (
                 variant="ghost"
               >
                 View all
-                <Icon data-icon="inline-end" name="arrow-right-01" />
+                <Icon data-icon="inline-end" name="chevron-right" />
               </Button>
             </div>
             <EntryGrid entries={shown} heading="h3" />

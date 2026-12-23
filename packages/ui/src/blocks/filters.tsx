@@ -1,4 +1,5 @@
 import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
+import type { IconName } from "@erbium-ui/icons";
 import {
   Filters as FiltersPrimitive,
   getFilterEditor,
@@ -9,7 +10,6 @@ import {
   useFilterEditorState,
   useOptionPicker,
 } from "@erbium-ui/react/filters";
-import type { IconName } from "@erbium/icons";
 import * as React from "react";
 
 import { buttonVariants } from "@effect-directory/ui/lib/classes/button";

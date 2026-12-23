@@ -14,7 +14,6 @@ import { defineConfig } from "vite-plus";
 // and tracks it against upstream, so reformatting it would break updates.
 const vendored = [
   "packages/ui/src/**",
-  "packages/icons/src/**",
   "**/.erbium/**",
   "**/.agents/**",
   "**/.claude/**",

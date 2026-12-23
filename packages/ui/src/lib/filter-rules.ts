@@ -1,10 +1,10 @@
+import type { IconName } from "@erbium-ui/icons";
 import {
   createFilters as createCoreFilters,
   filterColumn as coreFilterColumn,
   hasFilterConfig as coreHasFilterConfig,
 } from "@erbium-ui/react/filters";
 import type * as Core from "@erbium-ui/react/filters";
-import type { IconName } from "@erbium/icons";
 
 /*
  * Erbium's filter model: the @erbium-ui/react filter core, with the settings Erbium's filter

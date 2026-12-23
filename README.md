@@ -51,15 +51,16 @@ A pre-commit hook runs `vp check --fix` on staged files.
 ```text
 apps/web            The site: content compiler, pages, JSON API, social images
 packages/content    Markdown entries and the schema that validates them
-packages/ui         Erbium UI components, styles and fonts
-packages/icons      Vendored copy of @erbium/icons
+packages/ui         Erbium UI components, styles, fonts and our own icons
 packages/infra      Alchemy stack that deploys to Cloudflare
 docs                Requirements and todo list
 ```
 
 The stack is [TanStack Start](https://tanstack.com/start) and React, [Effect](https://effect.website) for server and build code, [Tailwind CSS](https://tailwindcss.com) with [Erbium UI](https://ui.erbium.app), [Vite+](https://viteplus.dev) as the toolchain, and [Alchemy](https://alchemy.run) on Cloudflare Workers.
 
-`packages/ui/src` and `packages/icons/src` are third-party source and are excluded from lint and format. Do not edit them by hand. See the [icons README](packages/icons/README.md) for how to update the icons.
+`packages/ui/src` is third-party source and is excluded from lint and format. Do not edit it by hand; run `vp exec erbium update` to update it.
+
+Icons come from [`@erbium-ui/icons`](https://www.npmjs.com/package/@erbium-ui/icons). To add one, copy its SVG into [`packages/ui/src/icons/ui`](packages/ui/src/icons/ui/README.md) if it follows the text color, or [`packages/ui/src/icons/brands`](packages/ui/src/icons/brands/README.md) if it keeps its own colors.
 
 Web app code uses extensionless imports such as `#components/site-header` and `#content/catalog`. The app's `package.json` defines its internal aliases. Across workspaces, import by package name and exported subpath, for example `@effect-directory/content` or `@effect-directory/ui/components/button`. Keep file extensions for assets such as stylesheets.
 
@@ -126,7 +127,7 @@ Maintainers deploy with Alchemy. This needs a Cloudflare profile, set up once wi
 - The animated hero background is adapted from [Holocron](https://holocron.so) (MIT, © Tommy Morelli).
 - The shaking skull follows [Effect Institute](https://effect.institute) (MIT, © Kit Langton) and uses a [Phosphor](apps/web/LICENSE.phosphor.md) icon.
 - The Effect logo belongs to its owners. See the [Effect brand guidelines](https://effect.website/brand-assets).
-- Icon licences are listed in [`packages/icons`](packages/icons/README.md).
+- Icon licences ship with [`@erbium-ui/icons`](https://www.npmjs.com/package/@erbium-ui/icons).
 
 ## License
 

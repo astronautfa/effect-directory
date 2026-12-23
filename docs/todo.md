@@ -11,7 +11,7 @@ Tracks [requirements.md](./requirements.md). Tick an item only after verifying i
 
 ## 2. UI
 
-- [ ] `packages/icons` vendored with licences
+- [ ] `@erbium-ui/icons` from npm, own SVGs in `packages/ui/src/icons`
 - [ ] `packages/ui` with Erbium registry, components, styles
 - [ ] Self-hosted fonts, dark theme
 

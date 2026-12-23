@@ -33,7 +33,6 @@ export default Alchemy.Stack(
       memo: {
         workspaces: [
           { cwd: "../../packages/content" },
-          { cwd: "../../packages/icons" },
           { cwd: "../../packages/ui" },
         ],
       },

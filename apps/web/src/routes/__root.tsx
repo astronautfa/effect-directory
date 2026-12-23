@@ -1,6 +1,4 @@
-import { IconSpriteProvider } from "@effect-directory/ui/components/icon";
 import { TooltipProvider } from "@effect-directory/ui/components/tooltip";
-import spriteUrl from "@erbium/icons/sprite.svg?url";
 import fontUrl from "@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2?url";
 import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import type { ReactNode } from "react";
@@ -17,10 +15,8 @@ const Document = ({ children }: { readonly children: ReactNode }) => (
     </head>
     <body>
       <TooltipProvider>
-        <IconSpriteProvider href={spriteUrl}>
-          <SkipLink />
-          <SiteShell>{children}</SiteShell>
-        </IconSpriteProvider>
+        <SkipLink />
+        <SiteShell>{children}</SiteShell>
       </TooltipProvider>
       <Scripts />
     </body>

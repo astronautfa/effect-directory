@@ -1,5 +1,5 @@
 import type { EntryCollection } from "@effect-directory/content";
-import type { IconName } from "@erbium/icons";
+import type { IconName } from "@erbium-ui/icons";
 
 export const collectionIcons = {
   "built-with-effect": "globe",

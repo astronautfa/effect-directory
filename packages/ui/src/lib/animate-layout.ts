@@ -17,9 +17,8 @@ import { prefersReducedMotion } from "@erbium-ui/react/reduced-motion";
  *   on one curve, so the surface is never empty and never ahead of what it shows.
  *
  * Use them as refs, `ref={animateItems}`, or merge them with other refs. Only changes made after
- * the element mounts animate, so a page never animates in as it loads. An added child waits for the
- * others to make room, and children added together enter one after another; one that takes a removed
- * child's place crosses over with it at once, so the place is never empty. A change made by typing, such as filtering a list, lands at once, since
+ * the element mounts animate, so a page never animates in as it loads. Children added together
+ * enter one after another. A change made by typing, such as filtering a list, lands at once, since
  * keys repeat all day; popped items also skip Enter, which adds a chip. Under reduced motion nothing moves and added children only fade in. Nothing animates in a hidden tab
  * or inside a region marked `aria-busy`, where a skeleton owns the reveal. An element nested in
  * another animated one animates itself; the outer one leaves it be.
@@ -118,9 +117,6 @@ const enterHold = 0.5;
 const arriving = (from: Keyframe = {}): Keyframe[] => [
   { ...from, offset: 0, opacity: 0 },
 ];
-
-// How much of its place must be free already for an entering child not to wait.
-const freeEnough = 0.5;
 
 // How far past the room it has a growing list still shows, for the rings and shadows of its children.
 // No more than the smallest gap, `--space-tight`, so it never reaches what comes after the list.
@@ -278,11 +274,6 @@ const translateOf = (element: Element): Point => {
 
   return { x: Number(x.replace("px", "")), y: Number(y.replace("px", "")) };
 };
-
-// The area two places share.
-const overlapOf = (a: Place, b: Place) =>
-  Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)) *
-  Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
 
 const isOnScreen = ({ height, width, x, y }: Place) =>
   y + height > 0 &&
@@ -620,17 +611,8 @@ class Layout {
       this.restoreScroll();
     }
 
-    const free = this.removeChildren(own, started, this.items);
-
-    // What it grows by at its start is clipped until it is there, and nobody else is in it.
-    if (atStart && to.width > this.size.width) {
-      const width = to.width - this.size.width;
-      const x = this.keepsRight ? 0 : this.size.width;
-
-      free.push({ width, x, height: to.height, y: 0 });
-    }
-
-    this.moveChildren(started, next, drawn.offsets, this.items, free);
+    this.removeChildren(own, started, this.items);
+    this.moveChildren(started, next, drawn.offsets, this.items);
     this.places = next;
     this.size = to;
 
@@ -883,14 +865,11 @@ class Layout {
     }
   }
 
-  // Lets the removed children leave, and returns the places they free.
   removeChildren(
     records: MutationRecord[],
     before: Map<Element, Place>,
     kind: Enter
   ) {
-    const free: Place[] = [];
-
     for (const record of records) {
       for (const node of record.removedNodes) {
         const place = isChild(node) ? before.get(node) : undefined;
@@ -899,7 +878,6 @@ class Layout {
         if (isChild(node) && place && node.parentNode !== this.element) {
           this.resizes.unobserve(node);
           this.leave(node, place, record.nextSibling, kind);
-          free.push(place);
         }
       }
 
@@ -909,37 +887,23 @@ class Layout {
         }
       }
     }
-
-    return free;
   }
 
   moveChildren(
     before: Map<Element, Place>,
     next: Map<Element, Place>,
     offsets: Map<Element, Point>,
-    kind: Enter,
-    free: Place[]
+    kind: Enter
   ) {
-    const { move } = readMotion();
     let entered = 0;
-
-    // Waiting for room that is there already would only leave it empty.
-    const isFree = (place: Place) =>
-      kind === "swap" ||
-      free.reduce((sum, room) => sum + overlapOf(place, room), 0) >
-        place.width * place.height * freeEnough;
 
     for (const [child, place] of next) {
       const start = before.get(child);
 
       if (!start) {
-        const waits = !isFree(place);
-        const delay = waits ? move * enterHold + staggerOf(entered) : 0;
-
         if (
           kind !== "collapse" &&
-          this.enter(child, place, kind, delay) &&
-          waits
+          this.enter(child, place, kind, staggerOf(entered))
         ) {
           entered += 1;
         }
@@ -966,7 +930,7 @@ class Layout {
     }
   }
 
-  enter(child: Element, place: Place, kind: Enter, delay: number) {
+  enter(child: Element, place: Place, kind: Enter, stagger: number) {
     if (
       place.width === 0 ||
       place.height === 0 ||
@@ -975,14 +939,14 @@ class Layout {
       return false;
     }
 
-    const { exit, move, out } = readMotion();
+    const { move, out } = readMotion();
     const scale = enterScale[kind];
     const isSwap = kind === "swap";
+    const hold = isSwap ? 0 : move * enterHold;
 
     const animation = child.animate(arriving({ scale }), {
-      delay,
-      // As long as another child takes to leave, on the same curve, so the two add up.
-      duration: isSwap ? move : exit,
+      delay: isSwap ? 0 : hold + stagger,
+      duration: move - hold,
       easing: isSwap ? this.curve() : out,
       fill: "backwards",
     });

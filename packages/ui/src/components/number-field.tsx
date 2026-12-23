@@ -244,7 +244,7 @@ const NumberFieldDecrement = ({
     className={cn(stepperClass, "rounded-s-lg", className)}
     {...props}
   >
-    {children ?? <Icon name="minus-sign" aria-hidden />}
+    {children ?? <Icon name="minus" aria-hidden />}
   </NumberFieldPrimitive.Decrement>
 );
 
@@ -258,7 +258,7 @@ const NumberFieldIncrement = ({
     className={cn(stepperClass, "rounded-e-lg", className)}
     {...props}
   >
-    {children ?? <Icon name="plus-sign" aria-hidden />}
+    {children ?? <Icon name="plus" aria-hidden />}
   </NumberFieldPrimitive.Increment>
 );
 

@@ -1,4 +1,4 @@
-import type { IconName } from "@erbium/icons";
+import type { IconName } from "@erbium-ui/icons";
 
 type AlertVariant = "default" | "info" | "success" | "warning" | "error";
 

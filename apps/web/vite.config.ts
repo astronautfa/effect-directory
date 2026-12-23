@@ -1,6 +1,7 @@
 import { local as assetsBinding } from "@alchemy.run/cloudflare-runtime/core/bindings/assets/Assets";
 import cloudflare from "@alchemy.run/cloudflare-runtime/vite";
 import { assets, compatibilityDate } from "@effect-directory/web/worker-config";
+import { icons } from "@erbium-ui/icons/vite";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
@@ -42,6 +43,7 @@ export default defineConfig(async ({ command, isPreview }) => {
               name: "effect-directory",
             },
           }),
+      icons(),
       tailwindcss(),
       tanstackStart({
         pages: sitePages(documents).map((page) => ({ path: page.path })),

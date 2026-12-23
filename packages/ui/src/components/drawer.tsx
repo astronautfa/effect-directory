@@ -341,7 +341,7 @@ const DrawerHeader = ({ className, ...props }: React.ComponentProps<"div">) => {
     <div
       data-slot="drawer-header"
       className={cn(
-        "flex shrink-0 flex-col gap-related p-panel pb-3 text-center max-sm:pb-4 md:text-start",
+        "flex shrink-0 flex-col gap-related p-panel pb-3 max-sm:pb-4",
         className
       )}
       {...props}

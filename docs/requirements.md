@@ -34,7 +34,6 @@ Versions checked against npm on 2026-11-29.
 apps/web            TanStack Start site: content compiler, pages, agent files, OG images
 packages/content    Markdown entries and their Effect Schema contract
 packages/ui         Erbium UI source (registry managed), styles, fonts
-packages/icons      Vendored @erbium/icons (not published to npm; Erbium components need it)
 packages/infra      Alchemy stack that deploys to Cloudflare
 ```
 
@@ -117,7 +116,7 @@ All server-side and build-time code is written with Effect: content compilation,
 - `vp check` (format, Oxlint with Ultracite core, React, TanStack, Vitest, JS plugins, anti-slop, shadcn and Effect rules, type check) passes.
 - `vp test` covers content validation, the Markdown pipeline, agent files, SEO metadata, search/filter logic and the Worker.
 - A build verification step checks every prerendered page for its metadata, OG image, Markdown twin and internal links.
-- Vendored third-party source (`packages/ui/src`, `packages/icons/src`) is excluded from lint and format.
+- Vendored third-party source (`packages/ui/src`) is excluded from lint and format.
 - Git hooks run through `vp config` and `vp staged`.
 - `vp run build` works on a clean machine without Cloudflare credentials.
 - GitHub Actions runs check, test and build on pull requests.
