@@ -1,5 +1,5 @@
 const popoverPositionerClassName =
-  "isolate z-50 h-(--positioner-height) w-(--positioner-width) max-w-(--available-width) transition-[top,left,right,bottom,transform] data-instant:transition-none";
+  "isolate z-50 h-(--positioner-height) w-(--positioner-width) max-w-(--available-width) transition-[top,left,right,bottom,transform] data-instant:transition-none motion-reduce:transition-none";
 
 /** How a popup enters and leaves: it grows from its anchor and slides in from the side it opens on. */
 const popoverMotionClassName =

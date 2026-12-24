@@ -1,13 +1,7 @@
 /*
- * Erbium-only variants and tokens. The shared data-* state variants, accordion
- * keyframes, scroll-fade, shimmer and no-scrollbar utilities come from
+ * Erbium-only variants. The shared data-* state variants, scroll-fade, shimmer and no-scrollbar utilities come from
  * `shadcn/tailwind.css`, imported in globals.css.
  */
-
-@theme inline {
-  --animate-accordion-down: accordion-down 0.2s ease-out;
-  --animate-accordion-up: accordion-up 0.2s ease-out;
-}
 
 /* Persistent control engagement, independent of the primitive's state API. A
    popup trigger is engaged while its popup is open, and a toggle while it is

@@ -107,11 +107,13 @@
 
 /* Motion vocabulary. Keep frequent UI feedback under 200ms and reserve the panel and drawer
    timings for surfaces that move across the layout. `ease-ui-out` settles quickly without a
-   linear start; `ease-ui-drawer` matches gesture-driven sheets. */
+   linear start; `ease-ui-drawer` matches gesture-driven sheets, and `ease-ui-bounce`
+   overshoots, for a small mark or knob that snaps into place. `lib/motion` reads these for scripts. */
 @theme {
   --ease-ui-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-ui-move: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-ui-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-ui-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
   --transition-duration-ui-fast: 120ms;
   --transition-duration-ui: 180ms;
   --transition-duration-ui-slow: 240ms;

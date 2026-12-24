@@ -36,12 +36,34 @@ html[data-theme-changing] *::after {
   transition: none !important;
 }
 
+/* Under reduced motion what enters or leaves still fades, but nothing slides, zooms or blurs.
+   tw-animate-css declares the same utilities after these, so the name has to be important. */
 @utility animate-in {
   animation: var(--animate-in);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation-name: fade-enter !important;
+  }
 }
 
 @utility animate-out {
   animation: var(--animate-out);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation-name: fade-exit !important;
+  }
+}
+
+@keyframes fade-enter {
+  from {
+    opacity: var(--tw-enter-opacity, 1);
+  }
+}
+
+@keyframes fade-exit {
+  to {
+    opacity: var(--tw-exit-opacity, 1);
+  }
 }
 
 @utility animate-caret-blink {

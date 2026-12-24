@@ -51,7 +51,9 @@ export const cn = createCn({
       "gap-y": [{ "gap-y": spaceSteps }],
       // Minimum heights from sizing.css, so a later `min-h-*` replaces them.
       "min-h": [
-        { "min-h": ["control-xs", "control-sm", "control", "control-lg"] },
+        {
+          "min-h": ["control-xs", "control-sm", "control", "control-lg", "row"],
+        },
         "segmented-size",
       ],
       p: [{ p: ["panel", "panel-sm"] }],

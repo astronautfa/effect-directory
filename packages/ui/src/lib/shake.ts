@@ -1,6 +1,8 @@
 import { prefersReducedMotion } from "@erbium-ui/react/reduced-motion";
 import * as React from "react";
 
+import { readMotion } from "@effect-directory/ui/lib/motion";
+
 const activeShakes = new WeakMap<Element, Animation>();
 
 /**
@@ -18,7 +20,7 @@ const shake = (element: Element | null) => {
     return;
   }
 
-  const easing = "cubic-bezier(0.22, 1, 0.36, 1)";
+  const easing = readMotion().ease.out;
   const direction = getComputedStyle(element).direction === "rtl" ? -1 : 1;
 
   activeShakes.set(

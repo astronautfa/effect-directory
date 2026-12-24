@@ -1,7 +1,9 @@
 import { NumberField as NumberFieldPrimitive } from "@base-ui/react/number-field";
 import { useTimeout } from "@base-ui/utils/useTimeout";
+import { cva } from "class-variance-authority";
 import * as React from "react";
 
+import { fieldGroupVariants } from "@effect-directory/ui/lib/classes/input";
 import { useReducedMotion } from "@effect-directory/ui/hooks/use-reduced-motion";
 import { cn } from "@effect-directory/ui/lib/erbium-utils";
 import { FieldLabel } from "@effect-directory/ui/components/field";
@@ -133,6 +135,8 @@ const regroup = (text: string, caret: number, grouping: Grouping) => {
   return { caret: position, text: next };
 };
 
+type NumberFieldSize = "sm" | "default" | "lg";
+
 interface NumberFieldContextValue {
   fieldId: string;
   /** True while the person edits the text; their edits never animate. */
@@ -141,6 +145,7 @@ interface NumberFieldContextValue {
   /** Morph values that change by stepping, scrubbing, or from outside. */
   animated: boolean;
   grouping: Grouping | null;
+  size: NumberFieldSize;
 }
 
 const NumberFieldContext = React.createContext<NumberFieldContextValue | null>(
@@ -158,7 +163,7 @@ const useNumberFieldContext = (part: string) => {
 };
 
 type NumberFieldProps = NumberFieldPrimitive.Root.Props & {
-  size?: "sm" | "default" | "lg";
+  size?: NumberFieldSize;
   animated?: boolean;
   /** Regroup digits as they are typed, instead of only once the field blurs. */
   groupWhileTyping?: boolean;
@@ -191,8 +196,8 @@ const NumberField = ({
   );
 
   const context = React.useMemo(
-    () => ({ animated, fieldId, grouping, setTyping, typing }),
-    [fieldId, typing, animated, grouping]
+    () => ({ animated, fieldId, grouping, setTyping, typing, size }),
+    [fieldId, typing, animated, grouping, size]
   );
 
   return (
@@ -220,50 +225,113 @@ const NumberField = ({
 const NumberFieldGroup = ({
   className,
   ...props
-}: NumberFieldPrimitive.Group.Props) => (
-  <NumberFieldPrimitive.Group
-    data-slot="number-field-group"
-    className={cn(
-      "relative flex min-h-control w-full min-w-0 items-stretch rounded-lg surface-field text-field text-foreground tabular-nums transition-button duration-150 group-data-[size=lg]/number-field:min-h-control-lg group-data-[size=sm]/number-field:min-h-control-sm has-aria-invalid:surface-invalid motion-reduce:transition-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-      className
-    )}
-    {...props}
-  />
-);
+}: NumberFieldPrimitive.Group.Props) => {
+  const { size } = useNumberFieldContext("NumberFieldGroup");
 
-const stepperClass =
-  "relative flex shrink-0 cursor-pointer items-center justify-center surface-flat px-2 text-muted-foreground transition-button duration-150 outline-none group-data-[size=sm]/number-field:px-1.5 hover:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50 motion-reduce:transition-none touch-target";
+  return (
+    <NumberFieldPrimitive.Group
+      data-slot="number-field-group"
+      className={cn(
+        fieldGroupVariants({ size }),
+        "relative flex w-full min-w-0 items-stretch rounded-lg surface-field text-field text-foreground tabular-nums transition-button duration-150 has-aria-invalid:surface-invalid motion-reduce:transition-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        className
+      )}
+      {...props}
+    />
+  );
+};
+
+const numberFieldStepperVariants = cva(
+  "touch-target relative flex shrink-0 cursor-pointer items-center justify-center surface-flat text-muted-foreground transition-button duration-150 outline-none hover:text-foreground motion-reduce:transition-none data-disabled:pointer-events-none data-disabled:opacity-50",
+  {
+    defaultVariants: {
+      size: "default",
+    },
+    variants: {
+      size: {
+        default: "px-2",
+        lg: "px-2",
+        sm: "px-1.5",
+      },
+    },
+  }
+);
 
 const NumberFieldDecrement = ({
   className,
   children,
   ...props
-}: NumberFieldPrimitive.Decrement.Props) => (
-  <NumberFieldPrimitive.Decrement
-    data-slot="number-field-decrement"
-    className={cn(stepperClass, "rounded-s-lg", className)}
-    {...props}
-  >
-    {children ?? <Icon name="minus" aria-hidden />}
-  </NumberFieldPrimitive.Decrement>
-);
+}: NumberFieldPrimitive.Decrement.Props) => {
+  const { size } = useNumberFieldContext("NumberFieldDecrement");
+
+  return (
+    <NumberFieldPrimitive.Decrement
+      data-slot="number-field-decrement"
+      className={cn(
+        numberFieldStepperVariants({ size }),
+        "rounded-s-lg",
+        className
+      )}
+      {...props}
+    >
+      {children ?? <Icon name="minus" aria-hidden />}
+    </NumberFieldPrimitive.Decrement>
+  );
+};
 
 const NumberFieldIncrement = ({
   className,
   children,
   ...props
-}: NumberFieldPrimitive.Increment.Props) => (
-  <NumberFieldPrimitive.Increment
-    data-slot="number-field-increment"
-    className={cn(stepperClass, "rounded-e-lg", className)}
-    {...props}
-  >
-    {children ?? <Icon name="plus" aria-hidden />}
-  </NumberFieldPrimitive.Increment>
+}: NumberFieldPrimitive.Increment.Props) => {
+  const { size } = useNumberFieldContext("NumberFieldIncrement");
+
+  return (
+    <NumberFieldPrimitive.Increment
+      data-slot="number-field-increment"
+      className={cn(
+        numberFieldStepperVariants({ size }),
+        "rounded-e-lg",
+        className
+      )}
+      {...props}
+    >
+      {children ?? <Icon name="plus" aria-hidden />}
+    </NumberFieldPrimitive.Increment>
+  );
+};
+
+const numberFieldLayerVariants = cva(
+  "pointer-events-none absolute inset-0 content-center overflow-hidden whitespace-pre",
+  {
+    defaultVariants: {
+      size: "default",
+    },
+    variants: {
+      size: {
+        default: "px-2.5",
+        lg: "px-2.5",
+        sm: "px-2",
+      },
+    },
+  }
 );
 
-const layerClass =
-  "pointer-events-none absolute inset-0 content-center overflow-hidden px-2.5 whitespace-pre group-data-[size=sm]/number-field:px-2";
+const numberFieldInputVariants = cva(
+  "relative size-full min-w-0 bg-transparent [text-align:inherit] text-transparent caret-foreground outline-none group-data-composing/number-field-input:text-foreground selection:bg-ring/25 placeholder:text-muted-foreground",
+  {
+    defaultVariants: {
+      size: "default",
+    },
+    variants: {
+      size: {
+        default: "px-2.5",
+        lg: "px-2.5",
+        sm: "px-2",
+      },
+    },
+  }
+);
 
 type NumberFieldInputProps = Omit<
   NumberFieldPrimitive.Input.Props,
@@ -289,6 +357,7 @@ const NumberFieldInputLayers = ({
   className,
   textRef,
   morphRef,
+  size,
 }: {
   inputProps: React.ComponentPropsWithRef<"input">;
   value: string;
@@ -298,6 +367,7 @@ const NumberFieldInputLayers = ({
   className?: string;
   textRef: React.Ref<HTMLSpanElement>;
   morphRef: React.Ref<HTMLSpanElement>;
+  size: NumberFieldSize;
 }) => {
   const reducedMotion = useReducedMotion();
   const [shownValue, setShownValue] = React.useState(value);
@@ -342,7 +412,7 @@ const NumberFieldInputLayers = ({
         aria-hidden="true"
         data-slot="number-field-text"
         className={cn(
-          layerClass,
+          numberFieldLayerVariants({ size }),
           "group-data-composing/number-field-input:invisible group-data-morphing/number-field-input:invisible"
         )}
       >
@@ -353,7 +423,7 @@ const NumberFieldInputLayers = ({
         aria-hidden="true"
         data-slot="number-field-display"
         className={cn(
-          layerClass,
+          numberFieldLayerVariants({ size }),
           "invisible group-data-composing/number-field-input:invisible group-data-morphing/number-field-input:visible"
         )}
       >
@@ -370,7 +440,7 @@ const NumberFieldInputLayers = ({
         {...inputProps}
         className={cn(
           // Composition text isn't in Base UI's value yet, so it shows natively.
-          "relative size-full min-w-0 bg-transparent px-2.5 [text-align:inherit] text-transparent caret-foreground outline-none group-data-composing/number-field-input:text-foreground group-data-[size=sm]/number-field:px-2 selection:bg-ring/25 placeholder:text-muted-foreground",
+          numberFieldInputVariants({ size }),
           inputProps.className
         )}
       />
@@ -389,7 +459,7 @@ const NumberFieldInput = ({
   onScroll,
   ...props
 }: NumberFieldInputProps) => {
-  const { typing, setTyping, animated, grouping } =
+  const { typing, setTyping, animated, grouping, size } =
     useNumberFieldContext("NumberFieldInput");
 
   const [composing, setComposing] = React.useState(false);
@@ -462,6 +532,7 @@ const NumberFieldInput = ({
           className={className}
           textRef={textRef}
           morphRef={morphRef}
+          size={size}
         />
       )}
       {...props}

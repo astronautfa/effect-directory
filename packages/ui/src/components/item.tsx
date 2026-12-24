@@ -5,7 +5,7 @@ import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import * as React from "react";
 
-import { animateItems } from "@effect-directory/ui/lib/animate-layout";
+import { animateItems } from "@effect-directory/ui/lib/animate-items";
 import { cn } from "@effect-directory/ui/lib/erbium-utils";
 import { Separator } from "@effect-directory/ui/components/separator";
 

@@ -1,18 +1,16 @@
 import { cva } from "class-variance-authority";
 
+import { controlIconVariants, controlSizeVariants } from "@effect-directory/ui/lib/classes/control";
+
 const buttonSizes = {
-  default:
-    "control-size text-control-sm [&_svg:not([class*='size-'])]:size-control-icon",
-  icon: "size-control [&_svg:not([class*='size-'])]:size-control-icon",
-  "icon-lg":
-    "size-control-lg [&_svg:not([class*='size-'])]:size-control-icon-lg",
-  "icon-sm":
-    "size-control-sm rounded-button-sm [&_svg:not([class*='size-'])]:size-control-icon-sm",
-  "icon-xs":
-    "size-control-xs rounded-button-xs [&_svg:not([class*='size-'])]:size-control-icon-sm",
-  lg: "control-size-lg text-control [&_svg:not([class*='size-'])]:size-control-icon-lg",
-  sm: "control-size-sm rounded-button-sm text-control-sm [&_svg:not([class*='size-'])]:size-control-icon-sm",
-  xs: "control-size-xs rounded-button-xs text-control-sm [&_svg:not([class*='size-'])]:size-control-icon-sm",
+  default: controlSizeVariants({ size: "default" }),
+  icon: controlIconVariants({ size: "default" }),
+  "icon-lg": controlIconVariants({ size: "lg" }),
+  "icon-sm": `${controlIconVariants({ size: "sm" })} rounded-button-sm`,
+  "icon-xs": `${controlIconVariants({ size: "xs" })} rounded-button-xs`,
+  lg: controlSizeVariants({ size: "lg" }),
+  sm: `${controlSizeVariants({ size: "sm" })} rounded-button-sm`,
+  xs: `${controlSizeVariants({ size: "xs" })} rounded-button-xs`,
 };
 
 /* Each variant names one surface; hover, press, engaged, invalid, and

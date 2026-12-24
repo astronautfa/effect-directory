@@ -3,7 +3,11 @@ import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import * as React from "react";
 
-import { inputControlClassName } from "@effect-directory/ui/lib/classes/input";
+import {
+  fieldGroupVariants,
+  inputControlVariants,
+  inputGroupButtonVariants,
+} from "@effect-directory/ui/lib/classes/input";
 import { cn } from "@effect-directory/ui/lib/erbium-utils";
 import { Button } from "@effect-directory/ui/components/button";
 import { Spinner } from "@effect-directory/ui/components/spinner";
@@ -81,39 +85,24 @@ const InputGroup = ({
 }: React.ComponentProps<"fieldset"> & { loading?: boolean }) => (
   <fieldset
     data-slot="input-group"
-    data-self-sizing=""
     aria-busy={loading || ariaBusy}
     data-loading={loading ? "" : undefined}
     className={cn(
-      "group/input-group relative m-0 flex min-h-control w-full min-w-0 items-center gap-tight rounded-lg border surface-field p-0 transition-button duration-150 outline-none in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-[[data-slot][aria-invalid=true]]:surface-invalid has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>[data-slot=input-group-control][data-disabled]]:opacity-50 has-[>textarea]:h-auto data-loading:*:data-[slot=input-group-control]:ps-8 motion-reduce:transition-none has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pe-1.5 has-[>[data-align=inline-start]]:[&>input]:ps-1.5",
+      fieldGroupVariants(),
+      "group/input-group relative m-0 flex w-full min-w-0 items-center gap-tight rounded-lg border surface-field p-0 transition-button duration-150 outline-none in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-[[data-slot][aria-invalid=true]]:surface-invalid has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>[data-slot=input-group-control][data-disabled]]:opacity-50 has-[>textarea]:h-auto data-loading:*:data-[slot=input-group-control]:ps-8 motion-reduce:transition-none has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pe-1.5 has-[>[data-align=inline-start]]:[&>input]:ps-1.5",
       className
     )}
     {...props}
   >
     {children}
     {loading && (
-      <InputGroupAddon className="absolute inset-s-0 top-0 min-h-control">
+      <InputGroupAddon
+        className={cn("absolute inset-s-0 top-0", fieldGroupVariants())}
+      >
         <Spinner aria-hidden size="sm" />
       </InputGroupAddon>
     )}
   </fieldset>
-);
-
-const inputGroupButtonVariants = cva(
-  "flex control-embedded items-center gap-tight text-control-sm shadow-none",
-  {
-    defaultVariants: {
-      size: "xs",
-    },
-    variants: {
-      size: {
-        "icon-sm": "size-control-sm p-0",
-        "icon-xs": "size-control-xs rounded-inset-3 p-0",
-        sm: "",
-        xs: "min-h-control-xs gap-tight rounded-inset-3 px-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-      },
-    },
-  }
 );
 
 const InputGroupButton = ({
@@ -160,7 +149,7 @@ const InputGroupInput = ({
   <InputPrimitive
     data-slot="input-group-control"
     className={cn(
-      inputControlClassName,
+      inputControlVariants(),
       // -my-px lets the control overlap the group's border, so the group is as tall as an Input.
       "-my-px flex-1",
       className

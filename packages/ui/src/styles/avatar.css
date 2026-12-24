@@ -47,6 +47,21 @@
     line-height: 1;
   }
 
+  /* The loaded image gets a hairline inside the surface frame; placeholders rely on the
+     surface alone. */
+  :is([data-slot="avatar"], [data-slot="avatar-group-count"]):has(
+      > [data-slot="avatar-image"]:not([data-error], [data-loading])
+    )::after {
+    position: absolute;
+    z-index: 20;
+    border-radius: var(--image-hairline-radius, inherit);
+    box-shadow: inset 0 0 0 0.5px var(--image-hairline);
+    content: "";
+    corner-shape: inherit;
+    inset: var(--image-hairline-inset, 0);
+    pointer-events: none;
+  }
+
   :is([data-slot="avatar"], [data-slot="avatar-group-count"]):dir(rtl) {
     --avatar-badge-cut-x: calc(
       var(--avatar-badge-size) / 2 - var(--avatar-badge-cut-radius)

@@ -149,7 +149,7 @@ const Toast = ({
         "[--gap:0.75rem] [--height:var(--toast-frontmost-height,var(--toast-height))] [--offset-y:calc(var(--toast-offset-y)*-1+calc(var(--toast-index)*var(--gap)*-1)+var(--toast-swipe-movement-y))] [--peek:0.75rem] [--position-y:calc(var(--toast-swipe-movement-y)-(var(--toast-index)*var(--peek))-(var(--shrink)*var(--height)))] [--scale:calc(max(0,1-(var(--toast-index)*0.1)))] [--shrink:calc(1-var(--scale))]",
         // Layout moves use `--move`, exits are quicker (200ms), and reduced motion keeps only the fades.
         "[--fade:300ms] [--move:500ms] data-ending-style:[--fade:200ms] data-ending-style:[--move:200ms] motion-reduce:[--move:0ms] motion-reduce:data-ending-style:[--move:0ms]",
-        "h-(--height) transform-[translateX(var(--toast-swipe-movement-x))_translateY(var(--position-y))_scale(var(--scale))] touch-pan-y [transition:transform_var(--move)_cubic-bezier(0.22,1,0.36,1),opacity_var(--fade)_ease-out,height_var(--move)_cubic-bezier(0.22,1,0.36,1),visibility_var(--move),border-shape_var(--notch-duration),--notch-reveal_var(--notch-duration)] data-swiping:transition-none",
+        "h-(--height) transform-[translateX(var(--toast-swipe-movement-x))_translateY(var(--position-y))_scale(var(--scale))] touch-pan-y [transition:transform_var(--move)_var(--ease-ui-out),opacity_var(--fade)_ease-out,height_var(--move)_var(--ease-ui-out),visibility_var(--move),border-shape_var(--notch-duration),--notch-reveal_var(--notch-duration)] data-swiping:transition-none",
         "after:absolute after:inset-s-0 after:top-full after:h-[calc(var(--gap)+1px)] after:w-full after:content-['']",
         "data-expanded:h-(--toast-height) data-expanded:[--position-y:var(--offset-y)] data-expanded:[--scale:1]",
         "data-limited:invisible data-limited:opacity-0 [&[data-stack-hidden]:not([data-expanded])]:pointer-events-none [&[data-stack-hidden]:not([data-expanded])]:invisible [&[data-stack-hidden]:not([data-expanded])]:opacity-0",
@@ -175,7 +175,7 @@ const ToastContent = ({
   <ToastPrimitive.Content
     data-slot="toast-content"
     className={cn(
-      "flex items-center gap-related overflow-hidden p-panel transition-opacity duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] data-behind:opacity-0 data-expanded:opacity-100",
+      "flex items-center gap-related overflow-hidden p-panel transition-opacity duration-250 ease-ui-out data-behind:opacity-0 data-expanded:opacity-100",
       className
     )}
     {...props}

@@ -277,7 +277,7 @@ const TableOfContentsTick = ({
 };
 
 const rowClassName =
-  "block w-full min-w-0 truncate rounded-md py-1.5 ps-[calc(0.5rem+var(--table-of-contents-level)*0.75rem)] pe-2 focus-inset text-start text-control text-muted-foreground transition-colors hover:text-foreground motion-reduce:transition-none data-active:text-foreground";
+  "block w-full min-w-0 truncate rounded-md py-1.5 pointer-coarse:py-2 ps-[calc(0.5rem+var(--table-of-contents-level)*0.75rem)] pe-2 focus-inset text-start text-control text-muted-foreground transition-colors hover:text-foreground motion-reduce:transition-none data-active:text-foreground";
 
 const tickRowClassName =
   "flex h-2.5 w-full items-center rounded-sm focus-inset text-foreground";

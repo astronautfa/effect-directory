@@ -17,7 +17,7 @@ import {
 } from "@effect-directory/ui/components/dialog";
 import { Icon } from "@effect-directory/ui/components/icon";
 import { Kbd } from "@effect-directory/ui/components/kbd";
-import { ScrollArea } from "@effect-directory/ui/components/scroll-area";
+import { ScrollArea, scrollFadePaddingClassName } from "@effect-directory/ui/components/scroll-area";
 import { Separator } from "@effect-directory/ui/components/separator";
 
 type CommandProps<ItemValue> = Omit<
@@ -253,11 +253,17 @@ const CommandList = ({
     className="flex max-h-72 min-h-0 flex-col overflow-hidden overscroll-contain"
     fade="vertical"
     scrollbar="thin"
-    viewportClassName="min-h-0 max-h-72 flex-1 overflow-x-hidden! scroll-py-1"
+    viewportClassName={cn(
+      "max-h-72 min-h-0 flex-1 overflow-x-hidden!",
+      scrollFadePaddingClassName
+    )}
   >
     <CommandPrimitive.List
       data-slot="command-list"
-      className={cn("outline-none not-empty:p-1", className)}
+      className={cn(
+        "flex flex-col gap-joined outline-none not-empty:p-1",
+        className
+      )}
       {...props}
     >
       {children}
@@ -285,7 +291,10 @@ const CommandGroup = ({
 }: CommandPrimitive.Group.Props) => (
   <CommandPrimitive.Group
     data-slot="command-group"
-    className={cn("overflow-hidden text-foreground", className)}
+    className={cn(
+      "flex flex-col gap-joined overflow-hidden text-foreground [[hidden]]:hidden",
+      className
+    )}
     {...props}
   />
 );

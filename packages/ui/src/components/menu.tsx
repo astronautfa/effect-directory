@@ -2,7 +2,6 @@ import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import * as React from "react";
 
 import {
-  menuChoiceIndicatorClassName,
   menuChoiceItemClassName,
   menuEmptyClassName,
   menuItemClassName,
@@ -19,9 +18,9 @@ import { cn } from "@effect-directory/ui/lib/erbium-utils";
 import { Button } from "@effect-directory/ui/components/button";
 import { Icon } from "@effect-directory/ui/components/icon";
 import { Kbd } from "@effect-directory/ui/components/kbd";
-import { ScrollArea } from "@effect-directory/ui/components/scroll-area";
+import { ScrollArea, scrollFadePaddingClassName } from "@effect-directory/ui/components/scroll-area";
 import { Separator } from "@effect-directory/ui/components/separator";
-import { CheckboxStateIcon, RotatingChevron } from "@effect-directory/ui/components/stateful-icon";
+import { RotatingChevron } from "@effect-directory/ui/components/stateful-icon";
 
 /*
  * A menu of actions opened from a button, and the parts inside every menu. The context menu and
@@ -115,10 +114,13 @@ const MenuSearch = ({
  */
 const MenuScroll = ({ children }: { children: React.ReactNode }) => (
   <ScrollArea
-    className="flex max-h-72 min-h-0 flex-col overflow-hidden overscroll-contain"
+    className="flex min-h-0 flex-col overflow-hidden overscroll-contain"
     fade="vertical"
     scrollbar="thin"
-    viewportClassName="min-h-0 max-h-72 flex-1 overflow-x-hidden! scroll-py-1"
+    viewportClassName={cn(
+      "min-h-0 flex-1 overflow-x-hidden!",
+      scrollFadePaddingClassName
+    )}
   >
     {children}
   </ScrollArea>
@@ -228,8 +230,13 @@ const MenuContent = ({
   />
 );
 
-const MenuGroup = (props: MenuPrimitive.Group.Props) => (
-  <MenuPrimitive.Group data-slot="menu-group" data-filter-section {...props} />
+const MenuGroup = ({ className, ...props }: MenuPrimitive.Group.Props) => (
+  <MenuPrimitive.Group
+    data-slot="menu-group"
+    data-filter-section
+    className={cn("flex flex-col gap-joined [[hidden]]:hidden", className)}
+    {...props}
+  />
 );
 
 const MenuLabel = ({ className, ...props }: MenuPrimitive.GroupLabel.Props) => (
@@ -276,14 +283,6 @@ const MenuCheckboxItem = ({
     className={cn(menuChoiceItemClassName, className)}
     {...props}
   >
-    <span className={menuChoiceIndicatorClassName}>
-      <MenuPrimitive.CheckboxItemIndicator
-        keepMounted
-        className="group/check-indicator inline-grid"
-      >
-        <CheckboxStateIcon className="size-control-icon" />
-      </MenuPrimitive.CheckboxItemIndicator>
-    </span>
     {children}
   </MenuPrimitive.CheckboxItem>
 );
@@ -303,10 +302,14 @@ const MenuCheckboxItem = ({
  * `packages/react/src/cascader/parts.tsx` needed. Run `vp check --no-fmt --no-lint` to find them.
  * The `base-ui-next` branch already has this change (commit 09fbe08e).
  */
-const MenuRadioGroup = (props: MenuPrimitive.RadioGroup.Props) => (
+const MenuRadioGroup = ({
+  className,
+  ...props
+}: MenuPrimitive.RadioGroup.Props) => (
   <MenuPrimitive.RadioGroup
     data-slot="menu-radio-group"
     data-filter-section
+    className={cn("flex flex-col gap-joined [[hidden]]:hidden", className)}
     {...props}
   />
 );
@@ -321,11 +324,6 @@ const MenuRadioItem = ({
     className={cn(menuChoiceItemClassName, className)}
     {...props}
   >
-    <span className={menuChoiceIndicatorClassName}>
-      <MenuPrimitive.RadioItemIndicator>
-        <Icon name="check" />
-      </MenuPrimitive.RadioItemIndicator>
-    </span>
     {children}
   </MenuPrimitive.RadioItem>
 );
@@ -349,7 +347,7 @@ const MenuShortcut = ({
   <Kbd
     data-slot="menu-shortcut"
     className={cn(
-      "ms-auto group-hover/menu-item:text-accent-foreground group-focus/menu-item:text-accent-foreground",
+      "ms-auto group-hover/menu-item:text-accent-foreground group-focus/menu-item:text-accent-foreground group-data-checked/menu-item:text-accent-foreground group-data-selected/menu-item:text-accent-foreground",
       className
     )}
     {...props}

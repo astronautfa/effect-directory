@@ -44,7 +44,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@effect-directory/ui/co
 import { Separator } from "@effect-directory/ui/components/separator";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@effect-directory/ui/components/tooltip";
 import { Truncate } from "@effect-directory/ui/components/truncate";
-import { animateLayout } from "@effect-directory/ui/lib/animate-layout";
+import { popItems } from "@effect-directory/ui/lib/animate-items";
 import type { FilterField, Filters } from "@effect-directory/ui/lib/filter-rules";
 import { cn } from "@effect-directory/ui/lib/erbium-utils";
 
@@ -426,9 +426,6 @@ interface FilterBarProps
   children?: React.ReactNode;
 }
 
-// Chips and the clear action scale in and out as filters are added and removed.
-const animateFilters = animateLayout({ items: "pop" });
-
 /** Chip mode: an add-filter menu, a chip for each active filter, and a clear action. */
 const FilterBar = ({
   filters,
@@ -443,7 +440,7 @@ const FilterBar = ({
 
   return (
     <div
-      ref={useMergedRefs(ref, animateFilters)}
+      ref={useMergedRefs(ref, popItems)}
       data-slot="filter-bar"
       className={cn(
         "flex min-w-0 flex-wrap items-center gap-related",
@@ -544,8 +541,7 @@ const FilterFacet = ({
           data-slot="filter-facet"
           variant="outline"
           size={size}
-          // Badges are as tall as the padded content box, so the padding goes and the height stays.
-          className={cn("border-dashed has-data-[slot=badge]:py-0", className)}
+          className={cn("border-dashed", className)}
         >
           <Icon
             name={active ? (field.icon ?? "list-filter") : "circle-fading-plus"}
@@ -599,7 +595,7 @@ const FilterFacets = ({
 
   return (
     <div
-      ref={useMergedRefs(ref, animateFilters)}
+      ref={useMergedRefs(ref, popItems)}
       data-slot="filter-facets"
       className={cn(
         "flex min-w-0 flex-wrap items-center gap-related",

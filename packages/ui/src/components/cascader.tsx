@@ -9,8 +9,8 @@ import type {
 } from "@erbium-ui/react/cascader";
 import * as React from "react";
 
+import { triggerVariants } from "@effect-directory/ui/lib/classes/control";
 import {
-  menuChoiceIndicatorClassName,
   menuChoiceItemClassName,
   menuEmptyClassName,
   menuItemClassName,
@@ -27,7 +27,7 @@ import { Button } from "@effect-directory/ui/components/button";
 import { Icon } from "@effect-directory/ui/components/icon";
 import { MenuScroll } from "@effect-directory/ui/components/menu";
 import { Separator } from "@effect-directory/ui/components/separator";
-import { CheckboxStateIcon, RotatingChevron } from "@effect-directory/ui/components/stateful-icon";
+import { RotatingChevron } from "@effect-directory/ui/components/stateful-icon";
 
 /*
  * Erbium's cascader: the @erbium-ui/react cascader primitive with the menu design. The primitive
@@ -121,13 +121,14 @@ const CascaderTrigger = ({
       {...skeletonBlock}
       data-size={size}
       className={cn(
-        "group/disclosure touch-target flex control-size w-fit min-w-0 items-center justify-between gap-tight rounded-lg border surface-control text-control-sm whitespace-nowrap transition-button duration-150 outline-none select-none group-data-invalid/field:surface-invalid data-placeholder:text-muted-foreground data-[size=sm]:control-size-sm data-[size=sm]:rounded-button-xs motion-reduce:transition-none data-disabled:cursor-not-allowed data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-control-icon",
+        "justify-between gap-tight group-data-invalid/field:surface-invalid",
+        triggerVariants({ size }),
         className
       )}
       {...props}
     >
       {children}
-      <RotatingChevron className="pointer-events-none size-control-icon text-muted-foreground" />
+      <RotatingChevron className="pointer-events-none text-muted-foreground" />
     </CascaderPrimitive.Trigger>
   );
 };
@@ -316,20 +317,6 @@ const CascaderItem = <TNode extends CascaderNode>({
         "group/cascader-item gap-related"
       )}
     >
-      <CascaderPrimitive.ItemIndicator
-        className={cn(
-          menuChoiceIndicatorClassName,
-          "group/check-indicator inline-grid"
-        )}
-      >
-        <span className="hidden group-data-multiple/cascader-item:inline-grid">
-          <CheckboxStateIcon className="size-control-icon" />
-        </span>
-        <Icon
-          name="check"
-          className="group-data-multiple/cascader-item:hidden group-data-unchecked/check-indicator:invisible"
-        />
-      </CascaderPrimitive.ItemIndicator>
       <span
         data-slot="cascader-item-content"
         className="flex min-w-0 flex-1 flex-col"
@@ -394,7 +381,10 @@ const CascaderList = <TNode extends CascaderNode = CascaderNode>({
         />
         Back
       </CascaderPrimitive.BackItem>
-      <CascaderPrimitive.Level data-filter-section="">
+      <CascaderPrimitive.Level
+        data-filter-section=""
+        className="flex flex-col gap-joined [[hidden]]:hidden"
+      >
         <CascaderPrimitive.LevelLabel
           data-slot="cascader-label"
           className={menuLabelClassName}

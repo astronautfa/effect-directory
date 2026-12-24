@@ -43,6 +43,12 @@ type ScrollAreaProps = ScrollAreaPrimitive.Root.Props & {
   thumbClassName?: string;
 };
 
+/**
+ * Keeps an item scrolled into view clear of the vertical fade edges, matching the title and group
+ * padding above a selected row.
+ */
+const scrollFadePaddingClassName = "scroll-py-10";
+
 const scrollAreaViewportVariants = cva(
   "size-full rounded-[inherit] focus-inset transition-field outline-none",
   {
@@ -212,7 +218,13 @@ const ScrollArea = ({
   );
 };
 
-export { ScrollArea, ScrollAreaContent, ScrollAreaViewport, ScrollBar };
+export {
+  ScrollArea,
+  ScrollAreaContent,
+  ScrollAreaViewport,
+  ScrollBar,
+  scrollFadePaddingClassName,
+};
 
 export type {
   ScrollAreaFade,

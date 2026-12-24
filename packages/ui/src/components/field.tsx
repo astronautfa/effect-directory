@@ -1,12 +1,14 @@
 import { Field as FieldPrimitive } from "@base-ui/react/field";
 import { Fieldset as FieldsetPrimitive } from "@base-ui/react/fieldset";
-import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import { createContext, useContext, useMemo, useState } from "react";
 
-import { choiceCardClassName } from "@effect-directory/ui/lib/classes/field";
-import { animateHeight } from "@effect-directory/ui/lib/animate-layout";
+import {
+  choiceCardClassName,
+  errorRevealClassName,
+  errorTextClassName,
+} from "@effect-directory/ui/lib/classes/field";
 import { cn } from "@effect-directory/ui/lib/erbium-utils";
 import { Separator } from "@effect-directory/ui/components/separator";
 
@@ -30,22 +32,19 @@ const RequiredMark = () => (
  * Base UI's grouped-field pattern: a `Field.Root` rendered as the `<fieldset>`.
  * The legend names the group, and a `FieldDescription`, `FieldError` or
  * `FieldItem` directly inside it wires to the group's control, e.g. a radio or
- * checkbox group. Like `Field`, it eases to its new height when the group's
- * error or other content changes it.
+ * checkbox group.
  */
 const FieldSet = ({
   className,
-  ref,
   required = false,
   ...props
 }: FieldRootProps) => (
   <FieldRequiredContext.Provider value={required}>
     <FieldPrimitive.Root
-      ref={useMergedRefs(ref, animateHeight)}
       render={<FieldsetPrimitive.Root />}
       data-slot="field-set"
       className={cn(
-        "flex flex-col gap-group has-[>[data-slot=checkbox-group]]:gap-related has-[>[data-slot=radio-group]]:gap-related",
+        "flex flex-col gap-group [--field-gap:var(--space-group)] has-[>[data-slot=checkbox-group]]:gap-related has-[>[data-slot=checkbox-group]]:[--field-gap:var(--space-related)] has-[>[data-slot=radio-group]]:gap-related has-[>[data-slot=radio-group]]:[--field-gap:var(--space-related)]",
         className
       )}
       {...props}
@@ -109,7 +108,7 @@ const FieldGroup = ({ className, ...props }: React.ComponentProps<"div">) => (
  * the card, so the whole card toggles its control.
  */
 const fieldVariants = cva(
-  "group/field flex w-full gap-related data-invalid:text-error",
+  "group/field flex w-full gap-related [--field-gap:var(--space-related)] data-invalid:text-error",
   {
     defaultVariants: {
       orientation: "vertical",
@@ -118,7 +117,7 @@ const fieldVariants = cva(
     variants: {
       orientation: {
         horizontal:
-          "flex-row items-center has-[>[data-slot=field-content]]:items-start *:data-[slot=field-label]:flex-auto choice-row:items-start choice-row:*:data-choice:choice-first-line",
+          "flex-row items-center [--field-gap:0px] has-[>[data-slot=field-content]]:items-start *:data-[slot=field-label]:flex-auto choice-row:items-start choice-row:*:data-choice:choice-first-line",
         // Wide enough: the label in the first column, the control, description and error in the second.
         responsive:
           "flex-col *:w-full @md/field-group:grid @md/field-group:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @md/field-group:*:col-start-2 @md/field-group:*:data-[slot=field-label]:col-start-1 @md/field-group:*:data-[slot=field-label]:row-start-1 [&>.sr-only]:w-auto",
@@ -138,21 +137,18 @@ const fieldVariants = cva(
  * Base UI `Field.Root`: wires the label, description, error and control, and
  * exposes `name`, `invalid`, `dirty`, `touched` and `disabled`. Set `required`
  * to mark the field label. Inside TanStack Form, `field.Field` binds the
- * name and validation state to the surrounding `form.AppField`. The field eases
- * to its new height when an error or other content changes it; a control that
- * resizes itself, such as a textarea or a composer, does so at once.
+ * name and validation state to the surrounding `form.AppField`. `FieldError`
+ * opens its own room, and any other content that comes or goes lands at once.
  */
 const Field = ({
   className,
   orientation = "vertical",
-  ref,
   required = false,
   variant = "default",
   ...props
 }: FieldRootProps & VariantProps<typeof fieldVariants>) => (
   <FieldRequiredContext.Provider value={required}>
     <FieldPrimitive.Root
-      ref={useMergedRefs(ref, animateHeight)}
       data-slot="field"
       data-orientation={orientation}
       data-variant={variant}
@@ -166,7 +162,7 @@ const FieldContent = ({ className, ...props }: React.ComponentProps<"div">) => (
   <div
     data-slot="field-content"
     className={cn(
-      "group/field-content flex flex-1 flex-col gap-joined",
+      "group/field-content flex flex-1 flex-col gap-joined [--field-gap:var(--space-joined)]",
       className
     )}
     {...props}
@@ -198,7 +194,7 @@ const FieldLabel = ({
 /**
  * Helper information is replaced by the error while the field is invalid. A
  * hidden marker keeps its place, so the error takes it over at once instead of
- * fading in.
+ * opening below it.
  */
 const FieldDescription = ({
   className,
@@ -264,6 +260,7 @@ type FieldErrorProps = FieldPrimitive.Error.Props & {
   errors?: readonly string[];
 };
 
+/** The field's error. It opens its own room and closes it again, moving only what comes after it. */
 const FieldError = ({
   className,
   children,
@@ -306,9 +303,16 @@ const FieldError = ({
       data-slot="field-error"
       role="alert"
       match={errors ? messages.length > 0 : match}
+      render={({ children: message, ...error }) => (
+        <div {...error}>
+          <div className={errorTextClassName}>{message}</div>
+        </div>
+      )}
       className={cn(
-        // `Field` eases the height; the message fades in, unless it takes a description's place.
-        "text-caption font-normal text-error transition-opacity duration-200 ease-out data-ending-style:hidden data-starting-style:opacity-0 motion-reduce:transition-none [[data-replaced]~&]:transition-none [[data-replaced]~&]:data-starting-style:opacity-100",
+        errorRevealClassName,
+        "data-ending-style:-mt-(--field-gap) data-ending-style:grid-rows-[0fr] data-ending-style:opacity-0 data-starting-style:-mt-(--field-gap) data-starting-style:grid-rows-[0fr] data-starting-style:opacity-0",
+        // It takes a description's place at once, and gives it back at once.
+        "[[data-replaced]~&]:transition-none [[data-slot=field-description]:not([data-replaced])~&]:data-ending-style:hidden [[data-slot=field-description]:not([data-replaced])~&]:data-ending-style:transition-none",
         className
       )}
       {...props}

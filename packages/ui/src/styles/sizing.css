@@ -30,6 +30,14 @@
       --control-height-large: 2.25rem;
     }
   }
+
+  /* Stacked rows cannot overlap their hit areas, so touch makes the row itself
+     taller. Without a value, a row follows --control-height. */
+  @media (pointer: coarse) {
+    :root {
+      --row-height: 2.25rem;
+    }
+  }
 }
 
 /* Minimum height plus padding lets scripts and text zoom grow the control. */
@@ -45,6 +53,12 @@
   gap: 0.25rem;
   padding-block: 0.125rem;
   padding-inline: 0.5rem;
+
+  /* Badges keep their 20px supporting minimum; a compact control gives up its
+     vertical padding instead of growing past the compact step. */
+  &:has([data-slot="badge"]) {
+    padding-block: 0;
+  }
 }
 
 @utility control-size-xs {
@@ -63,7 +77,9 @@
 
 /* Coarse pointers get a 2.75rem hit area through ::after, centred on the
    control. The visible size stays on the scale above. Apply this to leaf
-   controls only: on a container the overlay would cover its children. */
+   controls only: on a container the overlay would cover its children.
+   Where neighbours sit flush on one axis, keep that axis at the control's own
+   size with --touch-target-width or --touch-target-height set to 0px. */
 @utility touch-target {
   @media (pointer: coarse) {
     :where(&) {
@@ -74,8 +90,14 @@
       position: absolute;
       top: 50%;
       left: 50%;
-      width: max(100%, var(--touch-target-size, 2.75rem));
-      height: max(100%, var(--touch-target-size, 2.75rem));
+      width: max(
+        100%,
+        var(--touch-target-width, var(--touch-target-size, 2.75rem))
+      );
+      height: max(
+        100%,
+        var(--touch-target-height, var(--touch-target-size, 2.75rem))
+      );
       content: "";
       translate: -50% -50%;
     }
@@ -83,10 +105,14 @@
 }
 
 @utility row-size {
-  min-height: var(--control-height);
+  min-height: var(--row-height, var(--control-height));
   gap: 0.25rem;
   padding-block: 0.25rem;
   padding-inline: 0.375rem;
+}
+
+@utility min-h-row {
+  min-height: var(--row-height, var(--control-height));
 }
 
 @utility min-h-control-xs {
@@ -333,9 +359,10 @@
   min-height: calc(var(--control-height) - 0.375rem);
 }
 
-/* Controls embedded in a field share its hit area instead of adding one. */
+/* Controls embedded in a field sit flush against its text, so their hit area
+   grows in height only. */
 @utility control-embedded {
-  --touch-target-size: 0px;
+  --touch-target-width: 0px;
 
   min-width: 0;
 }
