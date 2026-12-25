@@ -47,7 +47,7 @@
   },
   "devDependencies": {
     "@effect/tsgo": "0.80.0",
-    "@erbium-ui/cli": "0.4.0",
+    "@erbium-ui/cli": "0.4.1",
     "@intellectronica/ruler": "0.3.46",
     "@shadcn/lint": "^0.2.5",
     "@types/node": "catalog:",
@@ -58,7 +58,7 @@
     "skills": "^1.12.2",
     "taze": "^21.4.0",
     "typescript": "catalog:",
-    "ultracite": "8.4.1",
+    "ultracite": "8.4.2",
     "vite": "catalog:",
     "vite-plus": "catalog:"
   },

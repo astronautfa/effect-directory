@@ -557,14 +557,10 @@ class ItemsAnimator {
       width: `${place.width}px`,
     });
 
-    if (
-      (next instanceof Element || next instanceof CharacterData) &&
-      next.parentNode === element
-    ) {
-      next.before(child);
-    } else {
-      element.append(child);
-    }
+    // Not `before` and `append`: Cloudflare's Workers types declare those on `Element` without
+    // nodes, so this file would not type-check in a project that loads them.
+    // oxlint-disable-next-line unicorn/prefer-modern-dom-apis, unicorn/prefer-dom-node-append -- see above.
+    element.insertBefore(child, next?.parentNode === element ? next : null);
 
     // It leaves from the opacity it was drawn at, even partway through entering.
     const { opacity } = getComputedStyle(child);
