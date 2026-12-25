@@ -1,5 +1,5 @@
 {
-  "exclude": ["@tanstack/react-router", "@tanstack/router-core", "csstype"],
+  "exclude": ["csstype"],
   "packageMode": {
     "typescript": "minor"
   }
