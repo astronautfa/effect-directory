@@ -1,27 +1,6 @@
 @import "@effect-directory/ui/globals.css";
-@import "@fontsource-variable/inter/opsz.css";
-@import "@fontsource-variable/inter/opsz-italic.css";
-@import "@fontsource-variable/jetbrains-mono/wght.css";
-@import "@fontsource-variable/jetbrains-mono/wght-italic.css";
 
 @source "./";
-
-/* The typefaces of effect.website replace Erbium's. Utilities inline the theme
-   values and plain CSS reads the custom properties, so both are set. */
-@theme inline {
-  --font-sans: var(--font-inter);
-  --font-heading: var(--font-inter);
-  --font-mono: var(--font-jetbrains-mono);
-}
-
-:root {
-  --font-inter: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-jetbrains-mono:
-    "JetBrains Mono Variable", ui-monospace, sfmono-regular, menlo, monospace;
-  --font-sans: var(--font-inter);
-  --font-heading: var(--font-inter);
-  --font-mono: var(--font-jetbrains-mono);
-}
 
 /* The frame: a centred column with a line `--frame-offset` outside each edge.
    Its width follows the viewport, so it matches in the header and in the content

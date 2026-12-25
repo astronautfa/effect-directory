@@ -21,7 +21,7 @@ const publicFile = (path: string) =>
   fileURLToPath(new URL(`../public/${path}`, import.meta.url));
 
 // The typefaces the pages use, as set in `src/styles.css`.
-const fontFile = "@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2";
+const fontFile = "@erbium-ui/fonts/CalSansVF.woff2";
 
 // The dark Erbium theme, as in `packages/ui/src/styles/theme.css`.
 const foreground = "oklch(87.87469% 0.01809873 92.700936deg)";
@@ -198,7 +198,7 @@ export const socialImage = (page: SitePage, assets: ImageAssets) => {
       backgroundColor: site.themeColor,
       display: "flex",
       flexDirection: "column",
-      fontFamily: "Inter",
+      fontFamily: "Cal Sans",
       height: "100%",
       padding: `56px ${contentInset}px 80px`,
       position: "relative",
@@ -208,7 +208,7 @@ export const socialImage = (page: SitePage, assets: ImageAssets) => {
 
   return draw(page.path, card, {
     ...imageSize,
-    fonts: [{ data: assets.font, name: "Inter" }],
+    fonts: [{ data: assets.font, name: "Cal Sans" }],
     format: "png",
   });
 };

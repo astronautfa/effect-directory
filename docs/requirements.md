@@ -95,7 +95,7 @@ packages/infra      Alchemy stack that deploys to Cloudflare
 ## 9. Design
 
 - Erbium UI for every control and surface. Colours, type roles, sizing and surfaces come from Erbium's styles.
-- Typefaces match effect.website: Inter (with optical sizing) and JetBrains Mono, from Fontsource.
+- Use Erbium’s font stack with Cal Sans for Latin text, Vazirmatn for Arabic script and Paper Mono for code.
 - Brand: the official white Effect logos, unaltered, 24 px or taller, with clear space of half their height: the logomark in the header, the combination mark for the word “Effect” in the hero title. The favicon and app icons are effect.website's.
 - Dark theme only.
 - Fonts are self-hosted: the build ships them with the site.

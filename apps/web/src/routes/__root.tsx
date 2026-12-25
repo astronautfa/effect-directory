@@ -1,5 +1,5 @@
 import { TooltipProvider } from "@effect-directory/ui/components/tooltip";
-import fontUrl from "@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2?url";
+import fontUrl from "@erbium-ui/fonts/CalSansVF.woff2?url";
 import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { SiteShell } from "#components/site-shell";
